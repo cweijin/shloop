@@ -4,7 +4,7 @@ import { date, rm } from '@/lib/format';
 import type { Overview } from '@/lib/types';
 import { Empty } from './ui';
 
-const trendColors = { Up: '#21754a', Down: '#b13f41', Flat: '#657280' };
+const lineColor = '#24898e';
 
 export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRevenue']> }) {
   const id = useId();
@@ -50,13 +50,15 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
       y1 = clampY(start.y + (end.y - before.y) / 6),
       x2 = end.x - (after.x - start.x) / 6,
       y2 = clampY(end.y - (after.y - start.y) / 6);
-    const delta = (Math.round(series[i + 1].value * 100) - Math.round(series[i].value * 100)) / 100;
-    const trend = delta > 0 ? 'Up' : delta < 0 ? 'Down' : 'Flat';
-    return { curve: `C ${x1} ${y1} ${x2} ${y2} ${end.x} ${end.y}`, delta, trend } as const;
+    return `C ${x1} ${y1} ${x2} ${y2} ${end.x} ${end.y}`;
   });
-  const area = `M ${points[0].x} ${points[0].y} ${segments.map((s) => s.curve).join(' ')} L ${points.at(-1)!.x} ${base} L ${points[0].x} ${base} Z`;
+  const line = `M ${points[0].x} ${points[0].y} ${segments.join(' ')}`;
+  const area = `${line} L ${points.at(-1)!.x} ${base} L ${points[0].x} ${base} Z`;
   const point = selected !== null ? points[selected] : undefined;
-  const change = selected !== null ? segments[selected - 1] : undefined;
+  const change =
+    selected !== null && selected > 0 && point
+      ? (Math.round(series[selected].value * 100) - Math.round(series[selected - 1].value * 100)) / 100
+      : undefined;
   const tickCount = Math.min(series.length, Math.max(2, Math.min(10, Math.floor((W - left - right) / 66))));
   const ticks = new Set(
     Array.from({ length: tickCount }, (_, i) =>
@@ -65,23 +67,13 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
   );
   return (
     <section className="panel chart">
-      <div className="section-head chart-head">
-        <h3>Revenue by day</h3>
-        <span className="chart-legend">
-          {Object.entries(trendColors).map(([label, color]) => (
-            <span key={label}>
-              <i aria-hidden="true" style={{ backgroundColor: color }} />
-              {label}
-            </span>
-          ))}
-        </span>
-      </div>
+      <h3>Revenue by day</h3>
       <p className="section-caption" aria-live="polite" aria-atomic="true">
         {point && selected !== null ? (
           <span className="chart-value">
             {date(series[selected].date)} · {rm(series[selected].value)}
-            {change &&
-              (change.trend === 'Flat' ? ' · No change' : ` · ${change.trend} ${rm(Math.abs(change.delta))}`)}
+            {change !== undefined &&
+              (change === 0 ? ' · No change' : ` · ${change > 0 ? 'Up' : 'Down'} ${rm(Math.abs(change))}`)}
           </span>
         ) : (
           'Last 30 days'
@@ -123,8 +115,8 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
         </title>
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#788391" stopOpacity=".14" />
-            <stop offset="100%" stopColor="#788391" stopOpacity="0" />
+            <stop offset="0%" stopColor="#49bfc0" stopOpacity=".56" />
+            <stop offset="100%" stopColor="#49bfc0" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0, 1, 2, 3, 4].map((i) => {
@@ -139,18 +131,8 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
           );
         })}
         <path d={area} fill={'url(#' + id + ')'} />
-        {segments.map(({ curve, trend }, i) => (
-          <path
-            key={series[i + 1].date}
-            d={`M ${points[i].x} ${points[i].y} ${curve}`}
-            fill="none"
-            stroke={trendColors[trend]}
-            strokeWidth="2.3"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-        {points.length === 1 && <circle cx={points[0].x} cy={points[0].y} r="3" fill={trendColors.Flat} />}
+        <path d={line} fill="none" stroke={lineColor} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        {points.length === 1 && <circle cx={points[0].x} cy={points[0].y} r="3" fill={lineColor} />}
         {points.map(
           (p, i) =>
             ticks.has(i) && (
@@ -167,15 +149,8 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
         )}
         {point && (
           <g>
-            <line x1={point.x} x2={point.x} y1={top} y2={base} stroke="#a8b1d1" strokeDasharray="3 3" />
-            <circle
-              cx={point.x}
-              cy={point.y}
-              r="4"
-              fill={trendColors[change?.trend ?? 'Flat']}
-              stroke="white"
-              strokeWidth="2"
-            />
+            <line x1={point.x} x2={point.x} y1={top} y2={base} stroke="#86aaaa" strokeDasharray="3 3" />
+            <circle cx={point.x} cy={point.y} r="4" fill={lineColor} stroke="white" strokeWidth="2" />
           </g>
         )}
       </svg>

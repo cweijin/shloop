@@ -50,12 +50,14 @@ describe('merchant dashboard with demo data', () => {
     expect((await screen.findAllByText(expected, { exact: false })).length).toBeGreaterThan(0);
     expect(fetch).not.toHaveBeenCalled();
   });
-  it('marks each daily revenue change and reads it out during keyboard navigation', () => {
+  it('draws one revenue line with a fading fill and reads daily changes during keyboard navigation', () => {
     const values = [100.1, 100.2, 75.2, 75.2];
     render(<RevenueChart series={values.map((value, i) => ({ date: '2026-12-0' + (i + 1), value }))} />);
     const chart = screen.getByRole('img', { name: /Daily revenue/ });
-    const strokes = Array.from(chart.querySelectorAll('path[stroke]'), (p) => p.getAttribute('stroke'));
-    expect(strokes).toEqual(['#21754a', '#b13f41', '#657280']);
+    expect(chart.querySelectorAll('path[stroke]')).toHaveLength(1);
+    const gradient = chart.querySelector('linearGradient')!;
+    expect(chart.querySelector('path[fill^="url"]')?.getAttribute('fill')).toBe(`url(#${gradient.id})`);
+    expect(gradient.lastElementChild?.getAttribute('stop-opacity')).toBe('0');
     fireEvent.focus(chart);
     expect(screen.getByText('1 Dec · RM100.10')).toBeDefined();
     for (const label of ['Up RM0.10', 'Down RM25.00', 'No change']) {

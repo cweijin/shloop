@@ -325,26 +325,6 @@ main > .two-col + .panel,
 .chart {
   padding: 16px 20px 20px;
 }
-.chart-head {
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-.chart-legend,
-.chart-legend span {
-  display: inline-flex;
-  align-items: center;
-}
-.chart-legend {
-  gap: 10px;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-.chart-legend i {
-  width: 14px;
-  height: 3px;
-  margin-right: 4px;
-  border-radius: 2px;
-}
 .chart svg {
   display: block;
   width: 100%;
@@ -364,7 +344,7 @@ main > .two-col + .panel,
   vector-effect: non-scaling-stroke;
 }
 .chart-value {
-  color: var(--brand);
+  color: #216b70;
   font-size: 0.8125rem;
   font-weight: 600;
 }
