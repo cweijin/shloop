@@ -29,7 +29,8 @@ class ApiError extends Error {
 async function request<T>(path: string, method: 'GET' | 'POST' = 'GET'): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
-    cache: 'no-store',
+    // Revalidate reads so the API can return 304 for an unchanged snapshot.
+    cache: method === 'GET' ? 'no-cache' : 'no-store',
     signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw new ApiError(response.status, path);

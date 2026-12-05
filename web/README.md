@@ -11,7 +11,7 @@ Open [the dashboard](http://localhost:3001). Next.js forwards requests under `/a
 
 Choose **Demo data** in the sidebar to explore the Figma example. The demo includes 18 catalog items, 115 buyer questions, four A/B tests and 60 days of synthetic shopping activity. Revenue and the activity table use the same events. The time window ends on 3 December 2026 for repeatable comparisons. The demo shows one active A/B test at a time. Valid page changes await that slot automatically. Catalog rollbacks are saved in this browser. To start with the example selected and run the frontend alone, use `npm run dev:web:fixtures`.
 
-Choose **Connected API** to use the local server. The browser refreshes active views every 15 seconds. The overview compares the current 30 Malaysia calendar days with the previous 30. Revenue sums purchase values in MYR. Orders count purchases. Conversion and click-through count distinct purchasing or clicking sessions as a share of sessions. The dashboard displays an em dash when a rate has no denominator.
+Choose **Connected API** to use the local server. Agentic Loop and Shop events check for changes one second after each response. Both pause while the tab is hidden and refresh when you return. Other active views refresh every 15 seconds. The overview compares the current 30 Malaysia calendar days with the previous 30. Revenue sums purchase values in MYR. Orders count purchases. Conversion and click-through count distinct purchasing or clicking sessions as a share of sessions. The dashboard displays an em dash when a rate has no denominator.
 
 | Screen | Nest input |
 | --- | --- |

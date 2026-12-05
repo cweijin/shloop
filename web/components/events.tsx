@@ -2,20 +2,20 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
-import { useDataSource } from '@/lib/source';
-import { useResource } from '@/lib/use-resource';
+import { liveUpdates, useResource } from '@/lib/use-resource';
 import { productUrl, rm } from '@/lib/format';
 import { Empty, Heading, Loading, Notice } from './ui';
 const types = ['view', 'click', 'add_to_cart', 'buy', 'ask', 'leave'];
 const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', timeStyle: 'medium' });
 export default function Events() {
-  const source = useDataSource();
-  const res = useResource(api.events),
+  const res = useResource(api.events, liveUpdates),
     [filter, setFilter] = useState('All'),
     [limit, setLimit] = useState(30);
   const events = res.data || [],
     visible = events
       .filter((e) => filter === 'All' || e.type === filter)
+      // Tracking appends in arrival order. Show newer arrivals first when a batch shares a timestamp.
+      .reverse()
       .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   return (
     <>
@@ -37,7 +37,11 @@ export default function Events() {
             ))}
           </div>
           <p className="section-caption">
-            {source === 'demo' ? 'Sample shop events · Kabus Travel Wear' : 'Shop events from the tracking API'}{' '}
+            {res.source === 'demo'
+              ? 'Sample shop events · Kabus Travel Wear'
+              : res.error
+                ? 'Showing the last update · Retrying the connection…'
+                : 'Checking for updates every second'}{' '}
             · Malaysia time
           </p>
           <section className="panel">

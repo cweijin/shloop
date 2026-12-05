@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { experimentStatus } from '@/lib/experiment-status';
 import {
@@ -13,7 +13,7 @@ import {
 } from '@/lib/agentic-loop';
 import { percent, productName, questionUrl, topicName } from '@/lib/format';
 import type { Product } from '@/lib/types';
-import { useResource } from '@/lib/use-resource';
+import { liveUpdates, useResource } from '@/lib/use-resource';
 import { PatchChanges } from './patch-changes';
 import { Badge, BlockingRules, Heading, Loading, Notice } from './ui';
 import styles from './agentic-loop.module.css';
@@ -47,14 +47,23 @@ const icons: Record<Step, React.ReactNode> = {
   'A/B test': <path d="M6 20v-4c0-4 3-5 6-5s6-1 6-5V3 M15 6l3-3 3 3 M6 16V3 M3 6l3-3 3 3" />,
 };
 
+function snapshotValue<T>(snapshot: PromiseSettledResult<T>): T {
+  if (snapshot.status === 'rejected') throw snapshot.reason;
+  return snapshot.value;
+}
+
 async function loadLoops() {
-  const [groups, proposals, tests, store] = await Promise.all([
+  // Finish the whole read before retrying, even if one endpoint fails early.
+  const [groups, proposals, tests, store] = await Promise.allSettled([
     api.topics(),
     api.suggestions(),
     api.experiments(),
     api.store(),
   ]);
-  return { loops: merchantLoops(groups, proposals, tests), products: store.products };
+  return {
+    loops: merchantLoops(snapshotValue(groups), snapshotValue(proposals), snapshotValue(tests)),
+    products: snapshotValue(store).products,
+  };
 }
 
 const stepAngle = (2 * Math.PI) / steps.length;
@@ -231,22 +240,28 @@ function StepDetail({ step, loop, products }: { step: Step; loop?: Loop; product
 }
 
 export default function AgenticLoop() {
-  const { data, error } = useResource(loadLoops);
-  const [chosen, setChosen] = useState('');
-  const [inspection, setInspection] = useState<{ id: string; step: Step }>();
-  const loop =
-    data?.loops.find((item) => item.id === chosen) ??
-    data?.loops.find((item) => item.group && 'topic:' + item.group.id === chosen) ??
-    data?.loops[0];
+  const { data, error, source } = useResource(loadLoops, liveUpdates);
+  const [selection, setSelection] = useState<{ id: string; step?: Step }>();
+  const chosen =
+    data?.loops.find((item) => item.id === selection?.id) ??
+    data?.loops.find((item) => item.group && 'topic:' + item.group.id === selection?.id);
+  const loop = chosen ?? data?.loops[0];
+  // Once a selected topic becomes a proposal, follow that attempt through its decision.
+  useEffect(() => {
+    if (selection && chosen && selection.id !== chosen.id)
+      setSelection({ ...selection, id: chosen.id });
+  }, [selection, chosen]);
   const { completed, label } = loopProgress(loop);
   const current = steps[Math.min(completed, steps.length - 1)];
-  const selected = inspection && inspection.id === (loop?.id ?? '') ? inspection.step : current;
+  const selected = chosen || selection?.id === (loop?.id ?? '') ? selection?.step ?? current : current;
   const blocked = loop?.verdict?.status === 'fail';
   const count = loop?.proposal?.buyerCount ?? loop?.group?.count;
 
   return (
     <>
-      <Heading title="Agentic Loop" />
+      <Heading title="Agentic Loop">
+        {source === 'api' && (error ? 'Retrying the connection…' : 'Checking for updates every second')}
+      </Heading>
       <Notice errors={[error]} />
       {!data && !error && <Loading />}
       {data && (
@@ -271,10 +286,7 @@ export default function AgenticLoop() {
                 Choose a loop
                 <select
                   value={loop?.id}
-                  onChange={(e) => {
-                    setChosen(e.target.value);
-                    setInspection(undefined);
-                  }}
+                  onChange={(e) => setSelection({ id: e.target.value })}
                 >
                   {data.loops.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -295,7 +307,7 @@ export default function AgenticLoop() {
               selected={selected}
               blocked={!!blocked}
               testStarted={!!loop?.test && experimentStatus(loop.test.status).phase !== 'queued'}
-              onSelect={(step) => setInspection({ id: loop?.id ?? '', step })}
+              onSelect={(step) => setSelection({ id: loop?.id ?? '', step })}
             />
             <div className={styles.review}>
               <StepDetail step={selected} loop={loop} products={data.products} />
