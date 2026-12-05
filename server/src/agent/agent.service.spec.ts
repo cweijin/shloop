@@ -156,6 +156,28 @@ it('retries a single-facet issue only after its final hold and records exhaustio
   expect((await api().get('/api/experiments')).body).toHaveLength(2);
 });
 
+it('enrolls a bundle rename using tagged baseline visits whose wording misses the contents matcher', async () => {
+  const productId = 'head_to_toe';
+  const events: ShopEventInput[] = [];
+  for (let i = 0; i < 5; i++) {
+    const visit = { productId, sessionId: 'packing_' + i, experimentId: null, arm: null, value: 0 };
+    events.push({ ...visit, type: 'view' },
+      { ...visit, type: 'ask', text: 'Can I cross a jacket off my packing list?' },
+      { ...visit, type: 'leave' });
+  }
+  await api().post('/api/tracking/events').send(events).expect(200);
+  await agent.ingest([]);
+  await vi.waitFor(() => {
+    expect(agent.history()).toEqual([expect.objectContaining({
+      proposal: expect.objectContaining({ patches: [expect.objectContaining({
+        productId, type: 'update_content', payload: expect.objectContaining({ field: 'name' }),
+      })] }),
+      measurement: expect.objectContaining({ contentsAskers: 5, sessions: 5, measurable: true }),
+      experimentId: expect.any(String),
+    })]);
+  });
+});
+
 it('reports missing and low measured baselines for the name issue without starting a trial', async () => {
   const batch = messages().filter(m => m.productId === 'head_to_toe');
   await api().post('/api/agent/messages').send(batch).expect(201);
