@@ -125,7 +125,7 @@ function Arm({
   );
 }
 export function ExperimentDetail({ id }: { id: string }) {
-  const detail = useResource(api.experiment, id),
+  const detail = useResource(api.experiment, { id }),
     store = useResource(api.store);
   const e = detail.data,
     phase = e && experimentStatus(e.status).phase,

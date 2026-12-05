@@ -11,11 +11,12 @@ Open [the dashboard](http://localhost:3001). Next.js forwards requests under `/a
 
 Choose **Demo data** in the sidebar to explore the Figma example. The demo includes 18 catalog items, 115 buyer questions, four A/B tests and 60 days of synthetic shopping activity. Revenue and the activity table use the same events. The time window ends on 3 December 2026 for repeatable comparisons. The demo shows one active A/B test at a time. Valid page changes await that slot automatically. Catalog rollbacks are saved in this browser. To start with the example selected and run the frontend alone, use `npm run dev:web:fixtures`.
 
-Choose **Connected API** to use the local server. The browser refreshes active views every 15 seconds. The overview compares the current 30 Malaysia calendar days with the previous 30. Revenue sums purchase values in MYR. Orders count purchases. Conversion and click-through count distinct purchasing or clicking sessions as a share of sessions. The dashboard displays an em dash when a rate has no denominator.
+Choose **Connected API** to use the local server. Agentic Loop and Shop events poll once a second while the tab is visible. When you return to a backlog, Shop events requests consecutive pages of 100 arrivals until it catches up, then resumes its one-second interval. Other active views refresh every 15 seconds. The overview compares the current 30 Malaysia calendar days with the previous 30. Revenue sums purchase values in MYR. Orders count purchases. Conversion and click-through count distinct purchasing or clicking sessions as a share of sessions. The dashboard displays an em dash when a rate has no denominator.
 
 | Screen | Nest input |
 | --- | --- |
-| Revenue and shop events | GET /api/tracking/events (ShopEvent array) |
+| Revenue and initial shop event snapshot | GET /api/tracking/events (ShopEvent array) |
+| Live shop events | `GET /api/tracking/events/changes?after=<last-event-id>&limit=100` (next arrivals in append order) |
 | Products and versions | GET /api/store and /api/store/versions |
 | Buyer questions and category shortcuts | GET /api/agent/topics |
 | Suggestions and Agentic Loop | GET /api/agent/proposals, /api/agent/topics and /api/experiments |
