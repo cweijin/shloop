@@ -1,9 +1,11 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Overview from '../components/overview';
+import { RevenueChart } from '../components/revenue-chart';
 import { Products, Versions } from '../components/products';
 import { ExperimentDetail } from '../components/experiments';
-import { Enquiries, EnquiryDetail, More } from '../components/enquiries';
+import { Enquiries, EnquiryDetail } from '../components/enquiries';
+import AllQuestions from '../components/all-questions';
 import Suggestions from '../components/suggestions';
 import Events from '../components/events';
 
@@ -33,10 +35,10 @@ describe('merchant dashboard with demo data', () => {
   it.each([
     ['Business overview', <Overview />, 'RM18,868.00'],
     ['Products', <Products />, 'Fleece-lined Leggings'],
-    ['Buyer questions', <Enquiries />, 'Store-wide questions'],
+    ['Buyer questions', <Enquiries />, 'Demand gaps'],
     ['AI suggestions', <Suggestions />, 'Validated changes'],
     ['Shop events', <Events />, 'Latest events'],
-    ['More', <More />, 'Ski pants'],
+    ['All buyer questions', <AllQuestions />, '115 messages'],
     ['A/B detail', <ExperimentDetail id="legs-warm-set" />, 'RM1,311.00'],
     [
       'Demand evidence',
@@ -48,6 +50,43 @@ describe('merchant dashboard with demo data', () => {
     expect((await screen.findAllByText(expected, { exact: false })).length).toBeGreaterThan(0);
     expect(fetch).not.toHaveBeenCalled();
   });
+  it('draws one revenue line with a fading fill and reads daily changes during keyboard navigation', () => {
+    const values = [100.1, 100.2, 75.2, 75.2];
+    render(<RevenueChart series={values.map((value, i) => ({ date: '2026-12-0' + (i + 1), value }))} />);
+    const chart = screen.getByRole('img', { name: /Daily revenue/ });
+    expect(chart.querySelectorAll('path[stroke]')).toHaveLength(1);
+    const gradient = chart.querySelector('linearGradient')!;
+    expect(chart.querySelector('path[fill^="url"]')?.getAttribute('fill')).toBe(`url(#${gradient.id})`);
+    expect(gradient.lastElementChild?.getAttribute('stop-opacity')).toBe('0');
+    fireEvent.focus(chart);
+    expect(screen.getByText('1 Dec · RM100.10')).toBeDefined();
+    for (const label of ['Up RM0.10', 'Down RM25.00', 'No change']) {
+      fireEvent.keyDown(chart, { key: 'ArrowRight' });
+      expect(screen.getByText(label, { exact: false })).toBeDefined();
+    }
+  });
+
+  it('links the category index to every individual question and filters by question text', async () => {
+    const { container, unmount } = render(<Enquiries />);
+    await screen.findByText('Ski pants');
+    expect(screen.queryByRole('heading', { name: 'Store policies' })).toBeNull();
+    expect(container.querySelector('a[href*="topic=policy_misleading"]')).toBeNull();
+    expect(screen.getByRole('link', { name: 'View all questions →' }).getAttribute('href')).toBe(
+      '/enquiries/all',
+    );
+    unmount();
+    render(<AllQuestions />);
+    await screen.findByText('115 messages');
+    expect(screen.getAllByRole('listitem')).toHaveLength(115);
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: 'can I choose colour for the Thermal Duo' },
+    });
+    const row = screen.getByRole('listitem');
+    expect(within(row).getByRole('link').getAttribute('href')).toBe('/enquiries/B01?topic=bundle_swap');
+    fireEvent.click(screen.getByRole('button', { name: 'Whole store' }));
+    expect(screen.getByText('No messages match your search or filters.')).toBeDefined();
+  });
+
   it('filters the catalog by product identifier', async () => {
     render(<Products />);
     await screen.findByText('Fleece-lined Leggings');
@@ -57,11 +96,16 @@ describe('merchant dashboard with demo data', () => {
   });
   it('shows automatic testing and keeps stock requests outside the test queue', async () => {
     render(<Suggestions />);
-    const demand = (await screen.findByRole('heading', { name: /Unmet demand/ })).closest('article')!;
+    const demand = (await screen.findByRole('heading', { name: /stock ski pants/i })).closest('article')!;
     expect(within(demand).queryByRole('link', { name: /View A.B test/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /approve|review/i })).toBeNull();
     expect(await screen.findByRole('link', { name: /View A.B test/ })).toBeDefined();
-    expect(screen.getByText('The catalog does not support a waterproof claim.')).toBeDefined();
+    const blocked = screen.getByText('The catalog does not support a waterproof claim.').closest('article')!;
+    const details = blocked.querySelector('details')!;
+    expect(details.open).toBe(false);
+    expect(within(details).getByText(/Buyers asked if the down jacket is waterproof/)).toBeDefined();
+    fireEvent.click(within(blocked).getByText('View details'));
+    expect(details.open).toBe(true);
   });
 
   it('confirms a catalog restore and shows the new live demo version', async () => {

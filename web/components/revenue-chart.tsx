@@ -4,6 +4,8 @@ import { date, rm } from '@/lib/format';
 import type { Overview } from '@/lib/types';
 import { Empty } from './ui';
 
+const lineColor = '#24898e';
+
 export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRevenue']> }) {
   const id = useId();
   const canvas = useRef<SVGSVGElement>(null);
@@ -23,7 +25,7 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
   if (!series.length)
     return (
       <section className="panel chart">
-        <h2>Revenue by day</h2>
+        <h3>Revenue by day</h3>
         <Empty>Daily revenue hasn’t been reported yet.</Empty>
       </section>
     );
@@ -39,29 +41,24 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
     x: left + ((W - left - right) * i) / Math.max(1, series.length - 1),
     y: base - ((base - top) * d.value) / (step * 4),
   }));
-  const path = points.reduce((line, p, i) => {
-    if (i === 0) return 'M ' + p.x + ' ' + p.y;
-    const a = points[i - 1],
-      before = points[Math.max(0, i - 2)],
-      after = points[Math.min(i + 1, points.length - 1)];
-    const clamp = (n: number) => Math.max(Math.min(a.y, p.y), Math.min(Math.max(a.y, p.y), n));
-    return (
-      line +
-      ' C ' +
-      (a.x + (p.x - before.x) / 6) +
-      ' ' +
-      clamp(a.y + (p.y - before.y) / 6) +
-      ' ' +
-      (p.x - (after.x - a.x) / 6) +
-      ' ' +
-      clamp(p.y - (after.y - a.y) / 6) +
-      ' ' +
-      p.x +
-      ' ' +
-      p.y
-    );
-  }, '');
+  const segments = points.slice(1).map((end, i) => {
+    const start = points[i],
+      before = points[Math.max(0, i - 1)],
+      after = points[Math.min(i + 2, points.length - 1)];
+    const clampY = (y: number) => Math.max(Math.min(start.y, end.y), Math.min(Math.max(start.y, end.y), y));
+    const x1 = start.x + (end.x - before.x) / 6,
+      y1 = clampY(start.y + (end.y - before.y) / 6),
+      x2 = end.x - (after.x - start.x) / 6,
+      y2 = clampY(end.y - (after.y - start.y) / 6);
+    return `C ${x1} ${y1} ${x2} ${y2} ${end.x} ${end.y}`;
+  });
+  const line = `M ${points[0].x} ${points[0].y} ${segments.join(' ')}`;
+  const area = `${line} L ${points.at(-1)!.x} ${base} L ${points[0].x} ${base} Z`;
   const point = selected !== null ? points[selected] : undefined;
+  const change =
+    selected !== null && selected > 0 && point
+      ? (Math.round(series[selected].value * 100) - Math.round(series[selected - 1].value * 100)) / 100
+      : undefined;
   const tickCount = Math.min(series.length, Math.max(2, Math.min(10, Math.floor((W - left - right) / 66))));
   const ticks = new Set(
     Array.from({ length: tickCount }, (_, i) =>
@@ -70,14 +67,18 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
   );
   return (
     <section className="panel chart">
-      <div className="section-head">
-        <h2>Revenue by day</h2>
-        {point && selected !== null && (
-          <span className="chart-value" aria-live="polite">
+      <h3>Revenue by day</h3>
+      <p className="section-caption" aria-live="polite" aria-atomic="true">
+        {point && selected !== null ? (
+          <span className="chart-value">
             {date(series[selected].date)} · {rm(series[selected].value)}
+            {change !== undefined &&
+              (change === 0 ? ' · No change' : ` · ${change > 0 ? 'Up' : 'Down'} ${rm(Math.abs(change))}`)}
           </span>
+        ) : (
+          'Last 30 days'
         )}
-      </div>
+      </p>
       <svg
         ref={canvas}
         viewBox={'0 0 ' + W + ' ' + H}
@@ -90,7 +91,10 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
           setSelected(
             Math.max(
               0,
-              Math.min(series.length - 1, Math.round(((x - left) / (W - left - right)) * (series.length - 1))),
+              Math.min(
+                series.length - 1,
+                Math.round(((x - left) / (W - left - right)) * (series.length - 1)),
+              ),
             ),
           );
         }}
@@ -111,8 +115,8 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
         </title>
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#536dc6" stopOpacity=".14" />
-            <stop offset="100%" stopColor="#536dc6" stopOpacity="0" />
+            <stop offset="0%" stopColor="#49bfc0" stopOpacity=".56" />
+            <stop offset="100%" stopColor="#49bfc0" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0, 1, 2, 3, 4].map((i) => {
@@ -126,11 +130,9 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
             </g>
           );
         })}
-        <path
-          d={path + ' L ' + points.at(-1)!.x + ' ' + base + ' L ' + points[0].x + ' ' + base + ' Z'}
-          fill={'url(#' + id + ')'}
-        />
-        <path d={path} fill="none" stroke="#4b62ad" strokeWidth="1.7" vectorEffect="non-scaling-stroke" />
+        <path d={area} fill={'url(#' + id + ')'} />
+        <path d={line} fill="none" stroke={lineColor} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        {points.length === 1 && <circle cx={points[0].x} cy={points[0].y} r="3" fill={lineColor} />}
         {points.map(
           (p, i) =>
             ticks.has(i) && (
@@ -147,8 +149,8 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
         )}
         {point && (
           <g>
-            <line x1={point.x} x2={point.x} y1={top} y2={base} stroke="#a8b1d1" strokeDasharray="3 3" />
-            <circle cx={point.x} cy={point.y} r="4" fill="#4860ad" stroke="white" strokeWidth="2" />
+            <line x1={point.x} x2={point.x} y1={top} y2={base} stroke="#86aaaa" strokeDasharray="3 3" />
+            <circle cx={point.x} cy={point.y} r="4" fill={lineColor} stroke="white" strokeWidth="2" />
           </g>
         )}
       </svg>

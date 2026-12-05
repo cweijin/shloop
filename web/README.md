@@ -20,13 +20,13 @@ Choose **Connected API** to use the local server. Agentic Loop and Shop events p
 | Revenue and initial shop event snapshot | GET /api/tracking/events (ShopEvent array) |
 | Live shop events | `GET /api/tracking/events/changes?after=<last-event-id>&limit=100` (next arrivals in append order) |
 | Products and versions | GET /api/store and /api/store/versions |
-| Buyer questions and category shortcuts | GET /api/agent/topics |
+| Buyer question categories, individual questions and evidence | GET /api/agent/questions. Earlier servers supply examples through GET /api/agent/topics. |
 | Suggestions and Agentic Loop | GET /api/agent/proposals, /api/agent/topics and /api/experiments |
 | Loop history | GET /api/agent/history, /api/experiments and /api/store. Earlier servers use /api/agent/proposals. |
 | A/B details | GET /api/experiments/:id and /api/experiments/:id/events |
 | Catalog rollback | POST /api/store/versions/:id/rollback |
 
-The connected server loads `data/packs/winter/` by default. To use the larger winter demo catalog with the connected server, start both apps with `SHLOOP_PACK=winter_demo npm run dev`. The tracking module owns event ingestion. A connected dashboard reads its recorded events independently of demo data. The agent’s topic response supplies distinct customer counts and example questions. Full transcripts and demand categories appear when the data source supplies them.
+The connected server loads `data/packs/winter/` by default. To use the larger winter demo catalog with the connected server, start both apps with `SHLOOP_PACK=winter_demo npm run dev`. The tracking module owns event ingestion. A connected dashboard reads its recorded events independently of demo data. The monthly sales bars group recorded purchase revenue by Malaysia calendar month within the last 60 days. Each bar shows its covered dates. Buyer questions opens the category index. **View all questions** lists individual questions and supports search by wording, product or topic. On servers that only share topic examples, the list identifies them as examples. Full transcripts and demand categories appear when the data source supplies them.
 
 The store module previews patches without changing the live catalog. A winning experiment saves a version only if its control version is still live when the decision arrives. Restoring a version selects that point in history, and subsequent changes descend from it. Catalog version history lives in memory for the current Nest process.
 

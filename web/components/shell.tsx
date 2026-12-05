@@ -12,7 +12,6 @@ const pages = [
   ['/experiments', 'A/B tests'],
   ['/enquiries', 'Buyer questions'],
   ['/events', 'Shop events'],
-  ['/more', 'More'],
 ];
 export default function Shell({ children }: { children: React.ReactNode }) {
   const source = useDataSource();

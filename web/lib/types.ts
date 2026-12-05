@@ -101,6 +101,7 @@ export type Overview = {
   cvr?: number;
   orders?: number;
   ctr?: number;
+  monthlySales?: { start: string; end: string; value: number }[];
   dailyRevenue?: { date: string; value: number }[];
   changes?: Partial<Record<'revenue' | 'orders' | 'cvr' | 'ctr', number>>;
   demand?: { name: string; count: number }[];

@@ -30,8 +30,19 @@ export const productId = (p: Proposal) =>
   p.productId || p.patches[0]?.target.replace(/^product:/, '') || 'store';
 export const itemKind = (p?: Product) =>
   !p ? 'Whole store' : p.components?.length ? 'Bundle' : 'Single item';
-export const questions = (groups: TopicGroup[]) =>
-  groups.reduce((n, g) => n + (g.messageIds?.length ?? g.examples?.length ?? 0), 0);
+export function questions(groups: TopicGroup[]) {
+  const messageIds = new Set<string>();
+  let examples = 0;
+  for (const group of groups) {
+    const ids = group.messageIds ?? group.messages?.map((message) => message.id);
+    if (ids) {
+      for (const id of ids) messageIds.add(id);
+    } else {
+      examples += group.examples?.length ?? 0;
+    }
+  }
+  return messageIds.size + examples;
+}
 export function buyers(groups: TopicGroup[]) {
   if (groups.every((g) => g.messages && g.messages.length === g.messageIds?.length))
     return new Set(groups.flatMap((g) => g.messages || []).map((m) => m.customerId)).size;
@@ -49,4 +60,18 @@ export function suggestionLabel(suggestion: Suggestion, test?: Experiment) {
   if (test) return experimentStatus(test.status).label;
   if (suggestion.proposal.topic === 'demand_gap') return 'Buyer request';
   return suggestion.verdict?.status === 'pass' ? 'Validated · awaiting test' : 'Awaiting validation';
+}
+
+export function suggestionTitle(p: Proposal) {
+  if (p.title) return p.title;
+  if (p.change && p.change.length <= 100) return p.change;
+  const patch = p.patches[0];
+  if (!patch) return p.topic === 'demand_gap' ? 'Review a buyer request' : p.hypothesis;
+  switch (patch.type) {
+    case 'add_bundle': return 'Offer ' + String(patch.payload.name ?? 'a new bundle');
+    case 'add_option_group': return 'Add a choice of ' + String(patch.payload.label ?? patch.payload.name ?? 'options');
+    case 'add_faq': return 'Add a frequently asked question';
+    case 'update_content': return patch.payload.field === 'name' || patch.payload.title
+      ? 'Clarify the product name' : 'Clarify the product description';
+  }
 }

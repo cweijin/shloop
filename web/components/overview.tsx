@@ -2,10 +2,50 @@
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useResource } from '@/lib/use-resource';
-import { percent, productId, productName, questionUrl, rm, suggestionLabel } from '@/lib/format';
+import {
+  percent,
+  productId,
+  productName,
+  questionUrl,
+  rm,
+  suggestionLabel,
+  suggestionTitle,
+} from '@/lib/format';
 import { Badge, Empty, Heading, Loading, Notice } from './ui';
 import { RevenueChart } from './revenue-chart';
 import type { Overview } from '@/lib/types';
+
+const period = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Asia/Kuala_Lumpur',
+});
+
+function MonthlySales({ months }: { months: NonNullable<Overview['monthlySales']> }) {
+  const max = Math.max(1, ...months.map((month) => month.value));
+  return (
+    <section className="panel">
+      <h3>Sales by month</h3>
+      <p className="section-caption">Recorded revenue over the last 60 days</p>
+      {months.length ? (
+        <ul className="monthly-sales">
+          {months.map(({ start, end, value }) => (
+            <li key={start}>
+              <span>{period.formatRange(new Date(start), new Date(end))}</span>
+              <strong>{rm(value)}</strong>
+              <div className="bar-track" aria-hidden="true">
+                <div className="bar" style={{ width: (value / max) * 100 + '%' }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty>No sales activity recorded in this period.</Empty>
+      )}
+    </section>
+  );
+}
 
 export default function OverviewPage() {
   const { data: o, error } = useResource(api.overview);
@@ -21,73 +61,92 @@ export default function OverviewPage() {
   const metrics: [keyof NonNullable<Overview['changes']>, string, string][] = o
     ? [
         ['revenue', 'Revenue', rm(o.revenue)],
-        ['orders', 'Orders', o.orders?.toLocaleString() ?? '—'],
-        ['cvr', 'Conversion rate', o.cvr === undefined ? '—' : percent(o.cvr)],
         ['ctr', 'Click-through rate', o.ctr === undefined ? '—' : percent(o.ctr)],
+        ['cvr', 'Conversion rate', o.cvr === undefined ? '—' : percent(o.cvr)],
+        ['orders', 'Orders', o.orders?.toLocaleString() ?? '—'],
       ]
     : [];
   return (
     <>
-      <Heading title="Business overview">Last 30 days, compared with the 30 before</Heading>
+      <Heading title="Business overview" accented />
       <Notice errors={[error, suggestions.error, catalog.error, experiments.error]} />
       {!o && !error && <Loading />}
       {o && (
-        <>
-          <div className="metrics">
+        <section className="panel overview-metrics" aria-labelledby="overview-heading">
+          <div className="section-head">
+            <h2 id="overview-heading">Overview</h2>
+            <small>Last 30 days vs previous 30</small>
+          </div>
+          <dl className="metrics">
             {metrics.map(([key, label, value]) => {
               const delta = o.changes?.[key];
               return (
-                <section className="panel metric" key={key}>
-                  <h2>{label}</h2>
-                  <strong>{value}</strong>
+                <div className="metric" key={key}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
                   {delta !== undefined && (
-                    <span className={delta < 0 ? 'negative' : 'positive'}>
-                      {delta < 0 ? '▼' : '▲'} {percent(Math.abs(delta))}
-                    </span>
+                    <dd className={'metric-change ' + (delta < 0 ? 'negative' : 'positive')}>
+                      {delta < 0 ? '▼' : delta > 0 ? '▲' : '–'} {percent(Math.abs(delta))}
+                    </dd>
                   )}
-                </section>
+                </div>
               );
             })}
-          </div>
-          <RevenueChart series={o.dailyRevenue || []} />
-        </>
+          </dl>
+        </section>
       )}
-      <div className="overview-bottom">
-        <section className="panel">
+      <div className="overview-columns">
+        <section className="overview-stack" aria-labelledby="sales-heading">
+          <h2 id="sales-heading">Sales</h2>
+          {o && (
+            <>
+              <RevenueChart series={o.dailyRevenue || []} />
+              <MonthlySales months={o.monthlySales || []} />
+            </>
+          )}
+        </section>
+        <aside className="overview-stack" aria-label="Shop insights">
           <div className="section-head">
             <h2>AI suggestions</h2>
             <Link href="/suggestions">See all →</Link>
           </div>
-          {unique.map((s) => {
-            const p = s.proposal,
-              id = productId(p);
-            const test = experiments.data?.find((e) => e.proposal.id === p.id);
-            return (
-              <Link
-                className="list-row suggestion-row"
-                key={p.id}
-                href={'/suggestions#' + encodeURIComponent(p.id)}
-              >
-                <strong>
-                  {id === 'store' ? 'Whole store' : productName(catalog.data?.products || [], id)}
-                </strong>
-                {p.buyerCount !== undefined && <span className="muted">{p.buyerCount} buyers asked</span>}
-                <Badge tone="blue">{suggestionLabel(s, test)}</Badge>
-              </Link>
-            );
-          })}
-          {suggestions.data && !unique.length && <Empty>No suggestions yet.</Empty>}
-        </section>
-        <section className="panel">
-          <h2>Asked for, not sold</h2>
-          {o?.demand?.map((d) => (
-            <Link className="list-row" key={d.name} href={questionUrl('store', 'demand_gap', d.name)}>
-              <span>{d.name}</span>
-              <strong>{d.count} buyers</strong>
-            </Link>
-          ))}
-          {o && !o.demand?.length && <Empty>No demand gaps reported.</Empty>}
-        </section>
+          <div className="panel overview-suggestions">
+            {unique.map((s) => {
+              const p = s.proposal,
+                id = productId(p);
+              const test = experiments.data?.find((e) => e.proposal.id === p.id);
+              return (
+                <Link
+                  className="list-row suggestion-row"
+                  key={p.id}
+                  href={'/suggestions#' + encodeURIComponent(p.id)}
+                >
+                  <strong>{suggestionTitle(p)}</strong>
+                  <small>
+                    {id === 'store' ? 'Whole store' : productName(catalog.data?.products || [], id)}
+                  </small>
+                  <span className="suggestion-meta">
+                    <Badge tone="blue">{suggestionLabel(s, test)}</Badge>
+                    {p.buyerCount !== undefined && <small>{p.buyerCount} buyers asked</small>}
+                  </span>
+                </Link>
+              );
+            })}
+            {!suggestions.data && !suggestions.error && <Loading />}
+            {suggestions.data && !unique.length && <Empty>No suggestions yet.</Empty>}
+          </div>
+          {!!o?.demand?.length && (
+            <section className="panel">
+              <h3>Asked for, not sold</h3>
+              {o.demand.map((d) => (
+                <Link className="list-row" key={d.name} href={questionUrl('store', 'demand_gap', d.name)}>
+                  <span>{d.name}</span>
+                  <strong>{d.count} buyers</strong>
+                </Link>
+              ))}
+            </section>
+          )}
+        </aside>
       </div>
     </>
   );
