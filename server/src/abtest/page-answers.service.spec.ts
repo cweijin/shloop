@@ -85,6 +85,7 @@ it('sanitizes required failures and evicts failed judgments without ever returni
   const { pages, json } = setup('required');
   json.mockRejectedValueOnce(Object.assign(new Error('private provider input'), { code: 'rate_limited' }))
     .mockResolvedValueOnce({ answered: true, quote: 'made-up text' })
+    .mockResolvedValueOnce({ source: 'unverified' })
     .mockResolvedValueOnce({ answered: false, quote: null });
   const judge = () => pages.judgment('Top', 'Machine wash cold.', 'care', 'a');
   for (const result of await Promise.allSettled([judge(), judge()])) {

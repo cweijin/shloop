@@ -20,7 +20,7 @@ export class StageError extends Error {
 
 export function modelError(stage: Stage, start: number, error: unknown): StageError {
   const kind = error && typeof error === 'object' && 'errorClass' in error ? error.errorClass : undefined;
-  const errorClass = ['timeout','invalid_response','unavailable','authentication','rate_limit','provider_error'].includes(String(kind))
+  const errorClass = ['timeout','invalid_response','unavailable','authentication','quota_exceeded','rate_limit','provider_error'].includes(String(kind))
     ? String(kind) : 'provider_error';
   const tagging = stage === 'tagging';
   return new StageError({ ...receipt(tagging ? 'openai_decisions' : 'codex_astra', start, tagging ? decisionsModel : astraModel()),

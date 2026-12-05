@@ -30,10 +30,11 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, method: 'GET' | 'POST' = 'GET', headers?: HeadersInit, timeoutMs = 12000): Promise<T> {
+async function request<T>(path: string, method: 'GET' | 'POST' = 'GET', headers?: HeadersInit, timeoutMs = 12000, body?: string): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
-    headers,
+    headers: path === 'dataset-runs' || path === 'simulation' ? headers : { ...headers, 'X-Shloop-View': 'dataset' },
+    body,
     // Revalidate reads so the API can return 304 for an unchanged snapshot.
     cache: method === 'GET' ? 'no-cache' : 'no-store',
     signal: AbortSignal.timeout(timeoutMs),
@@ -48,14 +49,15 @@ export const eventPageSize = 100;
 type Mode = 'off' | 'auto' | 'required';
 interface ModelHealth {
   mode: Mode;
-  decisions: { ok: boolean; model: string };
-  astra: { ok: boolean; model: string };
+  decisions: { ok: boolean; model: string; errorClass?: string };
+  astra: { ok: boolean; model: string; errorClass?: string };
 }
 interface AgentEngines {
   mode: Mode;
   stages: { tagging: Record<string, number>; planning: Record<string, number> };
   fallbacks: number;
   failures: number;
+  modelFailedIssues?: number;
 }
 
 // A preflight invokes each hosted engine. Share it across component mounts and poll only the cheap agent counters.
@@ -82,10 +84,16 @@ async function engineBadge() {
   const status: string[] = [];
   if (engines.stages.tagging.openai_decisions > 0) status.push('Tagged by OpenAI Decisions');
   if (engines.stages.planning.codex_astra > 0) status.push('Planned by Codex Astra');
-  if (!health || health.mode !== engines.mode || !health.decisions.ok || !health.astra.ok) status.push('Hosted engines unavailable');
+  if (health?.astra.errorClass === 'quota_exceeded') status.push('Codex Astra quota exceeded');
+  else if (health?.decisions.errorClass === 'quota_exceeded') status.push('OpenAI Decisions quota exceeded');
+  else if (!health || health.mode !== engines.mode || !health.decisions.ok || !health.astra.ok) status.push('Hosted engines unavailable');
   else if (!status.length) status.push('Waiting for hosted activity');
   status.push(engines.fallbacks + (engines.fallbacks === 1 ? ' fallback' : ' fallbacks'));
-  if (engines.failures) status.push(engines.failures + (engines.failures === 1 ? ' failed stage' : ' failed stages'));
+  if (engines.failures) {
+    status.push(engines.failures + (engines.failures === 1 ? ' stage failure' : ' stage failures') + ' recorded');
+    if (engines.modelFailedIssues !== undefined) status.push(engines.modelFailedIssues +
+      (engines.modelFailedIssues === 1 ? ' unresolved agent issue' : ' unresolved agent issues'));
+  }
   return status.join(' · ');
 }
 
@@ -145,7 +153,18 @@ async function experiment(id: string): Promise<Experiment | null> {
   detail.result ??= runningComparison(events, row.kind);
   return detail;
 }
+type DatasetRuns = {
+  datasets: string[];
+  run: null | { id: string; dataset: string; phase: 'checking' | 'running' | 'complete' | 'failed';
+    processed: number; total: number; detail: string; shoppers?: {visits: number; trials: number; finished: number; promoted: number; retryAt?: string}; hasResults?: boolean };
+};
+
 export const api = {
+  datasetRuns: () => request<DatasetRuns>('dataset-runs'),
+  startDatasetRun: (dataset: string) => request<DatasetRuns>('dataset-runs', 'POST', {
+    'Content-Type': 'application/json', 'X-Shloop-Dataset-Run': 'start',
+  }, 12000, JSON.stringify({ dataset })),
+  datasetResultsUrl: (id: string) => '/api/dataset-runs/' + encodeURIComponent(id) + '/results',
   engineBadge,
   simulation: async () => isDemo() ? replayStatus() : request<SimulationStatus>('simulation'),
   startSimulation: async () => isDemo() ? startReplay() : request<SimulationStatus>(

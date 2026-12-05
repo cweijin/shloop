@@ -2,14 +2,14 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import OpenAI from 'openai';
 
 type FailureCode = 'configuration' | 'disabled' | 'invalid_input' | 'invalid_response' |
-  'timeout' | 'rate_limited' | 'unavailable' | 'provider_error';
-type ErrorClass = 'timeout' | 'rate_limit' | 'unavailable' | 'authentication' | 'invalid_response' | 'provider_error';
+  'timeout' | 'rate_limited' | 'quota_exceeded' | 'unavailable' | 'provider_error';
+type ErrorClass = 'timeout' | 'rate_limit' | 'unavailable' | 'authentication' | 'quota_exceeded' | 'invalid_response' | 'provider_error';
 export interface TokenUsage { inputTokens: number; cachedInputTokens: number; outputTokens: number }
 
 const stageError: Record<FailureCode, ErrorClass> = {
   configuration: 'unavailable', disabled: 'unavailable', invalid_input: 'invalid_response',
   invalid_response: 'invalid_response', timeout: 'timeout', rate_limited: 'rate_limit',
-  unavailable: 'unavailable', provider_error: 'provider_error',
+  unavailable: 'unavailable', quota_exceeded: 'quota_exceeded', provider_error: 'provider_error',
 };
 
 export class EngineFailure extends Error {
@@ -21,6 +21,7 @@ function safeFailure(error: unknown) {
   if (error instanceof OpenAI.APIConnectionTimeoutError) return new EngineFailure('timeout', 'Model request timed out');
   if (error instanceof OpenAI.APIConnectionError) return new EngineFailure('unavailable', 'Model service unavailable');
   if (error instanceof OpenAI.APIError) {
+    if (error.code === 'insufficient_quota') return new EngineFailure('quota_exceeded', 'Model quota exceeded');
     if (error.status === 401 || error.status === 403) return new EngineFailure('provider_error', 'Model authentication failed', 'authentication');
     if (error.status === 429) return new EngineFailure('rate_limited', 'Model request rate limited');
     if (error.status === 408) return new EngineFailure('timeout', 'Model request timed out');
@@ -68,7 +69,7 @@ export class EngineRunner {
           this.failedAttempts++;
           this.lastFailure = { code: failure.code, at: new Date().toISOString() };
           const transient = ['timeout', 'rate_limited', 'unavailable'].includes(failure.code);
-          if (attempt > 0 || (!hosted && !transient)) {
+          if (attempt > 0 || failure.errorClass === 'quota_exceeded' || failure.errorClass === 'authentication' || (!hosted && !transient)) {
             this.failed++;
             throw failure;
           }

@@ -67,6 +67,22 @@ describe(runCodexJson.name, () => {
     await expect(runCodexJson(key, 'decide', 'input', schema)).rejects.toThrow(expected);
   });
 
+  it.each([
+    ['turn.failed', '429 Too Many Requests', 'rate_limit'],
+    ['turn.failed', 'insufficient_quota', 'quota_exceeded'],
+    ['turn.failed', 'Quota exceeded. Check your plan and billing details.', 'quota_exceeded'],
+    ['stderr', '401 Unauthorized', 'authentication'],
+    ['stderr', '503 Service Unavailable', 'unavailable'],
+  ])('classifies %s %s without exposing raw diagnostics', async (source, diagnostic, errorClass) => {
+    const privateText = diagnostic + ' private prompt test-credential';
+    const output = source === 'stderr' ? privateText : JSON.stringify({ type: source, error: { message: privateText } });
+    await binary(`process.${source === 'stderr' ? 'stderr' : 'stdout'}.write(${JSON.stringify(output)}); process.exitCode = 1;`);
+    const failure = await runCodexJson(key, 'decide', 'input', schema).catch(error => error);
+    expect(failure).toMatchObject({ errorClass });
+    expect(failure).toMatchObject({ message: expect.not.stringContaining('private prompt') });
+    expect(failure).toMatchObject({ message: expect.not.stringContaining(key) });
+  });
+
   it('terminates a stalled CLI process group and removes its directories', async () => {
     vi.stubEnv('SHLOOP_CODEX_TIMEOUT_MS', '1100');
     await binary(`

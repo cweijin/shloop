@@ -55,7 +55,7 @@ export function offerQuestionScope(events: ShopEvent[], targets: string[], produ
       // Ordinary tracking can omit the reason. Count unclassified component questions
       // conservatively so missing metadata cannot hide an increase in enquiries.
       const reason = e.reason?.trim();
-      return !reason || reason.startsWith('unclear:bundle_') ? e : { ...e, productId: null };
+      return !reason || reason === 'unclear:option_add' || reason.startsWith('unclear:bundle_') ? e : { ...e, productId: null };
     }),
   };
 }

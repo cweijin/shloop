@@ -6,7 +6,7 @@ import type { Mix } from '../../src/abtest/logic/simulation/profile.js';
 
 import { ShopClient, type Arrival, type Assignment } from './shop-client.js';
 
-export interface TrafficOptions { buyers: number; batch: number; seed: number; product?: string; twins: boolean; mix?: Mix }
+export interface TrafficOptions { buyers: number; batch: number; seed: number; product?: string; experimentId?: string; twins: boolean; mix?: Mix }
 interface Visitor { arrival: Arrival; shopper: Shopper }
 interface PageJudgment { answered: boolean; by?: string; quote?: string | null }
 
@@ -80,6 +80,9 @@ export async function sendTraffic(client: ShopClient, options: TrafficOptions,
     demand ??= live.products; // treatment pages and promotions cannot change the wishes of this cohort
     const batch = visitors(demand, options, offset, Math.min(options.batch, options.buyers - offset));
     const byBuyer = await client.assign(batch.map(v => v.arrival), options.twins);
+    if (options.experimentId && batch.some(v => byBuyer.get(v.arrival.buyerId)?.experimentId !== options.experimentId)) {
+      throw new Error('Shopper assignment changed for experiment ' + options.experimentId);
+    }
     const journeys = await simulateBatch(client, live, batch, byBuyer, answers, hostedRequired);
     const recorded = await client.appendVisits(journeys, options.twins);
     totals.visits += recorded.visits;

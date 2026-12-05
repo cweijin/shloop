@@ -1,18 +1,17 @@
 import type OpenAI from 'openai';
 import { decisionsModel } from './engine-config.js';
 import { EngineFailure, type TokenUsage } from './engine-runner.js';
-import { TOPICS, type Topic } from '../contracts/index.js';
+import { CURRENT_TOPICS, type CurrentTopic } from '../contracts/index.js';
 
 interface Turn { text: string; productId: string | null }
 interface CatalogEntry { id: string; name: string; sku?: string }
 
-const meanings: Record<Topic, string> = {
+const meanings: Record<CurrentTopic, string> = {
   product_description_misleading: 'A product detail such as warmth, material, fit or care is unclear.',
   product_name_misleading: 'The name creates doubt about product identity, quantity or set contents.',
-  bundle_swap: 'The buyer wants to customize a component or variant of an existing set.',
+  option_add: 'The buyer wants a selectable option on an existing listing or bundle, such as choosing a component, colour or variant.',
   bundle_offer: 'The buyer wants a new combination or a price for buying products together.',
-  policy_misleading: 'A seller policy about delivery, collection, returns or a related issue is unclear.',
-  none: 'No actionable issue in the latest message, including acknowledgements or ordinary chat.',
+  none: 'No actionable issue. Includes routine questions answered by merchant policy, such as delivery, collection or returns, acknowledgements and ordinary chat.',
 };
 
 function isTurn(value: unknown): value is Turn {
@@ -40,7 +39,7 @@ export async function classifyWithDecisions(client: OpenAI, instructions: string
   const explicit = catalog.find(p => p.id === latest.productId);
   const questions: OpenAI.DecisionCreateParams['questions'] = [{ type: 'choice', name: 'topic',
     instructions: 'Choose the single best topic for the latest buyer message.',
-    choices: TOPICS.map(value => ({ value, description: meanings[value] })) }];
+    choices: CURRENT_TOPICS.map(value => ({ value, description: meanings[value] })) }];
   if (!explicit && catalog.length) {
     // The API permits 2–255 distinct choices. Boolean false cannot collide with a string SKU.
     if (catalog.length > 254) throw new EngineFailure('invalid_input', 'Catalog exceeds the Decisions product choice limit');
@@ -67,7 +66,7 @@ export async function classifyWithDecisions(client: OpenAI, instructions: string
     return a;
   }
   const topicAnswer = answer('topic');
-  const topic = TOPICS.find(t => t === topicAnswer.choice);
+  const topic = CURRENT_TOPICS.find(t => t === topicAnswer.choice);
   if (!topic) throw new EngineFailure('invalid_response', 'Unknown Decisions topic');
   const productId = explicit?.id ?? (questions.length === 2 ? answer('product').choice : false);
   if (productId !== false && (typeof productId !== 'string' || !ids.has(productId))) throw new EngineFailure('invalid_response', 'Unknown Decisions product');

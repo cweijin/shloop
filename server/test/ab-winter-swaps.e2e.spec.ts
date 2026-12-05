@@ -51,3 +51,27 @@ it.each(['swap', 'bundle', 'live swap'] as const)('reserves W07 for the first tr
   expect(body?.experimentId).toBe(active.id);
   expect(create(first === 'bundle' ? testedSwap : bundle).status).toBe('queued');
 });
+
+it.each(['swap', 'colour'] as const)('counts both option reason spellings from assigned component shoppers in %s', async name => {
+  vi.stubEnv('SHLOOP_BUYERS_PER_ARM', '4');
+  const http = request(app.getHttpServer());
+  const store = app.get(StoreApi);
+  const { patch } = scenarioPages(name, store.snapshot(), store.rules());
+  if (patch.type !== 'add_option_group') throw new Error('Expected a selectable option');
+  const component = store.snapshot().products.find(p => p.id === patch.productId)!.bundle!.items[0].productId;
+  const trial = app.get(AbtestService).create({ ...fixtures.proposal.proposal, id: patch.id, patches: [patch] });
+  const reasons = ['unclear:option_add', 'unclear:bundle_swap', 'unclear:size', null];
+  const buyers = reasons.flatMap((_, i) => [0, 1].map(twin => ({ buyerId: 'buyer_' + i + '_' + twin,
+    pairId: 'pair_' + i, productId: component })));
+  const { body: { assignments } } = await http.post('/api/experiments/assign').send({ buyers }).expect(201);
+  const events = buyers.flatMap((buyer, i) => {
+    expect(assignments[i].experimentId).toBe(trial.id);
+    const visit = { sessionId: buyer.buyerId, productId: component, experimentId: trial.id, arm: assignments[i].arm, value: 0 };
+    const reason = reasons[Math.floor(i / 2)];
+    return [...(reason ? [{ ...visit, type: 'ask', text: 'Can I choose this option?', reason }] : []), { ...visit, type: 'leave' }];
+  });
+  await http.post('/api/tracking/events').send(events).expect(200);
+  const result = app.get(AbtestService).get(trial.id);
+  expect(result.finished).toEqual({ A: 4, B: 4 });
+  expect(result.comparison?.guardrails?.find(g => g.metric === 'questionRate')).toMatchObject({ a: 0.5, b: 0.5 });
+});

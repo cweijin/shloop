@@ -84,7 +84,7 @@ export type Experiment = {
   id: string;
   proposal: Proposal;
   controlVersionId: string;
-  status: ExperimentStatus | 'awaiting_outcome';
+  status: ExperimentStatus | 'awaiting_outcome' | 'model_failed';
   buyersPerArm: { A: number; B: number } | null;
   finished?: { A: number; B: number };
   result: Comparison | null;

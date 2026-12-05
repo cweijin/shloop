@@ -115,6 +115,7 @@ export class LlmService implements OnModuleInit {
       if (!this.hosted) return { ok: false, latencyMs: 0, model };
       const start = performance.now();
       let ok = false;
+      let errorClass: string | undefined;
       try {
         if (engine === 'decisions') {
           await this.json('Classify the latest buyer message.', JSON.stringify({
@@ -126,8 +127,10 @@ export class LlmService implements OnModuleInit {
             { route: 'codex', schema: probeSchema, validate: value => value?.ok === true });
         }
         ok = true;
-      } catch { /* A failed probe returns its public model id and latency only. */ }
-      return { ok, latencyMs: Math.round(performance.now() - start), model };
+      } catch (error) {
+        errorClass = error instanceof EngineFailure ? error.errorClass : 'unavailable';
+      }
+      return { ok, latencyMs: Math.round(performance.now() - start), model, ...(errorClass && { errorClass }) };
     };
     const [decisions, astra] = await Promise.all([probe('decisions'), probe('astra')]);
     return { decisions, astra: { ...astra, cliVersion: this.cliVersion }, mode: this.mode };

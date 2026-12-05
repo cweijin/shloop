@@ -198,11 +198,11 @@ describe('agent journal', () => {
     expect([...restored.blocked.values()][0].trigger.messageIds).toEqual(trigger.messageIds);
   });
 
-  it('schedules an old transient failure once and charges an interrupted retry to the original issue', () => {
+  it.each([['timeout', undefined], ['provider_error', 0]])('restores a %s failure without a deadline and preserves its retry budget', (errorClass, retries) => {
     observe('original');
     const trigger = [...memory.ready.values()][0];
-    const state = { trigger, status: 'model_failed', coveredFacts: [], catalogSignature: 'a', reason: 'timeout',
-      failure: { stage: 'planning', status: 'model_failed', by: 'codex_astra', model: 'fixture', latencyMs: 1, errorClass: 'timeout' } };
+    const state = { trigger, status: 'model_failed', coveredFacts: [], catalogSignature: 'a', reason: errorClass, retries,
+      failure: { stage: 'planning', status: 'model_failed', by: 'codex_astra', model: 'fixture', latencyMs: 1, errorClass } };
     appendFileSync(journal(), JSON.stringify({ type: 'blocked', state }) + '\n');
     let now = Date.now();
     const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);

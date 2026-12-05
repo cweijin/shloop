@@ -78,8 +78,10 @@ type Change =
   | { type: 'outcome'; id: string; lesson: Lesson };
 
 const keyOf = (trigger: Trigger) => issueKey(trigger.productId, trigger.topic);
+const retryableErrors = new Set(['timeout', 'invalid_response', 'provider_error', 'rate_limit', 'unavailable']);
 const isTransient = (state: BlockedIssue) => state.status === 'model_failed' &&
-  (state.failure?.errorClass === 'timeout' || state.failure?.errorClass === 'invalid_response');
+  retryableErrors.has(state.failure?.errorClass ?? '');
+const needsRetryDeadline = (state: BlockedIssue) => isTransient(state) && !state.nextRetryAt && (state.retries ?? 0) < 3;
 const conversationOf = (m: Message) => JSON.stringify([m.customerId, m.enquiryId, m.experimentId ?? null, m.arm ?? null, isRealBuyer(m)]);
 const newArm = (): ArmResiduals => ({ count: 0, factCounts: Object.create(null), samples: [] });
 
@@ -115,9 +117,9 @@ export class AgentMemory {
     }
     // A retry claimed before a process exit still consumes its slot. Start a fresh cooldown.
     for (const state of [...this.unfinishedRetries.values()]) this.record({ type: 'blocked', state });
-    // Older journals recorded the error class but had no timestamp or retry budget.
+    // Older journals can have retry budget left but no deadline for a provider error.
     for (const state of this.blocked.values()) {
-      if (isTransient(state) && state.retries === undefined) this.record({ type: 'blocked', state: { ...state, retries: 0 } });
+      if (needsRetryDeadline(state)) this.record({ type: 'blocked', state });
     }
   }
 
@@ -181,8 +183,8 @@ export class AgentMemory {
     if (change.type === 'blocked') {
       const key = keyOf(change.state.trigger);
       const old = this.blocked.get(key);
-      return this.ready.get(key)?.id === change.state.trigger.id || (!!old && isTransient(old) &&
-        old.trigger.id === change.state.trigger.id && old.retries === undefined && change.state.retries === 0);
+      return this.ready.get(key)?.id === change.state.trigger.id ||
+        (!!old && old.trigger.id === change.state.trigger.id && needsRetryDeadline(old));
     }
     if (change.type === 'catalog_baseline') {
       const state = this.blocked.get(keyOf(change.trigger));
