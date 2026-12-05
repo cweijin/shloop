@@ -1,0 +1,50 @@
+{
+  "rules": ["AGENTS.md", "docs/SKELETON.md"],
+  "verify": "npm run verify",
+  "baseBranch": "main",
+  "branch": "{member}/{issue}-{slug}",
+  "maxParallel": 3,
+  "dependencyMode": "wait",
+  "shared": ["ideas/**", "docs/codex-log.md"],
+  "members": {
+    "jing-min": {
+      "handle": "Fui03",
+      "areas": [
+        "server/src/common/**",
+        "server/src/tracking/**",
+        "server/src/abtest/**",
+        "server/src/main.ts",
+        "server/src/app.module.ts",
+        "server/scripts/**",
+        "server/test/**",
+        "server/package.json",
+        "server/tsconfig*.json",
+        "server/vitest.config.*",
+        "server/nest-cli.json",
+        "package.json",
+        "package-lock.json",
+        "AGENTS.md",
+        "docs/SKELETON.md",
+        ".github/**",
+        ".agents/**",
+        ".gitignore",
+        ".nvmrc",
+        ".env.example"
+      ],
+      "gatekeeper": ["server/src/common/**", "package-lock.json"]
+    },
+    "wei-jin": {
+      "handle": "cweijin",
+      "areas": ["server/src/contracts/**", "server/src/analytics/**", "data/**"],
+      "gatekeeper": ["server/src/contracts/**"]
+    },
+    "wing-yi": {
+      "handle": "wingyi31",
+      "areas": ["server/src/store/**", "web/**"]
+    },
+    "brian": {
+      "handle": "JellyPenguinnn",
+      "areas": ["server/src/agent/**"]
+    }
+  }
+}

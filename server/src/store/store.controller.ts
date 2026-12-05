@@ -1,0 +1,23 @@
+import { BadRequestException, Body, Controller, Get, Inject, NotFoundException, Param, Post } from '@nestjs/common';
+import { StoreApi, type Patch } from '../contracts/index.js';
+
+@Controller('store')
+export class StoreController {
+  constructor(@Inject(StoreApi) private readonly store: StoreApi) {}
+  @Get() snapshot() { return this.store.snapshot(); }
+
+  @Get('products/:id') product(@Param('id') id: string) {
+    const product = this.store.snapshot().products.find(p => p.id === id);
+    if (!product) throw new NotFoundException('Unknown product');
+    return product;
+  }
+
+  @Post('preview') preview(@Body() body: { patches: Patch[] }) {
+    if (!Array.isArray(body?.patches)) throw new BadRequestException('Expected a patches array');
+    return this.store.preview(body.patches);
+  }
+
+  @Get('versions') versions() { return this.store.versions(); }
+
+  @Post('versions/:id/rollback') rollback(@Param('id') id: string) { return this.store.rollback(id); }
+}

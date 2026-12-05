@@ -1,0 +1,24 @@
+{
+  "kind": "clarity",
+  "metric": "questionRate",
+  "a": {
+    "arm": "A",
+    "sessions": 4,
+    "buyers": 1,
+    "askers": 4,
+    "cvr": 0.25,
+    "questionRate": 1,
+    "revenue": 80
+  },
+  "b": {
+    "arm": "B",
+    "sessions": 4,
+    "buyers": 4,
+    "askers": 0,
+    "cvr": 1,
+    "questionRate": 0,
+    "revenue": 320
+  },
+  "lift": -1,
+  "pValue": 0.004678
+}

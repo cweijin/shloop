@@ -1,0 +1,20 @@
+{
+  "priceFloor": {
+    "thermal_top": 65,
+    "fleece_leggings": 85,
+    "wool_socks": 16,
+    "bundle_starter": 85
+  },
+  "maxBundleDiscountPct": 15,
+  "bannedClaims": [
+    "waterproof",
+    "-30°C"
+  ],
+  "needsApproval": [
+    "add_bundle"
+  ],
+  "decision": {
+    "alpha": 0.05,
+    "buyersPerArm": 100
+  }
+}

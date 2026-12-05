@@ -1,0 +1,51 @@
+{
+  "revenue": 560,
+  "sessions": 12,
+  "cvr": 0.5833333333333334,
+  "questionRate": 0.5,
+  "daily": [
+    {
+      "date": "2026-12-01",
+      "sessions": 2,
+      "buyers": 2,
+      "revenue": 160
+    },
+    {
+      "date": "2026-12-02",
+      "sessions": 2,
+      "buyers": 1,
+      "revenue": 80
+    },
+    {
+      "date": "2026-12-03",
+      "sessions": 2,
+      "buyers": 1,
+      "revenue": 80
+    },
+    {
+      "date": "2026-12-04",
+      "sessions": 2,
+      "buyers": 1,
+      "revenue": 80
+    },
+    {
+      "date": "2026-12-05",
+      "sessions": 0,
+      "buyers": 0,
+      "revenue": 0
+    },
+    {
+      "date": "2026-12-06",
+      "sessions": 2,
+      "buyers": 1,
+      "revenue": 80
+    },
+    {
+      "date": "2026-12-07",
+      "sessions": 2,
+      "buyers": 1,
+      "revenue": 80
+    }
+  ],
+  "versions": 1
+}

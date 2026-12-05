@@ -1,0 +1,58 @@
+[
+  {
+    "id": "message_1",
+    "enquiryId": "enquiry_1",
+    "customerId": "customer_1",
+    "productId": "thermal_top",
+    "text": "Is the thermal top warm enough for Japan in January?",
+    "at": "2026-12-01T09:00:00.000Z"
+  },
+  {
+    "id": "message_2",
+    "enquiryId": "enquiry_2",
+    "customerId": "customer_2",
+    "productId": "thermal_top",
+    "text": "Would this be warm for a January visit to Japan?",
+    "at": "2026-12-01T09:01:00.000Z"
+  },
+  {
+    "id": "message_3",
+    "enquiryId": "enquiry_3",
+    "customerId": "customer_3",
+    "productId": "thermal_top",
+    "text": "Can I wear this layer in Japan in January?",
+    "at": "2026-12-01T09:02:00.000Z"
+  },
+  {
+    "id": "message_4",
+    "enquiryId": "enquiry_4",
+    "customerId": "customer_4",
+    "productId": "thermal_top",
+    "text": "How warm is this for Japan in January?",
+    "at": "2026-12-01T09:03:00.000Z"
+  },
+  {
+    "id": "message_5",
+    "enquiryId": "enquiry_5",
+    "customerId": "customer_5",
+    "productId": "thermal_top",
+    "text": "I'm visiting Japan in January. Is this warm enough?",
+    "at": "2026-12-01T09:04:00.000Z"
+  },
+  {
+    "id": "message_6",
+    "enquiryId": "enquiry_6",
+    "customerId": "customer_6",
+    "productId": "bundle_starter",
+    "text": "Can I swap the socks in this bundle?",
+    "at": "2026-12-01T09:05:00.000Z"
+  },
+  {
+    "id": "message_7",
+    "enquiryId": "enquiry_7",
+    "customerId": "customer_7",
+    "productId": null,
+    "text": "What is the return policy?",
+    "at": "2026-12-01T09:06:00.000Z"
+  }
+]

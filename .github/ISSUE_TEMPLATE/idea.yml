@@ -1,0 +1,48 @@
+name: Propose an idea
+description: Add an idea, hypothesis or question to the idea tree. It appears in the map's inbox.
+title: "[idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are cheap: add them freely. **Title:** a short plain-language label (at most 60 characters, no jargon), e.g. "Three customers asking is enough to act on". Someone's agent adopts good ones into `ideas/` with `npm run ideas -- adopt <this issue number>`.
+        Find node IDs with `npm run ideas -- tree` or on the idea map (`npm run ideas -- build --open`).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [idea, hypothesis, question, experiment, finding]
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: parent
+    attributes:
+      label: Parent node ID
+      description: Which node does this hang under? (e.g. rq2, k7m2). Leave empty if unsure.
+      placeholder: rq2
+  - type: dropdown
+    id: rq
+    attributes:
+      label: Research question
+      description: "RQ1 spotting confusion · RQ2 do fixes help · RQ3 safe without a human · RQ4 realistic simulated shoppers"
+      multiple: true
+      options: [RQ1, RQ2, RQ3, RQ4, "none / engineering"]
+  - type: textarea
+    id: body
+    attributes:
+      label: What and why
+      description: Start with ONE plain sentence anyone would understand (it becomes the summary on the map). Then add details. For a hypothesis, state one falsifiable claim.
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: How could we test it?
+      description: What result would support it, and what would kill it?
+  - type: input
+    id: links
+    attributes:
+      label: Links to other nodes
+      description: "Optional, e.g. 'builds-on k7m2, contradicts a3f9' (tests, supports, contradicts, builds-on, supersedes, blocked-by, related)"
