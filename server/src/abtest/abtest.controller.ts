@@ -19,8 +19,9 @@ export class AbtestController {
   @Post('assign') assign(@Body() body: { sessionId?: string; productId?: string; buyers?: Arrival[] }, @Res() response: Response) {
     if (body?.buyers !== undefined) {
       if (!Array.isArray(body.buyers) || !body.buyers.every(isArrival)) throw new BadRequestException('Invalid buyers');
-      return response.json({ assignments: body.buyers.map(buyer => ({
-        buyerId: buyer.buyerId, ...(this.abtest.assign(buyer) ?? { experimentId: null, arm: null }),
+      const assigned = this.abtest.assignMany(body.buyers);
+      return response.json({ assignments: body.buyers.map((buyer, index) => ({
+        buyerId: buyer.buyerId, ...(assigned[index] ?? { experimentId: null, arm: null }),
       })) });
     }
     if (typeof body?.sessionId !== 'string' || !body.sessionId.trim()) throw new BadRequestException('Expected a sessionId');
