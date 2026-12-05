@@ -13,6 +13,8 @@ Choose **Demo data** in the sidebar to explore the Figma example. The demo inclu
 
 Choose **Connected API** to use the local server. Agentic Loop and Shop events poll once a second while the tab is visible. When you return to a backlog, Shop events requests consecutive pages of 100 arrivals until it catches up, then resumes its one-second interval. Other active views refresh every 15 seconds. The overview compares the current 30 Malaysia calendar days with the previous 30. Revenue sums purchase values in MYR. Orders count purchases. Conversion and click-through count distinct purchasing or clicking sessions as a share of sessions. The dashboard displays an em dash when a rate has no denominator.
 
+**View loop history** on Agentic Loop opens the current Malaysia calendar month. Choose an earlier month and expand an attempt to read its recorded change, validation and available A/B outcome. Each attempt is filed under the date of its proposal. Connected history covers the records retained by the running API process.
+
 | Screen | Nest input |
 | --- | --- |
 | Revenue and initial shop event snapshot | GET /api/tracking/events (ShopEvent array) |
@@ -20,6 +22,7 @@ Choose **Connected API** to use the local server. Agentic Loop and Shop events p
 | Products and versions | GET /api/store and /api/store/versions |
 | Buyer questions and category shortcuts | GET /api/agent/topics |
 | Suggestions and Agentic Loop | GET /api/agent/proposals, /api/agent/topics and /api/experiments |
+| Loop history | GET /api/agent/proposals, /api/experiments and /api/store |
 | A/B details | GET /api/experiments/:id and /api/experiments/:id/events |
 | Catalog rollback | POST /api/store/versions/:id/rollback |
 

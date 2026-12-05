@@ -1,0 +1,113 @@
+.history {
+  max-width: 1180px;
+  padding: 0;
+}
+.filters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 20px;
+  background: white;
+  border-radius: 9px 9px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+.filters label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.list > li + li {
+  border-top: 1px solid var(--line);
+}
+.attempt summary {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto 0.5rem;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  cursor: pointer;
+}
+.attempt summary::-webkit-details-marker {
+  display: none;
+}
+.attempt summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+}
+.attempt[open] summary::after {
+  transform: rotate(45deg);
+}
+.attempt[open], .attempt summary:hover {
+  background: #f8f9fc;
+}
+.summaryText, .details {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.summaryText span, .attempt time {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.attempt time {
+  font-variant-numeric: tabular-nums;
+}
+.details {
+  justify-items: start;
+  gap: 8px;
+  margin: 0 20px 0 calc(8rem + 36px);
+  padding: 12px 0 20px;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.details blockquote {
+  margin: 0;
+  border-left: 3px solid #a5b0cf;
+  padding-left: 10px;
+}
+.empty {
+  padding: 12px 20px 20px;
+}
+@media (max-width: 850px) {
+  .attempt summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+  }
+  .attempt time, .summaryText {
+    grid-column: 1;
+  }
+  .attempt summary :global(.badge) {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .attempt summary::after {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .details {
+    margin-left: 20px;
+  }
+}
+@media (max-width: 690px) {
+  .filters {
+    position: static;
+  }
+}

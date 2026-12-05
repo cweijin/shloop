@@ -1,0 +1,70 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { fixtures } from '@contracts/fixture-data';
+import AgenticLoop from '../components/agentic-loop';
+import LoopHistory from '../components/loop-history';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  localStorage.clear();
+});
+
+it('links from the loop to this month and shows older outcomes when the merchant changes months', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FIXTURES', '1');
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-05T04:00:00Z'));
+  const live = render(<AgenticLoop />);
+  expect(screen.getByRole('link', { name: 'View loop history' }).getAttribute('href')).toBe('/agentic-loop/history');
+  live.unmount();
+  render(<LoopHistory />);
+  const filter = await screen.findByRole('combobox', { name: 'Month' });
+  expect((filter as HTMLSelectElement).value).toBe('December 2026');
+  const december = Array.from(screen.getByRole('list', { name: 'December 2026 loop attempts' }).children);
+  expect(december.map((entry) => entry.querySelector('time')?.dateTime)).toEqual([
+    '2026-12-03T02:00:00Z', '2026-12-02T02:00:00Z',
+  ]);
+  fireEvent.click(screen.getByText('Packable Down Jacket'));
+  expect(december[0].querySelector('details')?.open).toBe(true);
+  expect(screen.getByText('The catalog does not support a waterproof claim.')).toBeDefined();
+
+  fireEvent.change(filter, { target: { value: 'November 2026' } });
+  const november = screen.getByRole('list', { name: 'November 2026 loop attempts' });
+  expect(within(november).queryByText('Packable Down Jacket')).toBeNull();
+  expect(within(november).getAllByText('Test running')).toHaveLength(1);
+  const winner = within(november).getByText('Change promoted');
+  fireEvent.click(winner);
+  const details = within(winner.closest('details')!);
+  expect(details.getByText(/Version B increased conversion/)).toBeDefined();
+  expect(details.getByRole('link', { name: 'View A/B test' }).getAttribute('href')).toBe('/experiments/layer-duo');
+});
+
+it('uses Malaysia month boundaries and keeps years distinct when the current month is empty', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FIXTURES', '0');
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-01-31T16:00:00Z'));
+  const attempts = ['2026-12-31T16:00:00Z', '2026-12-31T15:59:59Z', '2025-12-31T17:00:00Z'].map(
+    (createdAt, i) => ({
+      ...fixtures.proposal,
+      proposal: { ...fixtures.proposal.proposal, id: 'attempt_' + i, createdAt, attempt: 3 - i },
+    }),
+  );
+  const endpoints = new Map<string, unknown>([
+    ['/api/agent/proposals', attempts], ['/api/experiments', []], ['/api/store', fixtures.view],
+  ]);
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (!endpoints.has(url)) throw new Error('Unexpected request ' + url);
+    return Response.json(endpoints.get(url));
+  });
+  render(<LoopHistory />);
+  const filter = await screen.findByRole('combobox', { name: 'Month' });
+  expect(screen.getByText('No loop attempts were recorded in February 2027.')).toBeDefined();
+  expect(within(filter).getAllByRole('option').map((option) => option.textContent)).toEqual([
+    'February 2027', 'January 2027', 'December 2026', 'January 2026',
+  ]);
+  fireEvent.click(screen.getByRole('button', { name: 'View January 2027' }));
+  expect(screen.getAllByRole('listitem')).toHaveLength(1);
+  expect(screen.getByRole('listitem').querySelector('time')?.dateTime).toBe('2026-12-31T16:00:00Z');
+  fireEvent.change(filter, { target: { value: 'January 2026' } });
+  expect(screen.getByRole('listitem').querySelector('time')?.dateTime).toBe('2025-12-31T17:00:00Z');
+});
