@@ -59,7 +59,7 @@ it('tests guardrail harm beyond the allowed margin with one-sided probabilities'
   expect(small.guardrails?.[0].differencePValue).toBeCloseTo(0.3521204356347228, 12);
   const revenueTest = small.guardrails?.find(g => g.metric === 'revenuePerSession');
   expect(revenueTest?.differencePValue).toBeCloseTo(0.35349546432760115, 12);
-  expect(revenueTest?.pValue).toBeCloseTo(0.19666218645461211, 12);
+  expect(revenueTest?.pValue).toBeCloseTo(0.19402242087727803, 12);
   expect(decide(small, rule).outcome).toBe('promote');
   const harm = compare([...traffic('A', 300, 40, 60), ...traffic('B', 300, 0, 30)], 'clarity');
   expect(harm.guardrails?.[0].pValue).toBeCloseTo(0.003034986181011646, 12);
@@ -100,10 +100,23 @@ it('uses within-pair revenue differences for twins and Welch uncertainty for ind
   const independent = compare(events.map(event => ({ ...event, pairId: undefined })), 'clarity');
   const revenue = paired.guardrails?.[1];
   expect(revenue).toMatchObject({ metric: 'revenuePerSession', a: 50, b: 45, allowance: 1 });
-  // Fifty differences of RM10 and fifty of RM0 give SE = 5 / sqrt(99).
-  expect(revenue!.pValue! / 8.608953819262711e-16).toBeCloseTo(1, 10);
+  // Fifty raw losses of RM10 exceed the allowance by RM8. The other fifty losses are zero.
+  expect(revenue!.pValue! / 1.2625088312013815e-23).toBeCloseTo(1, 10);
   expect(revenue!.differencePValue! / 2.525017662402763e-23).toBeCloseTo(1, 10);
   expect(decide(paired, rule)).toMatchObject({ outcome: 'demote', reasons: [expect.stringContaining('revenuePerSession')] });
-  expect(independent.guardrails?.[1].pValue).toBeCloseTo(0.2770409284175833, 12);
+  expect(independent.guardrails?.[1].pValue).toBeCloseTo(0.2748415401625277, 12);
   expect(decide(independent, rule).outcome).toBe('promote');
+});
+
+it('demotes a 2.1% paired revenue loss when fewer shoppers ask questions', () => {
+  const a = traffic('A', 100, 20, 50, 100, true);
+  const b = traffic('B', 100, 0, 50, 97.90, true);
+  const result = compare([...a, ...b], 'clarity');
+  const revenue = result.guardrails?.find(g => g.metric === 'revenuePerSession')!;
+  expect(result.primary).toMatchObject({ a: 0.2, b: 0 });
+  expect(revenue).toMatchObject({ a: 50, b: 48.95, allowance: 1 });
+  // Half the twins lose RM0.10 beyond the margin, giving mean RM0.05 and SE RM0.05 / sqrt(99).
+  expect(revenue.pValue! / 1.2625088312013815e-23).toBeCloseTo(1, 10);
+  expect(revenue.differencePValue! / 2.525017662402763e-23).toBeCloseTo(1, 10);
+  expect(decide(result, rule)).toMatchObject({ outcome: 'demote', reasons: [expect.stringContaining('revenuePerSession')] });
 });
