@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Arm } from '../../contracts/index.js';
 
 export function fnv1a(key: string): number {
@@ -6,6 +7,14 @@ export function fnv1a(key: string): number {
   return hash >>> 0;
 }
 
+function draw(...parts: string[]): number {
+  return createHash('sha256').update(JSON.stringify(parts)).digest().readUInt32BE(0);
+}
+
+export function experimentIndex(shopperId: string, count: number): number {
+  return draw('experiment', shopperId) % count;
+}
+
 export function assignArm(sessionId: string, experimentId: string): Arm {
-  return fnv1a(experimentId + ':' + sessionId) % 2 === 0 ? 'A' : 'B';
+  return draw('arm', experimentId, sessionId) % 2 === 0 ? 'A' : 'B';
 }

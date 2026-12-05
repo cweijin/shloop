@@ -21,7 +21,9 @@ export function lookCohort(events: ShopEvent[], target: number): ShopEvent[] {
   const order = finishOrder(events);
   const a = [...order.A].slice(0, target), b = [...order.B].slice(0, target);
   if (a.length < target || b.length < target) return [];
-  const cutoff = Math.max(a[target - 1][1], b[target - 1][1]);
   const selected = { A: new Map(a), B: new Map(b) };
-  return events.slice(0, cutoff + 1).filter(e => e.arm && selected[e.arm].has(e.sessionId));
+  return events.filter((event, index) => {
+    const finish = event.arm && selected[event.arm].get(event.sessionId);
+    return finish != null && index <= finish;
+  });
 }

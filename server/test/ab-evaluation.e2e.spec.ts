@@ -60,7 +60,9 @@ it('evaluates the assigned arms through tracking, promotes once and then release
   const queued = await start('next');
   expect(queued.status).toBe('queued');
   const apply = vi.spyOn(app.get(StoreApi), 'apply');
-  const buyers = Array.from({ length: 12 }, (_, i) => ({ buyerId: 's' + i, productId: 'thermal_top' }));
+  const buyers = Array.from({ length: target * 2 }, (_, i) => ({
+    buyerId: 's' + i, pairId: 'pair_' + Math.floor(i / 2), productId: 'thermal_top',
+  }));
   const assign = async () => (await api().post('/api/experiments/assign').send({ buyers })).body.assignments as
     { arm: Arm; buyerId: string; experimentId: string }[];
   const assignments = await assign();
@@ -116,6 +118,21 @@ it('retries the original look after an evaluation error, then waits for both arm
   expect(comparison).toHaveBeenCalledTimes(2);
   await append(ends(7, 1, 'B'));
   expect((await result(id)).status).toBe('held');
+});
+
+it('counts purchases once when a terminal batch is replayed before the other arm finishes', async () => {
+  vi.stubEnv('SHLOOP_BUYERS_PER_ARM', '20');
+  const { id } = await start();
+  const purchases = (arm: Arm) => Array.from({ length: 20 }, (_, i) => event(id, arm, arm + i, 'buy', 20));
+  const a = purchases('A'), b = purchases('B');
+  await append([...a, ...b.slice(0, -1)]);
+  await append(a);
+  expect((await result(id)).evaluations).toEqual([]);
+  await append(b.slice(-1));
+  expect(await result(id)).toMatchObject({ status: 'running', evaluations: [{
+    look: 1, final: false, decision: { outcome: 'hold' },
+    comparison: { a: { sessions: 20, revenue: 400 }, b: { sessions: 20, revenue: 400 } },
+  }] });
 });
 
 it('demotes a conversion win when revenue per shopper breaches the one-sided guardrail', async () => {

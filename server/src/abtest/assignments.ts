@@ -1,5 +1,5 @@
 import type { Arm } from '../contracts/index.js';
-import { assignArm, fnv1a } from './logic/assign.js';
+import { assignArm, experimentIndex } from './logic/assign.js';
 
 interface Assignment { experimentId: string; arm: Arm }
 export interface Arrival { buyerId: string; pairId?: string; productId?: string }
@@ -19,7 +19,7 @@ export class Assignments {
       const candidates = [...audiences].filter(([, products]) => !productId || products.has('*') || products.has(productId));
       if (!candidates.length) return null;
       const key = pairId ?? buyerId;
-      const [experimentId] = candidates[fnv1a(key) % candidates.length];
+      const [experimentId] = candidates[experimentIndex(key, candidates.length)];
       assignment = { experimentId, arm: assignArm(key, experimentId) };
       if (pairId) this.pairs.set(pairId, assignment);
     }
