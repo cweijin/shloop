@@ -39,6 +39,17 @@ async function request<T>(path: string, method: 'GET' | 'POST' = 'GET'): Promise
 async function events() {
   return isDemo() ? (await demo()).readEvents() : request<ShopEvent[]>('tracking/events');
 }
+async function eventChanges(after?: string) {
+  if (isDemo()) return [];
+  const query = new URLSearchParams({ limit: '100' });
+  if (after) query.set('after', after);
+  try {
+    return await request<ShopEvent[]>('tracking/events/changes?' + query);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 410) return null;
+    throw error;
+  }
+}
 async function experiment(id: string): Promise<Experiment | null> {
   if (isDemo()) return (await demo()).readExperiments().find((e) => e.id === id) ?? null;
   const path = 'experiments/' + encodeURIComponent(id);
@@ -87,6 +98,7 @@ export const api = {
     return [...versions, { id: 'v0', parentId: null, createdAt: '', reason: 'Original catalog', patches: [] }];
   },
   events,
+  eventChanges,
   rollback: async (id: string) =>
     isDemo()
       ? (await demo()).restore(id)

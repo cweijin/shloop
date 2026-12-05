@@ -239,18 +239,36 @@ function StepDetail({ step, loop, products }: { step: Step; loop?: Loop; product
   );
 }
 
+function topicAttempts(loops: Loop[], topicId: string) {
+  return loops.filter((loop) => loop.proposal && 'topic:' + loop.proposal.triggerId === topicId);
+}
+
 export default function AgenticLoop() {
   const { data, error, source } = useResource(loadLoops, liveUpdates);
-  const [selection, setSelection] = useState<{ id: string; step?: Step }>();
-  const chosen =
-    data?.loops.find((item) => item.id === selection?.id) ??
-    data?.loops.find((item) => item.group && 'topic:' + item.group.id === selection?.id);
+  const [selection, setSelection] = useState<{
+    id: string;
+    step?: Step;
+    knownAttempts?: Set<string>;
+  }>();
+
+  function selectLoop(id: string, step?: Step) {
+    const knownAttempts = data && id.startsWith('topic:')
+      ? new Set(topicAttempts(data.loops, id).map((attempt) => attempt.id))
+      : undefined;
+    setSelection({ id, step, knownAttempts });
+  }
+
+  // A demotion can restore the topic row between polls. Follow the first new attempt
+  // even when the topic and its older, completed attempts are all visible together.
+  const knownAttempts = selection?.knownAttempts;
+  const successor = data && knownAttempts && topicAttempts(data.loops, selection.id)
+    .filter((attempt) => !knownAttempts.has(attempt.id))
+    .sort((a, b) => (a.proposal?.attempt ?? Infinity) - (b.proposal?.attempt ?? Infinity))[0];
+  const chosen = successor ?? data?.loops.find((item) => item.id === selection?.id);
   const loop = chosen ?? data?.loops[0];
-  // Once a selected topic becomes a proposal, follow that attempt through its decision.
   useEffect(() => {
-    if (selection && chosen && selection.id !== chosen.id)
-      setSelection({ ...selection, id: chosen.id });
-  }, [selection, chosen]);
+    if (successor) setSelection({ id: successor.id, step: selection?.step });
+  }, [successor, selection?.step]);
   const { completed, label } = loopProgress(loop);
   const current = steps[Math.min(completed, steps.length - 1)];
   const selected = chosen || selection?.id === (loop?.id ?? '') ? selection?.step ?? current : current;
@@ -286,7 +304,7 @@ export default function AgenticLoop() {
                 Choose a loop
                 <select
                   value={loop?.id}
-                  onChange={(e) => setSelection({ id: e.target.value })}
+                  onChange={(e) => selectLoop(e.target.value)}
                 >
                   {data.loops.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -307,7 +325,7 @@ export default function AgenticLoop() {
               selected={selected}
               blocked={!!blocked}
               testStarted={!!loop?.test && experimentStatus(loop.test.status).phase !== 'queued'}
-              onSelect={(step) => setSelection({ id: loop?.id ?? '', step })}
+              onSelect={(step) => selectLoop(loop?.id ?? '', step)}
             />
             <div className={styles.review}>
               <StepDetail step={selected} loop={loop} products={data.products} />

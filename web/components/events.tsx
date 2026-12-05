@@ -2,33 +2,38 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { EventHistory, type EventFilter, type EventSnapshot } from '@/lib/event-history';
 import { liveUpdates, useResource } from '@/lib/use-resource';
 import { productUrl, rm } from '@/lib/format';
 import { Empty, Heading, Loading, Notice } from './ui';
-const types = ['view', 'click', 'add_to_cart', 'buy', 'ask', 'leave'];
+const types = ['view', 'click', 'add_to_cart', 'buy', 'ask', 'leave'] as const;
 const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', timeStyle: 'medium' });
+async function loadEvents(_id: string, previous?: EventSnapshot) {
+  if (previous) {
+    const arrivals = await api.eventChanges(previous.cursor);
+    if (arrivals) return arrivals.length ? previous.history.append(arrivals) : previous;
+  }
+  return new EventHistory().append(await api.events());
+}
+
 export default function Events() {
-  const res = useResource(api.events, liveUpdates),
-    [filter, setFilter] = useState('All'),
-    [limit, setLimit] = useState(30);
-  const events = res.data || [],
-    visible = events
-      .filter((e) => filter === 'All' || e.type === filter)
-      // Tracking appends in arrival order. Show newer arrivals first when a batch shares a timestamp.
-      .reverse()
-      .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const { data, error, source } = useResource(loadEvents, liveUpdates);
+  const [filter, setFilter] = useState<EventFilter>('All');
+  const [limit, setLimit] = useState(30);
+  const visible = data?.rows(filter, limit) ?? [];
+  const matching = filter === 'All' ? data?.total : data?.counts[filter];
   return (
     <>
       <Heading title="Shop events" />
-      <Notice errors={[res.error]} />
-      {!res.data && !res.error && <Loading />}
-      {res.data && (
+      <Notice errors={[error]} />
+      {!data && !error && <Loading />}
+      {data && (
         <>
           <div className="event-metrics">
             {[
-              ['Events', events.length],
-              ['Shopper sessions', new Set(events.map((e) => e.sessionId)).size],
-              ...types.map((t) => [t, events.filter((e) => e.type === t).length]),
+              ['Events', data.total],
+              ['Shopper sessions', data.sessions],
+              ...types.map((t) => [t, data.counts[t] ?? 0]),
             ].map(([label, n]) => (
               <div className="panel" key={label}>
                 <b>{n.toLocaleString()}</b>
@@ -37,9 +42,9 @@ export default function Events() {
             ))}
           </div>
           <p className="section-caption">
-            {res.source === 'demo'
+            {source === 'demo'
               ? 'Sample shop events · Kabus Travel Wear'
-              : res.error
+              : error
                 ? 'Showing the last update · Retrying the connection…'
                 : 'Checking for updates every second'}{' '}
             · Malaysia time
@@ -51,7 +56,7 @@ export default function Events() {
                 aria-label="Filter event type"
                 value={filter}
                 onChange={(e) => {
-                  setFilter(e.target.value);
+                  setFilter(e.target.value as EventFilter);
                   setLimit(30);
                 }}
               >
@@ -71,7 +76,7 @@ export default function Events() {
                   </tr>
                 </thead>
                 <tbody>
-                  {visible.slice(0, limit).map((e) => (
+                  {visible.map((e) => (
                     <tr key={e.id}>
                       <td title={e.at}>{time.format(new Date(e.at))}</td>
                       <td>{e.sessionId}</td>
@@ -92,7 +97,7 @@ export default function Events() {
               </table>
             </div>
             {!visible.length && <Empty>No matching events.</Empty>}
-            {visible.length > limit && (
+            {(matching ?? 0) > limit && (
               <button className="secondary" onClick={() => setLimit((n) => n + 30)}>
                 Show more events
               </button>

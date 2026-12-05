@@ -9,7 +9,7 @@ export function refreshData() {
 export const liveUpdates = { pollMs: 1000 };
 
 export function useResource<T>(
-  load: (id: string) => Promise<T>,
+  load: (id: string, previous?: T) => Promise<T>,
   { id = '', pollMs = 15000 }: { id?: string; pollMs?: number } = {},
 ) {
   const source = useDataSource();
@@ -18,6 +18,7 @@ export function useResource<T>(
     source,
   });
   useEffect(() => {
+    let previous: T | undefined;
     let active = true;
     let loading = false;
     let refreshPending = false;
@@ -33,8 +34,17 @@ export function useResource<T>(
       loading = true;
       refreshPending = false;
       try {
-        const data = await load(id);
-        if (active && !refreshPending) setState({ id, source, data });
+        const data = await load(id, previous);
+        if (active) {
+          previous = data;
+          if (!refreshPending) {
+            setState((state) =>
+              state.source === source && state.id === id && state.data === data && !state.error
+                ? state
+                : { id, source, data },
+            );
+          }
+        }
       } catch (e) {
         if (active && !refreshPending)
           setState((previous) => ({

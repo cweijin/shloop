@@ -15,7 +15,8 @@ Choose **Connected API** to use the local server. Agentic Loop and Shop events c
 
 | Screen | Nest input |
 | --- | --- |
-| Revenue and shop events | GET /api/tracking/events (ShopEvent array) |
+| Revenue and initial shop event snapshot | GET /api/tracking/events (ShopEvent array) |
+| Live shop events | `GET /api/tracking/events/changes?after=<last-event-id>&limit=100` (next arrivals in append order) |
 | Products and versions | GET /api/store and /api/store/versions |
 | Buyer questions and category shortcuts | GET /api/agent/topics |
 | Suggestions and Agentic Loop | GET /api/agent/proposals, /api/agent/topics and /api/experiments |
