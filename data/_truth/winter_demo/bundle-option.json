@@ -1,0 +1,16 @@
+[
+  {
+    "id": "test_second_top_colour",
+    "type": "add_option_group",
+    "productId": "thermal_duo",
+    "payload": {
+      "id": "second_top_colour",
+      "label": "Second top colour (first top stays charcoal)",
+      "required": true,
+      "values": [
+        {"id": "charcoal", "label": "Charcoal", "surcharge": 0},
+        {"id": "navy", "label": "Navy", "surcharge": 0}
+      ]
+    }
+  }
+]
