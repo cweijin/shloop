@@ -28,7 +28,7 @@ export interface Lesson {
   finished?: { A: number; B: number };
   improvement?: number;
   takeaway?: string;
-  reviewedBy?: 'model' | 'metrics' | 'metrics_after_error';
+  reviewedBy?: 'model' | 'codex_astra' | 'metrics' | 'metrics_after_error';
   reviewPending?: boolean;
 }
 
@@ -37,7 +37,8 @@ export interface Attempt {
   verdict: Verdict;
   baseVersion: string;
   experimentId?: string;
-  planner?: 'model' | 'catalog' | 'catalog_after_error';
+  planner?: 'model' | 'codex_astra' | 'catalog' | 'catalog_after_error';
+  rulesCheckedBy?: 'catalog' | 'model' | 'codex_astra' | 'catalog_after_error';
   evaluations?: (Evaluation & { experimentId: string })[];
   measurement?: Measurement;
   residuals?: Record<string, Residuals>;
