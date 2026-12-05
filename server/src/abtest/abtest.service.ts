@@ -1,89 +1,133 @@
-import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { EventBusService } from '../common/event-bus.service.js';
-import { AnalyticsApi, StoreApi, ShopEventStore, EVENTS, type EventPayloads, type Experiment,
+import { StoreApi, ShopEventStore, EVENTS, type DecisionRule, type EventPayloads, type Experiment,
   type Arm, type Proposal, type StoreView } from '../contracts/index.js';
-import { assignArm } from './logic/assign.js';
+import { Assignments, type Arrival } from './assignments.js';
+import { EvaluationService } from './evaluation.service.js';
 import { testKind } from './logic/kind.js';
-import { finishedPerArm } from './logic/progress.js';
+import { audience, overlap, testTargets } from './logic/targets.js';
+
+interface LiveTest {
+  experiment: Experiment;
+  targets: string[];
+  rule: DecisionRule;
+  views?: Record<Arm, StoreView>;
+}
 
 @Injectable()
 export class AbtestService {
-  private readonly experiments = new Map<string, Experiment>();
-  private readonly views = new Map<string, Record<Arm, StoreView>>();
-  private readonly queue: Proposal[] = [];
-  private running?: Experiment;
+  private readonly tests = new Map<string, LiveTest>();
+  private readonly audiences = new Map<string, Set<string>>();
+  private readonly assignments = new Assignments();
+  private readonly boot = randomBytes(3).toString('hex');
+  private sequence = 0;
 
   constructor(@Inject(StoreApi) private readonly store: StoreApi,
-    @Inject(AnalyticsApi) private readonly analytics: AnalyticsApi,
+    @Inject(EvaluationService) private readonly evaluation: EvaluationService,
     @Inject(ShopEventStore) private readonly events: ShopEventStore,
     @Inject(EventBusService) private readonly bus: EventBusService) {}
 
   @OnEvent(EVENTS.proposalValidated)
   onProposal({ proposal }: EventPayloads[typeof EVENTS.proposalValidated]) {
-    try {
-      if (this.running) this.queue.push(proposal);
-      else this.start(proposal);
-    } catch (error) { Logger.error(error, AbtestService.name); }
+    try { this.create(proposal); } catch (error) { Logger.error(error, AbtestService.name); }
   }
 
-  private start(proposal: Proposal) {
-    const kind = testKind(proposal.patches);
+  create(proposal: Proposal) {
+    const prior = this.list().find(e => e.proposal.id === proposal.id);
+    if (prior) return prior;
+    if (!proposal.patches.length) throw new BadRequestException('Expected at least one store patch');
+    const rule = { ...this.store.rules().decision };
+    const target = Number(process.env.SHLOOP_BUYERS_PER_ARM ?? rule.buyersPerArm);
+    if (!Number.isSafeInteger(target) || target <= 0 || !Number.isSafeInteger(target * 2)) {
+      throw new Error('Finished shoppers per arm must be a positive safe integer for both looks');
+    }
+    let id: string;
+    do { id = 'exp_' + this.boot + '_' + String(++this.sequence).padStart(3, '0'); }
+    while (this.events.list({ experimentId: id, limit: 1 }).length);
+    const experiment: Experiment = { id, proposal, kind: testKind(proposal.patches),
+      controlVersionId: this.store.snapshot().versionId, target, finished: { A: 0, B: 0 },
+      status: 'queued', startedAt: new Date().toISOString(), finishedAt: null,
+      comparison: null, decision: null, evaluations: [] };
+    const test = { experiment, targets: testTargets(proposal.patches), rule };
+    this.tests.set(id, test);
+    try { this.startIfFree(test); }
+    catch (error) {
+      if (experiment.status === 'queued') this.tests.delete(id);
+      throw error;
+    }
+    return experiment;
+  }
+
+  private refresh(test: LiveTest) {
     const A = this.store.snapshot();
-    const B = this.store.preview(proposal.patches);
-    const experiment: Experiment = {
-      id: 'exp_' + randomUUID().replaceAll('-', '_'), proposal, kind, controlVersionId: A.versionId,
-      target: Number(process.env.SHLOOP_BUYERS_PER_ARM || this.store.rules().decision.buyersPerArm),
-      status: 'running', finished: { A: 0, B: 0 }, comparison: null, decision: null,
-      startedAt: new Date().toISOString(), finishedAt: null,
-    };
-    this.views.set(experiment.id, { A, B });
-    this.experiments.set(experiment.id, experiment);
-    this.running = experiment;
-    this.bus.emit(EVENTS.experimentStarted, { experiment });
+    const B = this.store.preview(test.experiment.proposal.patches);
+    test.views = { A, B };
+    test.experiment.controlVersionId = A.versionId;
+    this.audiences.set(test.experiment.id, audience(test.targets, B));
+  }
+
+  @OnEvent(EVENTS.versionCreated)
+  onVersion() {
+    for (const id of this.audiences.keys()) {
+      const test = this.tests.get(id)!;
+      if (test.experiment.status === 'running') this.refresh(test);
+    }
+  }
+
+  private startIfFree(test: LiveTest) {
+    const busy = [...this.audiences.keys()].some(id => overlap(test.targets, this.tests.get(id)!.targets));
+    if (busy) return;
+    this.refresh(test);
+    test.experiment.status = 'running';
+    test.experiment.startedAt = new Date().toISOString();
+    this.bus.emit(EVENTS.experimentStarted, { experiment: test.experiment });
+  }
+
+  private startReady() {
+    for (const test of this.tests.values()) {
+      if (test.experiment.status !== 'queued') continue;
+      try { this.startIfFree(test); } catch (error) { Logger.error(error, AbtestService.name); }
+    }
   }
 
   @OnEvent(EVENTS.eventsAppended)
   onEvents({ experimentIds }: EventPayloads[typeof EVENTS.eventsAppended]) {
-    try {
-      const experiment = this.running;
-      if (!experiment || !experimentIds.includes(experiment.id)) return;
-      const events = this.events.list({ experimentId: experiment.id });
-      experiment.finished = finishedPerArm(events);
-      if (experiment.finished.A < experiment.target || experiment.finished.B < experiment.target) return;
-      const comparison = this.analytics.compare(events, experiment.kind);
-      const decision = this.analytics.decide(comparison, this.store.rules().decision);
-      const status = { promote: 'promoted', demote: 'demoted', hold: 'held' } as const;
-      Object.assign(experiment, { comparison, decision, status: status[decision.outcome],
-        finishedAt: new Date().toISOString() });
-      this.bus.emit(EVENTS.experimentDecided, { experiment, decision });
-      this.running = undefined;
-      const next = this.queue.shift();
-      if (next) this.start(next);
-    } catch (error) { Logger.error(error, AbtestService.name); }
+    for (const id of experimentIds) {
+      const test = this.tests.get(id);
+      if (test?.experiment.status !== 'running') continue;
+      try {
+        this.evaluation.check(test.experiment, this.events.list({ experimentId: id }), test.targets, test.rule);
+        if (test.experiment.finishedAt) {
+          this.assignments.release(id);
+          this.audiences.delete(id);
+          this.startReady();
+        }
+      } catch (error) { Logger.error(error, AbtestService.name); }
+    }
   }
 
-  assign(sessionId: string) {
-    if (!this.running) return null;
-    return { experimentId: this.running.id, arm: assignArm(sessionId, this.running.id) };
+  assign(arrival: string | Arrival) {
+    return this.assignments.assign(typeof arrival === 'string' ? { buyerId: arrival } : arrival, this.audiences);
   }
 
-  list() { return [...this.experiments.values()]; }
-  get(id: string) {
-    const experiment = this.experiments.get(id);
-    if (!experiment) throw new NotFoundException('Unknown experiment');
-    return experiment;
+  list() { return [...this.tests.values()].map(test => test.experiment); }
+  private find(id: string) {
+    const test = this.tests.get(id);
+    if (!test) throw new NotFoundException('Unknown experiment');
+    return test;
   }
+  get(id: string) { return this.find(id).experiment; }
 
   storeFor(id: string, arm: Arm) {
-    const views = this.views.get(id);
-    if (!views) throw new NotFoundException('Unknown experiment');
+    const { views } = this.find(id);
+    if (!views) throw new ConflictException('Experiment is queued');
     return views[arm];
   }
 
   eventsFor(id: string) {
-    this.get(id);
+    this.find(id);
     return this.events.list({ experimentId: id });
   }
 }

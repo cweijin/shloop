@@ -9,7 +9,7 @@ import { parseEvent } from './logic/parse-event.js';
 
 @Injectable()
 export class TrackingService implements ShopEventStore {
-  private readonly file = resolve(import.meta.dirname, '../../../state/shop-events.jsonl');
+  private readonly file = resolve(process.env.SHLOOP_STATE_DIR ?? resolve(import.meta.dirname, '../../../state'), 'shop-events.jsonl');
   private readonly events: ShopEvent[] = existsSync(this.file)
     ? readFileSync(this.file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)) : [];
 
