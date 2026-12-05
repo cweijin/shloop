@@ -1,35 +1,81 @@
-import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, type OnApplicationBootstrap } from '@nestjs/common';
+import { isDeepStrictEqual } from 'node:util';
+import { EventEmitter2, EventEmitterReadinessWatcher, OnEvent } from '@nestjs/event-emitter';
 import { EXPERIMENT_BOOT, newExperimentBoot } from './experiment-boot.js';
 import { EventBusService } from '../common/event-bus.service.js';
-import { StoreApi, ShopEventStore, EVENTS, type DecisionRule, type EventPayloads, type Experiment,
+import { StoreApi, ShopEventStore, EVENTS, type Evaluation, type EventPayloads, type Experiment,
   type Arm, type Proposal, type StoreView } from '../contracts/index.js';
-import { Assignments, type Arrival } from './assignments.js';
+import type { Arrival } from './assignments.js';
+import type { JudgingCounts } from './page-answers.service.js';
 import { EvaluationService } from './evaluation.service.js';
+import { ExperimentJournal, type LiveTest } from './experiment-journal.js';
 import { testKind } from './logic/kind.js';
+import { finishedPerArm } from './logic/progress.js';
 import { audience, overlap, testedPagesChanged, testTargets } from './logic/targets.js';
-
-interface LiveTest {
-  experiment: Experiment;
-  targets: string[];
-  rule: DecisionRule;
-  views?: Record<Arm, StoreView>;
-}
 
 interface TestScope { control: StoreView; products: Set<string> }
 
 @Injectable()
-export class AbtestService {
-  private readonly tests = new Map<string, LiveTest>();
+export class AbtestService implements OnApplicationBootstrap {
+  private readonly journal: ExperimentJournal;
   private readonly audiences = new Map<string, Set<string>>();
-  private readonly assignments = new Assignments();
   private sequence = 0;
 
   constructor(@Inject(StoreApi) private readonly store: StoreApi,
     @Inject(EvaluationService) private readonly evaluation: EvaluationService,
     @Inject(ShopEventStore) private readonly events: ShopEventStore,
     @Inject(EventBusService) private readonly bus: EventBusService,
-    @Inject(EXPERIMENT_BOOT) private readonly boot: string = newExperimentBoot()) {}
+    @Inject(EventEmitter2) private readonly emitter: EventEmitter2,
+    @Inject(EventEmitterReadinessWatcher) private readonly listeners: EventEmitterReadinessWatcher,
+    @Inject(EXPERIMENT_BOOT) private readonly boot: string = newExperimentBoot()) {
+    this.journal = new ExperimentJournal(store.snapshot().store.id);
+    for (const test of this.journal.tests.values()) {
+      if (test.experiment.status === 'running') {
+        this.audiences.set(test.experiment.id, this.scopeFor(test, test.views!.A).products);
+      }
+    }
+  }
+
+  onApplicationBootstrap() {
+    // The emitter can register listeners in a later module's bootstrap hook.
+    void this.listeners.waitUntilReady().then(() => {
+      for (const test of [...this.journal.tests.values()]) {
+        const { experiment } = test;
+        if (experiment.status !== 'running' && !this.journal.pending.has(experiment.id)) continue;
+        // Cover a crash immediately after saving a start or a look but before its listener ran.
+        this.bus.emit(EVENTS.experimentStarted, { experiment });
+        for (const look of experiment.evaluations ?? []) {
+          this.bus.emit(EVENTS.experimentEvaluated, { experiment, ...look });
+        }
+        if (experiment.finishedAt && experiment.decision && this.canReplayDecision(test)) {
+          this.deliverDecision(experiment);
+        }
+      }
+      this.reconcileCatalog(true);
+      this.startReady();
+      // Tracking commits before notifying the evaluator. Catch up unmeasured traffic only.
+      this.onEvents({ count: 0, experimentIds: [...this.audiences.keys()] });
+    }).catch(error => Logger.error(error, AbtestService.name));
+  }
+
+  private canReplayDecision(test: LiveTest) {
+    if (test.experiment.decision?.outcome !== 'promote') return true;
+    const control = this.store.snapshot();
+    if (control.versionId !== test.experiment.controlVersionId) return true; // The store already guards changed versions.
+    const frozen = test.views!.A;
+    if (!testedPagesChanged(frozen, control, this.scopeFor(test, frozen).products, this.scopeFor(test, control).products)) return true;
+    // A replaced pack can reuse v0. Preserve the frozen verdict and pending delivery until its baseline is restored.
+    Logger.error('Cannot replay promotion on changed test pages for ' + test.experiment.id, AbtestService.name);
+    return false;
+  }
+
+  private deliverDecision(experiment: Experiment) {
+    const payload: EventPayloads[typeof EVENTS.experimentDecided] = { experiment, decision: experiment.decision! };
+    // The agent queues asynchronous work. Keep the decision pending until subscribers settle.
+    void this.emitter.emitAsync(EVENTS.experimentDecided, payload, EVENTS.experimentDecided)
+      .then(() => this.journal.delivered(experiment.id))
+      .catch(error => Logger.error(error, AbtestService.name));
+  }
 
   @OnEvent(EVENTS.proposalValidated)
   onProposal({ proposal }: EventPayloads[typeof EVENTS.proposalValidated]) {
@@ -47,87 +93,82 @@ export class AbtestService {
     }
     let id: string;
     do { id = 'exp_' + this.boot + '_' + String(++this.sequence).padStart(3, '0'); }
-    while (this.events.list({ experimentId: id, limit: 1 }).length);
+    while (this.journal.tests.has(id) || this.events.list({ experimentId: id, limit: 1 }).length);
     const experiment: Experiment = { id, proposal, kind: testKind(proposal.patches),
       controlVersionId: this.store.snapshot().versionId, target, finished: { A: 0, B: 0 },
       status: 'queued', startedAt: new Date().toISOString(), finishedAt: null,
       comparison: null, decision: null, evaluations: [] };
     const test = { experiment, targets: testTargets(proposal.patches), rule };
-    this.tests.set(id, test);
-    try { this.startIfFree(test); }
-    catch (error) {
-      if (experiment.status === 'queued') this.tests.delete(id);
-      throw error;
-    }
-    return experiment;
+    if (!this.startIfFree(test)) this.journal.save(test);
+    return this.journal.tests.get(id)!.experiment;
   }
 
   private scopeFor(test: LiveTest, control = this.store.snapshot()): TestScope {
     return { control, products: audience(test.targets, control, test.experiment.proposal.patches) };
   }
 
-  private refresh(test: LiveTest, { control, products }: TestScope) {
-    const B = this.store.preview(test.experiment.proposal.patches);
-    test.views = { A: control, B };
-    test.experiment.controlVersionId = control.versionId;
-    this.audiences.set(test.experiment.id, products);
+  private saveRunning(test: LiveTest, { control, products }: TestScope) {
+    const experiment: Experiment = { ...test.experiment, status: 'running', controlVersionId: control.versionId,
+      startedAt: test.experiment.status === 'queued' ? new Date().toISOString() : test.experiment.startedAt };
+    const views = { A: control, B: this.store.preview(experiment.proposal.patches) };
+    this.journal.save({ ...test, experiment, views });
+    this.audiences.set(experiment.id, products);
+    return experiment;
   }
 
   @OnEvent(EVENTS.versionCreated)
-  private reconcileActiveTests() {
+  private reconcileActiveTests() { this.reconcileCatalog(false); }
+
+  private reconcileCatalog(restoring: boolean) {
     if (!this.audiences.size) return;
     // Restore selects an existing version without emitting versionCreated.
     const control = this.store.snapshot();
     let released = false;
     for (const [id, products] of this.audiences) {
-      const test = this.tests.get(id)!;
+      const test = this.journal.tests.get(id)!;
       const { experiment } = test;
-      if (experiment.status !== 'running' || experiment.controlVersionId === control.versionId) continue;
+      if (experiment.status !== 'running') continue;
+      if (experiment.controlVersionId === control.versionId && (!restoring || isDeepStrictEqual(test.views!.A, control))) continue;
       let reason = 'Tested product pages changed';
       try {
         const scope = this.scopeFor(test, control);
         if (!testedPagesChanged(test.views!.A, control, products, scope.products)) {
-          this.refresh(test, scope);
+          this.saveRunning(test, scope);
           continue;
         }
       } catch (error) {
         Logger.error(error, AbtestService.name);
         reason = 'Could not rebuild the experiment preview';
       }
-      this.invalidate(experiment, reason + ' at store version ' + control.versionId);
+      this.invalidate(test, reason + ' at store version ' + control.versionId);
       released = true;
     }
     if (released) this.startReady();
   }
 
-  private stop(experiment: Experiment) {
-    experiment.status = 'held';
-    experiment.finishedAt = new Date().toISOString();
-    this.release(experiment.id);
+  private invalidate(test: LiveTest, reason: string) {
+    const experiment: Experiment = { ...test.experiment, status: 'held', finishedAt: new Date().toISOString(),
+      decision: { outcome: 'hold', reasons: [reason] } };
+    this.release(experiment.id, experiment);
+    this.deliverDecision(experiment);
   }
 
-  private invalidate(experiment: Experiment, reason: string) {
-    this.stop(experiment);
-    experiment.decision = { outcome: 'hold', reasons: [reason] };
-    this.bus.emit(EVENTS.experimentDecided, { experiment, decision: experiment.decision });
-  }
-
-  private release(id: string) {
-    this.assignments.release(id);
+  private release(id: string, terminalExperiment: Experiment) {
+    const test = this.journal.tests.get(id)!;
+    this.journal.save({ ...test, experiment: terminalExperiment });
     this.audiences.delete(id);
   }
 
   private startIfFree(test: LiveTest) {
     const scope = this.scopeFor(test);
-    if ([...this.audiences.values()].some(active => overlap(scope.products, active))) return;
-    this.refresh(test, scope);
-    test.experiment.status = 'running';
-    test.experiment.startedAt = new Date().toISOString();
-    this.bus.emit(EVENTS.experimentStarted, { experiment: test.experiment });
+    if ([...this.audiences.values()].some(active => overlap(scope.products, active))) return false;
+    const experiment = this.saveRunning(test, scope);
+    this.bus.emit(EVENTS.experimentStarted, { experiment });
+    return true;
   }
 
   private startReady() {
-    for (const test of this.tests.values()) {
+    for (const test of this.journal.tests.values()) {
       if (test.experiment.status !== 'queued') continue;
       try { this.startIfFree(test); } catch (error) { Logger.error(error, AbtestService.name); }
     }
@@ -137,16 +178,31 @@ export class AbtestService {
   onEvents({ experimentIds }: EventPayloads[typeof EVENTS.eventsAppended]) {
     this.reconcileActiveTests();
     for (const id of experimentIds) {
-      const test = this.tests.get(id);
+      const test = this.journal.tests.get(id);
       if (test?.experiment.status !== 'running') continue;
       try {
         const events = this.events.list({ experimentId: id });
-        this.evaluation.check(test.experiment, events, test.targets, test.rule, this.audiences.get(id)!);
-        if (test.experiment.finishedAt) {
-          this.release(id);
-          this.startReady();
-        }
+        test.experiment.finished = finishedPerArm(events);
+        const looks = this.evaluation.looks(test.experiment, events, test.targets, test.rule, this.audiences.get(id)!);
+        for (const look of looks) this.recordLook(id, look);
       } catch (error) { Logger.error(error, AbtestService.name); }
+    }
+  }
+
+  private recordLook(id: string, look: Evaluation) {
+    const test = this.journal.tests.get(id)!;
+    const { comparison, decision, final } = look;
+    const status = { promote: 'promoted', demote: 'demoted', hold: 'held' } as const;
+    const experiment: Experiment = { ...test.experiment, comparison, decision,
+      evaluations: [...(test.experiment.evaluations ?? []), look],
+      status: final ? status[decision.outcome] : 'running',
+      finishedAt: final ? new Date().toISOString() : null };
+    if (final) this.release(id, experiment);
+    else this.journal.save({ ...test, experiment });
+    this.bus.emit(EVENTS.experimentEvaluated, { experiment, ...look });
+    if (final) {
+      this.deliverDecision(experiment);
+      this.startReady();
     }
   }
 
@@ -156,16 +212,16 @@ export class AbtestService {
 
   assignMany(arrivals: Arrival[]) {
     this.reconcileActiveTests();
-    return arrivals.map(arrival => this.assignments.assign(arrival, this.audiences));
+    return this.journal.assignments.assignMany(arrivals, this.audiences, buyers => this.journal.assigned(buyers));
   }
 
   list() {
     this.reconcileActiveTests();
-    return [...this.tests.values()].map(test => test.experiment);
+    return [...this.journal.tests.values()].map(test => test.experiment);
   }
   private find(id: string) {
     this.reconcileActiveTests();
-    const test = this.tests.get(id);
+    const test = this.journal.tests.get(id);
     if (!test) throw new NotFoundException('Unknown experiment');
     return test;
   }
@@ -178,13 +234,13 @@ export class AbtestService {
   }
 
   judgingFor(id: string) {
-    const { experiment } = this.find(id);
-    if (experiment.status !== 'running') throw new ConflictException('Experiment is not running');
-    return { id, stop: (errorClass: string) => {
-      if (experiment.status !== 'running') return;
-      Object.assign(experiment, { modelFailure: { status: 'model_failed', stage: 'page_judgment', errorClass } });
-      experiment.decision = null;
-      this.stop(experiment);
+    if (this.find(id).experiment.status !== 'running') throw new ConflictException('Experiment is not running');
+    return { id, stop: (errorClass: string, judging: JudgingCounts) => {
+      const current = this.journal.tests.get(id)!.experiment;
+      if (current.status !== 'running') return;
+      const stopped = { ...current, status: 'held' as const, finishedAt: new Date().toISOString(), decision: null, judging,
+        modelFailure: { status: 'model_failed', stage: 'page_judgment', errorClass } };
+      this.release(id, stopped);
       this.startReady();
     } };
   }

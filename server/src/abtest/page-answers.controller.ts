@@ -10,8 +10,7 @@ export class PageAnswersController {
 
   @Get(':id/page-answers')
   totals(@Param('id') id: string) {
-    this.experiments.get(id);
-    return this.pages.totals(id);
+    return this.pages.totals(this.experiments.get(id));
   }
 
   @Post('page-answers') @HttpCode(200)
