@@ -33,6 +33,7 @@ function asksAboutContents(text: string): boolean {
 function contentsAsk(event: ShopEvent): boolean {
   const reason = event.reason?.trim().toLowerCase();
   if (/^(?:unclear:)?(?:(?:set|bundle|kit|pack)[_: -])?(?:contents|included_items)$/.test(reason ?? '')) return true;
+  if (reason === 'unclear:bundle_price' || reason === 'unclear:bundle_swap') return false;
   return !!event.text && asksAboutContents(event.text);
 }
 
@@ -74,7 +75,9 @@ export function forecast(counts: Baseline, targets: string[], kind: Measurement[
   const contents = kind === 'clarity' && counts.contentsAskers !== undefined;
   // Buyer quotes establish what the proposed edit explains. Completed independent visits cap the rate it can change.
   let b = a === null ? null : kind === 'clarity' ? a * (1 - share) : a + (1 - a) * share;
-  if (contents && a !== null && b !== null) b = Math.max(b, a - counts.contentsAskers! / counts.sessions);
+  if (kind === 'clarity' && counts.contentsAskers !== undefined && a !== null && b !== null) {
+    b = Math.max(b, a - counts.contentsAskers / counts.sessions);
+  }
   const pooled = ((a ?? 0) + (b ?? 0)) / 2;
   const se = Math.sqrt(2 * pooled * (1 - pooled) / perArm);
   const z = a !== null && b !== null && se > 0 ? Math.abs(b - a) / se : 0;
@@ -128,7 +131,8 @@ export function measureProposal(proposal: Proposal, store: StoreView, events: re
     .filter(e => !('source' in e && e.source === 'test')).map(e => [e.messageId, e]));
   const evidence = [...evidenceById.values()];
   const contentsOnly = proposal.patches.length > 0 && proposal.patches.every(p => onlyAddsContents(p, store));
-  const covered = evidence.filter(e => contentsOnly ? asksAboutContents(e.quote) : proposal.patches.some(p => explains(p, e.quote, product, store))).length;
+  const covered = evidence.filter(e => (contentsOnly && asksAboutContents(e.quote)) ||
+    proposal.patches.some(p => explains(p, e.quote, product, store))).length;
   const pages = [...targets];
   return forecast(baseline(events, pages, contentsOnly ? 'set_contents' : 'all'), pages, kind, covered, evidence.length, perArm);
 }
