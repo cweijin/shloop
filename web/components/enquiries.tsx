@@ -194,7 +194,7 @@ export function EnquiryDetail({ id, topic, item }: { id: string; topic?: string;
             {p?.components?.length ? 'bundle' : id === 'store' ? 'store' : 'product'}.
           </strong>
           <p>{suggestion.proposal.hypothesis}</p>
-          <Link href={'/suggestions#' + suggestion.proposal.id}>Review in AI suggestions →</Link>
+          <Link href={'/suggestions#' + suggestion.proposal.id}>View suggestion</Link>
         </section>
       )}
       <nav className="filters topic-filters" aria-label="Filter by topic">

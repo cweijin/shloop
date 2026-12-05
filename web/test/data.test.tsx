@@ -3,7 +3,14 @@ import { fixtures } from '@contracts/fixture-data';
 import { storeView, experimentView, topicView, variantLines } from '../lib/contract-views';
 import { demoEvents } from '../lib/demo-traffic';
 import { overviewFromEvents } from '../lib/overview-events';
-import { approve, readOverview, readStore, readSuggestions, restore } from '../lib/fixtures';
+import {
+  demoExperiments,
+  readExperiments,
+  readOverview,
+  readStore,
+  readSuggestions,
+  restore,
+} from '../lib/fixtures';
 
 describe('merchant data', () => {
   beforeEach(() => localStorage.clear());
@@ -36,14 +43,39 @@ describe('merchant data', () => {
     expect(topicView(fixtures.topics.at(-1)!)).toMatchObject({ productId: 'store', count: 1 });
     const test = fixtures.experiments[0];
     expect(experimentView(test).result?.a.buyers).toBe(test.comparison?.a.buyers);
-    expect(variantLines(fixtures.view, test.proposal.patches)).toContain(fixtures.view.products[0].description);
+    expect(variantLines(fixtures.view, test.proposal.patches)).toContain(
+      fixtures.view.products[0].description,
+    );
   });
 
-  it('applies demo approval once and restores the selected catalog snapshot', () => {
-    approve('ski-pants');
-    approve('ski-pants');
-    expect(readSuggestions().filter((s) => s.approved)).toHaveLength(1);
-    expect(() => approve('waterproof')).toThrow();
+  it('starts one validated proposal automatically and reuses the test on a repeated read', () => {
+    const rows = readSuggestions();
+    const valid = rows.find((row) => row.proposal.id === 'duo-colours')!;
+    const blocked = rows.find((row) => row.verdict?.status === 'fail')!;
+    const request = rows.find((row) => row.proposal.topic === 'demand_gap')!;
+    const legacy = { ...valid, verdict: { ...valid.verdict!, status: 'needs_approval' as const } };
+    expect(demoExperiments([blocked, request, legacy], [], 'v1')).toEqual([]);
+    const tests = demoExperiments([blocked, request, valid], [], 'v1');
+    expect(tests).toHaveLength(1);
+    expect(tests[0]).toMatchObject({
+      status: 'running',
+      proposal: { id: valid.proposal.id },
+      finished: { A: 0, B: 0 },
+    });
+    expect(demoExperiments(rows, tests, 'v1')).toEqual(tests);
+    const ended = [{ ...tests[0], status: 'held' as const }];
+    const next = demoExperiments(
+      [valid, rows.find((row) => row.proposal.id === 'leggings-fit')!],
+      ended,
+      'v1',
+    );
+    expect(next.map((test) => test.proposal.id)).toEqual(['leggings-fit', 'duo-colours']);
+    expect(readExperiments().filter((test) => test.status === 'running')).toHaveLength(1);
+  });
+
+  it('restores catalog history saved before manual review was removed', () => {
+    localStorage.setItem('shloop:demo:v1', JSON.stringify({ approved: ['waterproof'], restores: [] }));
+    expect(readSuggestions().find((s) => s.proposal.id === 'waterproof')?.verdict?.status).toBe('fail');
     restore('v1');
     expect(readStore().products.find((p) => p.id === 'B03')?.page.option_groups).toHaveLength(0);
     restore('v2');

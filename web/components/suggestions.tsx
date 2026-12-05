@@ -1,19 +1,17 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
-import { refreshData, useResource } from '@/lib/use-resource';
-import { productId, productName, questionUrl, topicName } from '@/lib/format';
+import { useResource } from '@/lib/use-resource';
+import { productId, productName, questionUrl, suggestionLabel, topicName } from '@/lib/format';
 import { PatchChanges } from './patch-changes';
-import { Badge, Empty, Heading, Loading, Notice } from './ui';
+import { Badge, BlockingRules, Empty, Heading, Loading, Notice } from './ui';
 
 export default function Suggestions() {
   const all = useResource(api.suggestions),
     store = useResource(api.store),
     evidence = useResource(api.topics),
     tests = useResource(api.experiments);
-  const [busy, setBusy] = useState(''),
-    [message, setMessage] = useState('');
   const ready = !!all.data;
   useEffect(() => {
     if (!ready) return;
@@ -24,33 +22,11 @@ export default function Suggestions() {
     window.addEventListener('hashchange', scroll);
     return () => window.removeEventListener('hashchange', scroll);
   }, [ready]);
-  async function approve(id: string) {
-    setBusy(id);
-    setMessage('');
-    try {
-      await api.approve(id);
-      refreshData();
-      setMessage('Suggestion approved.');
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Approval failed.');
-    } finally {
-      setBusy('');
-    }
-  }
   const groups = [
-    ['needs_approval', 'Needs your approval', 'Review suggestions that need a merchant decision.'],
-    [
-      'pass',
-      'Testing automatically',
-      'Validated changes can enter an A/B test. The store updates when a change wins.',
-    ],
-    ['approved', 'Approved', 'Suggestions you approved for follow-up.'],
-    [
-      'fail',
-      'Blocked by your rules',
-      'These suggestions conflict with your rules for prices, claims, or policies.',
-    ],
-    ['pending', 'Awaiting validation', 'The agent is checking these changes against your store rules.'],
+    ['fail', 'Blocked by your rules'],
+    ['pass', 'Validated changes'],
+    ['pending', 'Awaiting validation'],
+    ['demand', 'Buyer requests'],
   ];
   return (
     <>
@@ -59,23 +35,21 @@ export default function Suggestions() {
         product, and suggests a change to your store once enough of them ask.
       </Heading>
       <Notice errors={[all.error, store.error, evidence.error, tests.error]} />
-      <div aria-live="polite" className="action-message">
-        {message}
-      </div>
       {!all.data && !all.error && <Loading />}
       {all.data?.length === 0 && <Empty>No suggestions yet.</Empty>}
-      {groups.map(([status, title, caption]) => {
-        const rows = (all.data || []).filter(
-          (s) => (s.approved ? 'approved' : s.verdict?.status || 'pending') === status,
-        );
+      {groups.map(([status, title]) => {
+        const rows = (all.data || []).filter(({ proposal, verdict }) => {
+          if (verdict?.status === 'fail' || verdict?.status === 'pass') return verdict.status === status;
+          return (proposal.topic === 'demand_gap' ? 'demand' : 'pending') === status;
+        });
         if (!rows.length) return null;
         return (
           <section className="list-section" key={status}>
             <h2>
               {title} <span className="count">{rows.length}</span>
             </h2>
-            <p className="section-caption">{caption}</p>
-            {rows.map(({ proposal: p, verdict }) => {
+            {rows.map((suggestion) => {
+              const { proposal: p, verdict } = suggestion;
               const id = productId(p),
                 group = evidence.data?.find((g) => g.id === p.triggerId);
               const exp = tests.data?.find((t) => t.proposal.id === p.id);
@@ -95,6 +69,7 @@ export default function Suggestions() {
                       <small>{p.buyerCount ?? group?.count} buyers asked</small>
                     )}
                   </div>
+                  {status === 'pass' && <Badge tone="blue">{suggestionLabel(suggestion, exp)}</Badge>}
                   <p>{p.hypothesis}</p>
                   <div className="evidence-chips">
                     {(p.evidence ?? group?.messages?.map((m) => m.text) ?? group?.examples ?? [])
@@ -112,18 +87,11 @@ export default function Suggestions() {
                       <PatchChanges patches={p.patches} products={store.data?.products || []} />
                     </div>
                   )}
-                  {verdict?.violations?.map((v, i) => (
-                    <div className="violation" key={i}>
-                      {v}
-                    </div>
-                  ))}
+                  {verdict?.status === 'fail' && <BlockingRules verdict={verdict} />}
                   <div className="actions">
-                    {status === 'needs_approval' && (
-                      <button className="primary" disabled={!!busy} onClick={() => approve(p.id)}>
-                        {busy === p.id ? 'Approving…' : 'Approve suggestion'}
-                      </button>
+                    {exp && verdict?.status !== 'fail' && (
+                      <Link href={'/experiments/' + encodeURIComponent(exp.id)}>View A/B test →</Link>
                     )}
-                    {exp && <Link href={'/experiments/' + encodeURIComponent(exp.id)}>View A/B test →</Link>}
                     {group && <Link href={questionUrl(id, group.topic)}>View buyer questions →</Link>}
                   </div>
                 </article>

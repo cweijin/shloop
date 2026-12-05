@@ -1,0 +1,307 @@
+'use client';
+import Link from 'next/link';
+import { useState } from 'react';
+import { api } from '@/lib/api';
+import {
+  loopProgress,
+  merchantLoops,
+  steps,
+  triggerThreshold,
+  type Loop,
+  type Step,
+} from '@/lib/agentic-loop';
+import { percent, productName, questionUrl, topicName } from '@/lib/format';
+import type { Product } from '@/lib/types';
+import { useResource } from '@/lib/use-resource';
+import { PatchChanges } from './patch-changes';
+import { Badge, BlockingRules, Heading, Loading, Notice } from './ui';
+import styles from './agentic-loop.module.css';
+
+const descriptions: Record<Step, string> = {
+  Trigger:
+    'Five different buyers asking about the same product and topic start a loop. Each buyer counts once.',
+  Diagnose:
+    'To choose one fix, the model reviews the page, catalog, store rules, earlier attempts, and buyer conversations.',
+  Propose:
+    'The model drafts the wording. Code builds the change and sets every price from the catalog and your rules.',
+  Validate: 'Code checks your store rules. Passing changes go straight to A/B testing.',
+  'A/B test': 'Group A sees the current page. Group B sees the change.',
+};
+
+const icons: Record<Step, React.ReactNode> = {
+  Trigger: <path d="M2 12h5l3-7 4 14 3-7h5" />,
+  Diagnose: (
+    <>
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="m15 15 6 6" />
+    </>
+  ),
+  Propose: <path d="m5 15-1 5 5-1L20 8l-4-4Z M13 7l4 4" />,
+  Validate: (
+    <>
+      <path d="M12 2.5 20 6v6c0 4.5-3.5 7.5-8 9.5C7.5 19.5 4 16.5 4 12V6Z" />
+      <path d="m8 12 3 3 5-6" />
+    </>
+  ),
+  'A/B test': <path d="M6 20v-4c0-4 3-5 6-5s6-1 6-5V3 M15 6l3-3 3 3 M6 16V3 M3 6l3-3 3 3" />,
+};
+
+async function loadLoops() {
+  const [groups, proposals, tests, store] = await Promise.all([
+    api.topics(),
+    api.suggestions(),
+    api.experiments(),
+    api.store(),
+  ]);
+  return { loops: merchantLoops(groups, proposals, tests), products: store.products };
+}
+
+const stepAngle = (2 * Math.PI) / steps.length;
+function ringPoint(index: number) {
+  return { x: 180 + 105 * Math.sin(index * stepAngle), y: 155 - 105 * Math.cos(index * stepAngle) };
+}
+const arcEnd = ringPoint(1);
+
+function LoopDiagram({
+  completed,
+  selected,
+  blocked,
+  testStarted,
+  onSelect,
+}: {
+  completed: number;
+  selected: Step;
+  blocked: boolean;
+  testStarted: boolean;
+  onSelect: (step: Step) => void;
+}) {
+  return (
+    <div className={styles.diagram} role="group" aria-label="Loop progress">
+      <svg className={styles.track} viewBox="0 0 360 310" fill="none" aria-hidden="true">
+        {steps.map((step, i) => (
+          <g
+            key={step}
+            transform={`rotate(${(i * 360) / steps.length} 180 155)`}
+            className={i < completed ? styles.traveled : undefined}
+          >
+            <path d={`M180 50 A105 105 0 0 1 ${arcEnd.x} ${arcEnd.y}`} />
+            <path d="m176 46 5 4-5 4" transform={`rotate(${180 / steps.length} 180 155)`} />
+          </g>
+        ))}
+      </svg>
+      <div className={styles.counter} aria-label={`${completed} of ${steps.length} steps complete`}>
+        <strong>
+          {completed}
+          <span> / {steps.length}</span>
+        </strong>
+        <small>steps complete</small>
+      </div>
+      {steps.map((step, i) => {
+        const point = ringPoint(i);
+        const state =
+          i < completed
+            ? 'Complete'
+            : i > completed || (step === 'A/B test' && !testStarted)
+              ? 'Upcoming'
+              : blocked
+                ? 'Blocked'
+                : 'Current';
+        return (
+          <button
+            key={step}
+            aria-label={step + ', ' + state}
+            aria-pressed={selected === step}
+            aria-controls="loop-step-detail"
+            className={styles.node}
+            data-state={state}
+            style={{
+              left: (point.x / 360) * 100 + '%',
+              top: (point.y / 310) * 100 + '%',
+            }}
+            onClick={() => onSelect(step)}
+          >
+            <span className={styles.symbol}>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                {icons[step]}
+              </svg>
+              {state === 'Complete' && (
+                <span className={styles.check} aria-hidden="true">
+                  ✓
+                </span>
+              )}
+            </span>
+            <span className={styles.nodeLabel}>{step}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function StepDetail({ step, loop, products }: { step: Step; loop?: Loop; products: Product[] }) {
+  const { group, proposal, verdict, test } = loop ?? {};
+  const count = proposal?.buyerCount ?? group?.count;
+  const quote = proposal?.evidence?.[0] ?? group?.messages?.[0]?.text ?? group?.examples?.[0];
+  const blocked = verdict?.status === 'fail';
+  const passed = !blocked && (verdict?.status === 'pass' || !!test);
+  return (
+    <section className={styles.detail} id="loop-step-detail" aria-labelledby="loop-step-heading">
+      <small>
+        Step {steps.indexOf(step) + 1} of {steps.length}
+      </small>
+      <h3 id="loop-step-heading">{step}</h3>
+      <p className={styles.description}>{descriptions[step]}</p>
+      {step === 'Trigger' && count !== undefined && (
+        <div className={styles.fact}>
+          <strong>
+            {count} distinct {count === 1 ? 'buyer' : 'buyers'}
+          </strong>
+          <small>Trigger threshold · {triggerThreshold} buyers</small>
+        </div>
+      )}
+      {(step === 'Trigger' || step === 'Diagnose') && (
+        <>
+          {step === 'Diagnose' && proposal && <p>{proposal.rootCause || proposal.hypothesis}</p>}
+          {quote && <blockquote>“{quote}”</blockquote>}
+          {group && <Link href={questionUrl(group.productId, group.topic)}>View buyer questions</Link>}
+        </>
+      )}
+      {step === 'Propose' && proposal && (
+        <div className={styles.change}>
+          <strong>Proposed change</strong>
+          <p>{proposal.change || proposal.hypothesis}</p>
+          <PatchChanges patches={proposal.patches} products={products} />
+        </div>
+      )}
+      {(step === 'Validate' || step === 'A/B test') && blocked && verdict && (
+        <BlockingRules verdict={verdict} />
+      )}
+      {step === 'Validate' && !blocked && (
+        <strong>{passed ? 'Passed store rules' : 'Awaiting validation'}</strong>
+      )}
+      {step === 'A/B test' &&
+        !blocked &&
+        (test ? (
+          <>
+            {test.result && (
+              <div className={styles.arms}>
+                {[test.result.a, test.result.b].map((arm) => (
+                  <div key={arm.arm}>
+                    <small>Version {arm.arm}</small>
+                    <b>
+                      {test.result?.metric === 'questionRate'
+                        ? percent(arm.questionRate) + ' asked'
+                        : percent(arm.cvr) + ' bought'}
+                    </b>
+                    <small>{arm.sessions} sessions</small>
+                  </div>
+                ))}
+              </div>
+            )}
+            {!test.result && test.finished && (
+              <div className={styles.arms}>
+                {(['A', 'B'] as const).map((arm) => (
+                  <div key={arm}>
+                    <small>Version {arm}</small>
+                    <b>
+                      {test.finished?.[arm]}
+                      {test.targetPerArm ? ' / ' + test.targetPerArm : ''}
+                    </b>
+                    <small>finished sessions</small>
+                  </div>
+                ))}
+              </div>
+            )}
+            <Link href={'/experiments/' + encodeURIComponent(test.id)}>View A/B test</Link>
+          </>
+        ) : (
+          <strong>{passed ? 'Validated · awaiting automatic test start' : 'Waiting for validation'}</strong>
+        ))}
+    </section>
+  );
+}
+
+export default function AgenticLoop() {
+  const { data, error } = useResource(loadLoops);
+  const [chosen, setChosen] = useState('');
+  const [inspection, setInspection] = useState<{ id: string; step: Step }>();
+  const loop =
+    data?.loops.find((item) => item.id === chosen) ??
+    data?.loops.find((item) => item.group && 'topic:' + item.group.id === chosen) ??
+    data?.loops[0];
+  const { completed, label } = loopProgress(loop);
+  const current = steps[Math.min(completed, steps.length - 1)];
+  const selected = inspection && inspection.id === (loop?.id ?? '') ? inspection.step : current;
+  const blocked = loop?.verdict?.status === 'fail';
+  const count = loop?.proposal?.buyerCount ?? loop?.group?.count;
+
+  return (
+    <>
+      <Heading title="Agentic Loop" />
+      <Notice errors={[error]} />
+      {!data && !error && <Loading />}
+      {data && (
+        <section className={'panel ' + styles.workspace}>
+          <header className={styles.header}>
+            <div>
+              <Badge tone={blocked ? 'red' : completed === steps.length ? 'green' : 'blue'}>{label}</Badge>
+              <h2>{loop ? productName(data.products, loop.product) : 'Waiting for buyer questions'}</h2>
+              {loop && (
+                <div className={styles.context}>
+                  {loop.group && <span>{topicName(loop.group.topic)}</span>}
+                  {count !== undefined && (
+                    <span>
+                      {count} distinct {count === 1 ? 'buyer' : 'buyers'}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+            {data.loops.length > 1 && (
+              <label className={styles.picker}>
+                Choose a loop
+                <select
+                  value={loop?.id}
+                  onChange={(e) => {
+                    setChosen(e.target.value);
+                    setInspection(undefined);
+                  }}
+                >
+                  {data.loops.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {productName(data.products, item.product)} ·{' '}
+                      {item.group ? topicName(item.group.topic) : loopProgress(item).label}
+                      {item.proposal?.attempt && item.proposal.attempt > 1
+                        ? ' · Attempt ' + item.proposal.attempt
+                        : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </header>
+          <div className={styles.body}>
+            <LoopDiagram
+              completed={completed}
+              selected={selected}
+              blocked={!!blocked}
+              testStarted={!!loop?.test}
+              onSelect={(step) => setInspection({ id: loop?.id ?? '', step })}
+            />
+            <div className={styles.review}>
+              <StepDetail step={selected} loop={loop} products={data.products} />
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

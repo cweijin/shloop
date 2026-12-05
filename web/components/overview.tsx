@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useResource } from '@/lib/use-resource';
-import { percent, productId, productName, questionUrl, rm } from '@/lib/format';
+import { percent, productId, productName, questionUrl, rm, suggestionLabel } from '@/lib/format';
 import { Badge, Empty, Heading, Loading, Notice } from './ui';
 import { RevenueChart } from './revenue-chart';
 import type { Overview } from '@/lib/types';
@@ -61,14 +61,7 @@ export default function OverviewPage() {
           {unique.map((s) => {
             const p = s.proposal,
               id = productId(p);
-            const testing = experiments.data?.some((e) => e.proposal.id === p.id && e.status === 'running');
-            const label = s.approved
-              ? 'Approved'
-              : s.verdict?.status === 'needs_approval'
-                ? 'Needs approval'
-                : testing
-                  ? 'Testing'
-                  : 'Validated';
+            const test = experiments.data?.find((e) => e.proposal.id === p.id);
             return (
               <Link
                 className="list-row suggestion-row"
@@ -79,7 +72,7 @@ export default function OverviewPage() {
                   {id === 'store' ? 'Whole store' : productName(catalog.data?.products || [], id)}
                 </strong>
                 {p.buyerCount !== undefined && <span className="muted">{p.buyerCount} buyers asked</span>}
-                <Badge tone={label === 'Needs approval' ? 'amber' : 'blue'}>{label}</Badge>
+                <Badge tone="blue">{suggestionLabel(s, test)}</Badge>
               </Link>
             );
           })}

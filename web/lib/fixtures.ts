@@ -8,16 +8,16 @@ import versions from '@/fixtures/versions.json';
 import type { Experiment, StoreVersion, StoreView, Suggestion, TopicGroup } from './types';
 
 type Restore = { id: string; parentId: string; source: string; createdAt: string };
-type DemoState = { approved: string[]; restores: Restore[] };
+type DemoState = { restores: Restore[] };
 const key = 'shloop:demo:v1';
 function state(): DemoState {
   try {
     const data = JSON.parse(localStorage.getItem(key) || 'null');
-    if (Array.isArray(data?.approved) && Array.isArray(data?.restores)) return data;
+    if (Array.isArray(data?.restores)) return { restores: data.restores };
   } catch {
     /* A fresh browser can start with the original demo. */
   }
-  return { approved: [], restores: [] };
+  return { restores: [] };
 }
 const demand = new Map<string, Set<string>>();
 for (const group of topics) {
@@ -37,16 +37,44 @@ const overview = {
 export const readOverview = () => overview;
 export const readTopics = () => topics as TopicGroup[];
 export const readEvents = () => demoEvents;
-export const readExperiments = () => experiments as Experiment[];
-export const readSuggestions = () =>
-  (suggestions as Suggestion[]).map((s) => ({ ...s, approved: state().approved.includes(s.proposal.id) }));
-export function approve(id: string) {
-  const s = state();
-  if (!suggestions.some((v) => v.proposal.id === id && v.verdict.status === 'needs_approval'))
-    throw new Error('This suggestion cannot be approved.');
-  if (!s.approved.includes(id)) s.approved.push(id);
-  localStorage.setItem(key, JSON.stringify(s));
+export const readSuggestions = () => suggestions as Suggestion[];
+
+// The demo has the same single test slot as the API. Recorded measurements belong
+// to their original proposal; a newly started test begins with zero finished sessions.
+export function demoExperiments(
+  proposals: Suggestion[],
+  recorded: Experiment[],
+  controlVersionId: string,
+): Experiment[] {
+  const history = recorded.filter((test) => test.status !== 'running');
+  const finished = new Set(history.map((test) => test.proposal.id));
+  const eligible = proposals.filter(
+    ({ proposal, verdict }) =>
+      verdict?.status === 'pass' && proposal.patches.length > 0 && !finished.has(proposal.id),
+  );
+  const running = recorded.find(
+    (test) => test.status === 'running' && eligible.some(({ proposal }) => proposal.id === test.proposal.id),
+  );
+  if (running) return [running, ...history];
+  const next = eligible.toSorted((a, b) => a.proposal.createdAt.localeCompare(b.proposal.createdAt))[0];
+  if (!next) return history;
+  return [
+    {
+      id: 'test_' + next.proposal.id.replaceAll('-', '_'),
+      proposal: next.proposal,
+      controlVersionId,
+      status: 'running',
+      buyersPerArm: null,
+      finished: { A: 0, B: 0 },
+      result: null,
+      decision: null,
+    },
+    ...history,
+  ];
 }
+
+const tests = demoExperiments(readSuggestions(), experiments as Experiment[], store.versionId);
+export const readExperiments = () => tests;
 export function readVersions(): StoreVersion[] {
   const restores = state()
     .restores.slice()

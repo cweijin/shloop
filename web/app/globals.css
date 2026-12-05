@@ -762,9 +762,6 @@ progress {
 .suggestion-fail {
   border-left-color: #ad7771;
 }
-.suggestion-needs_approval {
-  border-left-color: #c48b42;
-}
 .suggestion p {
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -824,6 +821,10 @@ progress {
   color: #824644;
   border-radius: 4px;
   font-size: 0.875rem;
+}
+.violation ul {
+  margin: 4px 0 0;
+  padding-left: 1.25em;
 }
 .action-message:not(:empty) {
   margin: 10px 0;

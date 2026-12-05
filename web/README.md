@@ -9,7 +9,7 @@ npm run dev
 
 Open [the dashboard](http://localhost:3001). Next.js forwards requests under `/api` to NestJS on port 3000.
 
-Choose **Demo data** in the sidebar to explore the Figma example. The demo includes 18 catalog items, 115 buyer questions, four A/B tests and 60 days of synthetic shopping activity. Revenue and the activity table use the same events. The time window ends on 3 December 2026 for repeatable comparisons. Demo approvals and rollbacks are saved in this browser. To start with the example selected and run the frontend alone, use `npm run dev:web:fixtures`.
+Choose **Demo data** in the sidebar to explore the Figma example. The demo includes 18 catalog items, 115 buyer questions, four A/B tests and 60 days of synthetic shopping activity. Revenue and the activity table use the same events. The time window ends on 3 December 2026 for repeatable comparisons. The demo shows one active A/B test at a time. Valid page changes await that slot automatically. Catalog rollbacks are saved in this browser. To start with the example selected and run the frontend alone, use `npm run dev:web:fixtures`.
 
 Choose **Connected API** to use the local server. The browser refreshes active views every 15 seconds. The overview compares the current 30 Malaysia calendar days with the previous 30. Revenue sums purchase values in MYR. Orders count purchases. Conversion and click-through count distinct purchasing or clicking sessions as a share of sessions. The dashboard displays an em dash when a rate has no denominator.
 
@@ -18,7 +18,7 @@ Choose **Connected API** to use the local server. The browser refreshes active v
 | Revenue and shop events | GET /api/tracking/events (ShopEvent array) |
 | Products and versions | GET /api/store and /api/store/versions |
 | Buyer questions and category shortcuts | GET /api/agent/topics |
-| Suggestions and approval | GET /api/agent/proposals and POST /api/agent/proposals/:id/approve |
+| Suggestions and Agentic Loop | GET /api/agent/proposals, /api/agent/topics and /api/experiments |
 | A/B details | GET /api/experiments/:id and /api/experiments/:id/events |
 | Catalog rollback | POST /api/store/versions/:id/rollback |
 

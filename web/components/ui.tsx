@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { refreshData } from '@/lib/use-resource';
 import { statusLabels } from '@/lib/format';
-import type { Experiment } from '@/lib/types';
+import type { Experiment, Verdict } from '@/lib/types';
 
 export function Heading({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -21,6 +21,23 @@ export function Status({ status }: { status: Experiment['status'] }) {
       <span aria-hidden="true">{{ running: '●', promoted: '✓', demoted: '×', held: '≈' }[status]} </span>
       {statusLabels[status]}
     </Badge>
+  );
+}
+export function BlockingRules({ verdict }: { verdict: Verdict }) {
+  const rules = [...new Set(verdict.violations.filter((rule) => rule.trim()))];
+  return (
+    <div className="violation">
+      <strong>{rules.length > 1 ? 'Blocking rules' : 'Blocking rule'}</strong>
+      {rules.length ? (
+        <ul>
+          {rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>The validator did not supply the rule.</p>
+      )}
+    </div>
   );
 }
 export function Notice({ errors = [] }: { errors: (string | undefined)[] }) {

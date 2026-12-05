@@ -34,7 +34,7 @@ describe('merchant dashboard with demo data', () => {
     ['Business overview', <Overview />, 'RM18,868.00'],
     ['Products', <Products />, 'Fleece-lined Leggings'],
     ['Buyer questions', <Enquiries />, 'Store-wide questions'],
-    ['AI suggestions', <Suggestions />, 'Needs your approval'],
+    ['AI suggestions', <Suggestions />, 'Validated changes'],
     ['Shop events', <Events />, 'Latest events'],
     ['More', <More />, 'Ski pants'],
     ['A/B detail', <ExperimentDetail id="legs-warm-set" />, 'RM1,311.00'],
@@ -55,14 +55,13 @@ describe('merchant dashboard with demo data', () => {
     expect(screen.getByText('Fleece-lined Leggings')).toBeDefined();
     expect(screen.queryByText('Thermal Crew Top')).toBeNull();
   });
-  it('approves a demand suggestion and moves it out of the approval queue', async () => {
+  it('shows automatic testing and keeps stock requests outside the test queue', async () => {
     render(<Suggestions />);
-    const title = await screen.findByRole('heading', { name: /Unmet demand/ });
-    const card = title.closest('article')!;
-    fireEvent.click(within(card).getByRole('button', { name: 'Approve suggestion' }));
-    await screen.findByText('Suggestion approved.');
-    const approved = await screen.findByRole('heading', { name: /^Approved/ });
-    expect(within(approved.closest('section')!).getByRole('heading', { name: /Unmet demand/ })).toBeDefined();
+    const demand = (await screen.findByRole('heading', { name: /Unmet demand/ })).closest('article')!;
+    expect(within(demand).queryByRole('link', { name: /View A.B test/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /approve|review/i })).toBeNull();
+    expect(await screen.findByRole('link', { name: /View A.B test/ })).toBeDefined();
+    expect(screen.getByText('The catalog does not support a waterproof claim.')).toBeDefined();
   });
 
   it('confirms a catalog restore and shows the new live demo version', async () => {

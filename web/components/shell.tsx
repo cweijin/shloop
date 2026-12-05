@@ -6,6 +6,7 @@ import { selectSource, useDataSource } from '@/lib/source';
 
 const pages = [
   ['/', 'Business overview'],
+  ['/agentic-loop', 'Agentic Loop'],
   ['/suggestions', 'AI suggestions'],
   ['/products', 'Products'],
   ['/experiments', 'A/B tests'],

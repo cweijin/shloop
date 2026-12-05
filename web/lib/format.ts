@@ -1,4 +1,4 @@
-import type { Product, Proposal, TopicGroup } from './types';
+import type { Experiment, Product, Proposal, Suggestion, TopicGroup } from './types';
 const money = new Intl.NumberFormat('en-MY', {
   style: 'currency',
   currency: 'MYR',
@@ -27,7 +27,8 @@ export const productName = (products: Product[], id: string) =>
   products.find((p) => p.id === id)?.name || (id === 'store' ? 'Store-wide questions' : id);
 export const productId = (p: Proposal) =>
   p.productId || p.patches[0]?.target.replace(/^product:/, '') || 'store';
-export const itemKind = (p?: Product) => (!p ? 'Whole store' : p.components?.length ? 'Bundle' : 'Single item');
+export const itemKind = (p?: Product) =>
+  !p ? 'Whole store' : p.components?.length ? 'Bundle' : 'Single item';
 export const questions = (groups: TopicGroup[]) =>
   groups.reduce((n, g) => n + (g.messageIds?.length ?? g.examples?.length ?? 0), 0);
 export function buyers(groups: TopicGroup[]) {
@@ -48,3 +49,10 @@ export const statusLabels = {
   demoted: 'Version A kept · B sold less',
   held: 'No clear winner · A kept',
 };
+
+export function suggestionLabel(suggestion: Suggestion, test?: Experiment) {
+  if (suggestion.verdict?.status === 'fail') return 'Blocked by rules';
+  if (test) return statusLabels[test.status];
+  if (suggestion.proposal.topic === 'demand_gap') return 'Buyer request';
+  return suggestion.verdict?.status === 'pass' ? 'Validated · awaiting test' : 'Awaiting validation';
+}

@@ -83,10 +83,6 @@ export const api = {
     return [...versions, { id: 'v0', parentId: null, createdAt: '', reason: 'Original catalog', patches: [] }];
   },
   events,
-  approve: async (id: string) =>
-    isDemo()
-      ? (await demo()).approve(id)
-      : request('agent/proposals/' + encodeURIComponent(id) + '/approve', 'POST'),
   rollback: async (id: string) =>
     isDemo()
       ? (await demo()).restore(id)

@@ -48,17 +48,20 @@ export type TopicGroup = {
 export type Proposal = {
   id: string;
   triggerId: string;
+  topic?: string;
   hypothesis: string;
   patches: Patch[];
   createdAt: string;
   productId?: string;
   title?: string;
   buyerCount?: number;
+  rootCause?: string;
+  attempt?: number;
   change?: string;
   evidence?: string[];
 };
 export type Verdict = { proposalId: string; status: 'pass' | 'fail' | 'needs_approval'; violations: string[] };
-export type Suggestion = { proposal: Proposal; verdict?: Verdict; approved?: boolean };
+export type Suggestion = { proposal: Proposal; verdict?: Verdict };
 export type ArmMetrics = {
   arm: 'A' | 'B';
   sessions: number;

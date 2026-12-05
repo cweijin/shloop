@@ -3,7 +3,16 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useResource, refreshData } from '@/lib/use-resource';
-import { productId, productUrl, questionUrl, topicName, questions, rm, date } from '@/lib/format';
+import {
+  productId,
+  productUrl,
+  questionUrl,
+  topicName,
+  questions,
+  rm,
+  date,
+  suggestionLabel,
+} from '@/lib/format';
 import { Badge, Empty, Filters, Heading, Loading, Notice, Search } from './ui';
 import type { Patch } from '@/lib/types';
 
@@ -58,7 +67,9 @@ export function Products() {
                         {!!p.components?.length && <Badge>Bundle</Badge>}
                         {running && <Badge tone="blue">● A/B test</Badge>}
                         {topics.data && (
-                          <small>{questions(topics.data.filter((t) => t.productId === p.id))} questions</small>
+                          <small>
+                            {questions(topics.data.filter((t) => t.productId === p.id))} questions
+                          </small>
                         )}
                       </div>
                     </Link>
@@ -109,15 +120,14 @@ export function ProductDetail({ id }: { id: string }) {
           {suggestion && (
             <section className="callout">
               <strong>AI suggestion</strong>{' '}
-              <Badge tone="amber">
-                {suggestion.approved
-                  ? 'Approved'
-                  : suggestion.verdict?.status === 'needs_approval'
-                    ? 'Needs approval'
-                    : 'Validated'}
+              <Badge tone="blue">
+                {suggestionLabel(
+                  suggestion,
+                  tests.data?.find((test) => test.proposal.id === suggestion.proposal.id),
+                )}
               </Badge>
               <p>{suggestion.proposal.hypothesis}</p>
-              <Link href={'/suggestions#' + suggestion.proposal.id}>Review in AI suggestions →</Link>
+              <Link href={'/suggestions#' + suggestion.proposal.id}>View suggestion</Link>
             </section>
           )}
           <div className="two-col">

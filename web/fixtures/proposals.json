@@ -4,16 +4,12 @@
       "id": "ski-pants",
       "triggerId": "store-demand_gap",
       "productId": "store",
-      "hypothesis": "5 buyers asked for ski pants. Approve this suggestion for follow-up.",
+      "hypothesis": "Five buyers asked whether the shop stocks ski pants.",
       "patches": [],
       "createdAt": "2026-11-27T02:00:00Z",
       "buyerCount": 5,
-      "change": "Review whether to stock ski pants."
-    },
-    "verdict": {
-      "proposalId": "ski-pants",
-      "status": "needs_approval",
-      "violations": []
+      "change": "Review whether to stock ski pants.",
+      "topic": "demand_gap"
     }
   },
   {
@@ -53,17 +49,16 @@
       "id": "duo-colours",
       "triggerId": "B01-bundle_swap",
       "productId": "B01",
-      "hypothesis": "14 buyers asked to change the grey tops in the Thermal Duo, most often to black. Letting buyers pick each top’s colour should turn those questions into orders.",
+      "hypothesis": "Offering the permitted navy second top may help buyers order the Thermal Duo without asking about colour swaps.",
       "patches": [
         {
           "id": "patch-duo-colours",
           "type": "add_option_group",
           "target": "product:B01",
           "payload": {
-            "name": "Top colour",
+            "name": "Second top colour",
             "options": [
-              "black",
-              "grey",
+              "charcoal",
               "navy"
             ]
           },
@@ -88,11 +83,11 @@
       ],
       "createdAt": "2026-11-27T02:00:00Z",
       "buyerCount": 14,
-      "change": "Add a colour choice for each top in the bundle."
+      "change": "Let buyers choose navy for the second top at the same price."
     },
     "verdict": {
       "proposalId": "duo-colours",
-      "status": "needs_approval",
+      "status": "pass",
       "violations": []
     }
   },

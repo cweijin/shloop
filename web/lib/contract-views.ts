@@ -61,10 +61,13 @@ export function proposalView(row: Contract.Proposal): Proposal {
   return {
     id: row.id,
     triggerId: topicKey(row.trigger.productId, row.trigger.topic),
+    topic: row.trigger.topic,
     productId: row.trigger.productId ?? 'store',
     hypothesis: row.hypothesis,
     patches: row.patches.map(patchView),
     buyerCount: row.trigger.customers,
+    rootCause: row.diagnosis.rootCause,
+    attempt: row.attempt,
     createdAt: row.createdAt,
     change: row.patches.map(changeText).join(' · '),
     evidence: row.diagnosis.evidence.map((item) => item.quote),
