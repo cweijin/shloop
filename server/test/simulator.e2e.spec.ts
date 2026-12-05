@@ -15,7 +15,7 @@ import { EventBusService } from '../src/common/event-bus.service.js';
 import { LlmService } from '../src/common/llm.service.js';
 import { PackService } from '../src/common/pack.service.js';
 import { fixtures } from '../src/contracts/fixture-data.js';
-import { EVENTS, FakeStoreApi, StoreApi, type Experiment, type ShopEvent } from '../src/contracts/index.js';
+import { EVENTS, FakeStoreApi, StoreApi, type Experiment, type ShopEvent, type ShopEventInput } from '../src/contracts/index.js';
 import { readOptions } from '../scripts/simulation/options.js';
 import { sendTraffic } from '../scripts/simulation/runner.js';
 import { scenarioPages } from '../scripts/simulation/scenarios.js';
@@ -75,7 +75,7 @@ it('sends opposite-arm twins through the real evaluator and holds an FAQ-only ch
   expect(await client.request('/tracking/events')).toHaveLength(events.length);
 });
 
-it('reports the recorded component-page bundle-price question rate in each arm of the first look', async () => {
+function startBundleExperiment() {
   vi.stubEnv('SHLOOP_PACK', 'winter_demo');
   vi.stubEnv('SHLOOP_BUYERS_PER_ARM', '100');
   const { store, products, policies, rules } = app.get(PackService).load();
@@ -85,6 +85,11 @@ it('reports the recorded component-page bundle-price question rate in each arm o
   vi.spyOn(pageViews, 'preview').mockReturnValue(variant);
   const proposal = { ...fixtures.proposal.proposal, patches: [patch] };
   app.get(EventBusService).emit(EVENTS.proposalValidated, { proposal, verdict: fixtures.proposal.verdict });
+  return { landing, mix };
+}
+
+it('reports the recorded component-page bundle-price question rate in each arm of the first look', async () => {
+  const { landing, mix } = startBundleExperiment();
   await sendTraffic(client, { buyers: 100, batch: 25, seed: 1, twins: true, product: landing, mix });
 
   const [test] = await client.request<Experiment[]>('/experiments');
@@ -99,6 +104,32 @@ it('reports the recorded component-page bundle-price question rate in each arm o
     expect(new Set(asks.map(e => e.sessionId)).size).toBeGreaterThan(askers);
     expect(guardrail?.[arm === 'A' ? 'a' : 'b']).toBe(askers / test.finished[arm]);
   }
+});
+
+it.each([
+  { source: 'ordinary tracking', path: '/tracking/events', metadata: {} },
+  { source: 'the simulator', path: '/tracking/events?oncePerSession=true', metadata: { reason: 'unclear:bundle_price' } },
+])('demotes a conversion win when bundle enquiries increase through $source', async ({ path, metadata }) => {
+  const { landing } = startBundleExperiment();
+  const [{ id }] = await client.request<Experiment[]>('/experiments');
+  const text = 'I need one pair of thermal long johns and two pairs of crew socks. Can I get a set price for those three?';
+  const events: ShopEventInput[] = [];
+  for (const arm of ['A', 'B'] as const) {
+    for (let i = 0; i < 100; i++) {
+      const visit = { experimentId: id, arm, sessionId: arm + i, productId: landing };
+      if (arm === 'B' && i < 40) events.push({ ...visit, type: 'ask', value: 0, text, ...metadata });
+      if (arm === 'A' && i === 0) {
+        events.push({ ...visit, productId: 'thermal_duo', type: 'ask', value: 0, text, ...metadata });
+      }
+      const bought = i < (arm === 'A' ? 20 : 50);
+      events.push({ ...visit, type: bought ? 'buy' : 'leave', value: bought ? 49 : 0 });
+    }
+  }
+  expect(await client.request(path, events)).toMatchObject({ rejected: [] });
+  const test = await client.request<Experiment>('/experiments/' + id);
+  expect(test.comparison?.guardrails?.find(g => g.metric === 'questionRate')).toMatchObject({ a: 0, b: 0.4 });
+  expect(test).toMatchObject({ status: 'demoted', comparison: { a: { cvr: 0.2 }, b: { cvr: 0.5 } } });
+  expect(test.decision?.reasons.join(' ')).toContain('questionRate guardrail breached');
 });
 
 it('runs the CLI against live pages, handles large batches, and skips replayed visits after a server restart', async () => {

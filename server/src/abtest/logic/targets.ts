@@ -23,11 +23,12 @@ export function offerQuestionScope(events: ShopEvent[], targets: string[], produ
   const targetPages = new Set(targets);
   return {
     targets: [...products],
-    // Keep session and pairing evidence on every event. Only offer questions on a
-    // component page should match the expanded product filter in this comparison.
     events: events.map(e => {
       if (e.type !== 'ask' || e.productId === null || !products.has(e.productId) || targetPages.has(e.productId)) return e;
-      return e.reason?.startsWith('unclear:bundle_') ? e : { ...e, productId: null };
+      // Ordinary tracking can omit the reason. Count unclassified component questions
+      // conservatively so missing metadata cannot hide an increase in enquiries.
+      const reason = e.reason?.trim();
+      return !reason || reason.startsWith('unclear:bundle_') ? e : { ...e, productId: null };
     }),
   };
 }
