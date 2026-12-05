@@ -1,6 +1,7 @@
 import store from '@/fixtures/store.json';
 import { overviewFromEvents } from './overview-events';
-import { demoDate, demoEvents } from './demo-traffic';
+import { demoDate, demoEvents, readTraffic } from './demo-traffic';
+import { proposalFrame, replayFrame, replayProposal, replayTopic, testFrame, validationFrame } from './simulation';
 import topics from '@/fixtures/topics.json';
 import suggestions from '@/fixtures/proposals.json';
 import experiments from '@/fixtures/experiments.json';
@@ -34,10 +35,29 @@ const overview = {
     (a, b) => b.count - a.count,
   ),
 };
-export const readOverview = () => overview;
-export const readTopics = () => topics as TopicGroup[];
-export const readEvents = () => demoEvents;
-export const readSuggestions = () => suggestions as Suggestion[];
+export function readOverview() {
+  const events = readTraffic();
+  return events === demoEvents ? overview : { ...overviewFromEvents(events, demoDate), demand: overview.demand };
+}
+export function readTopics(): TopicGroup[] {
+  const frame = replayFrame();
+  if (frame === null || frame >= proposalFrame) return topics;
+  return topics.map(group => {
+    if (group.id !== replayTopic) return group;
+    const messages = group.messages.toSorted((a, b) => a.at.localeCompare(b.at)).slice(0, frame + 1);
+    return { ...group, messages, messageIds: messages.map(m => m.id), count: new Set(messages.map(m => m.customerId)).size };
+  });
+}
+export const readEvents = readTraffic;
+export function readSuggestions(): Suggestion[] {
+  const frame = replayFrame();
+  const rows = suggestions as Suggestion[];
+  if (frame === null || frame >= validationFrame) return rows;
+  return rows.flatMap(row => {
+    if (row.proposal.id !== replayProposal) return [row];
+    return frame < proposalFrame ? [] : [{ proposal: row.proposal }];
+  });
+}
 
 // The demo has the same single test slot as the API. Recorded measurements belong
 // to their original proposal; a newly started test begins with zero finished sessions.
@@ -73,8 +93,15 @@ export function demoExperiments(
   ];
 }
 
-const tests = demoExperiments(readSuggestions(), experiments as Experiment[], store.versionId);
-export const readExperiments = () => tests;
+const tests = demoExperiments(suggestions as Suggestion[], experiments as Experiment[], store.versionId);
+export function readExperiments(): Experiment[] {
+  const frame = replayFrame();
+  if (frame === null || frame > testFrame) return tests;
+  return tests.flatMap(test => {
+    if (test.proposal.id !== replayProposal) return [test];
+    return frame < testFrame ? [] : [{ ...test, result: null, buyersPerArm: null, finished: { A: 0, B: 0 } }];
+  });
+}
 export function readVersions(): StoreVersion[] {
   const restores = state()
     .restores.slice()

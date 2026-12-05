@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { replayDelay } from './simulation';
 import { useDataSource, type DataSource } from './source';
 
 export function refreshData() {
@@ -61,8 +62,9 @@ export function useResource<T>(
         if (active && !document.hidden) {
           if (refreshPending || (source === 'api' && nextPage)) {
             void update();
-          } else if (source === 'api') {
-            timer = window.setTimeout(update, pollMs);
+          } else {
+            const next = source === 'api' ? pollMs : replayDelay();
+            if (next !== undefined) timer = window.setTimeout(update, next);
           }
         }
       }

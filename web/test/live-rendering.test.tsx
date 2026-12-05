@@ -207,6 +207,33 @@ it('follows a chosen topic into its test and renders the decision as API snapsho
   expect(screen.getByLabelText('5 of 5 steps complete')).toBeDefined();
 });
 
+it('selects an earlier experiment decided during the repeat run over a newer running attempt', async () => {
+  const promoted = fixtures.experiments[0];
+  const startedAt = '2026-12-04T09:00:00.000Z';
+  const next = {
+    ...promoted, id: 'test_next', status: 'running', startedAt: promoted.finishedAt,
+    finishedAt: null, decision: null, comparison: null,
+    proposal: { ...promoted.proposal, id: 'proposal_next', createdAt: promoted.finishedAt },
+  };
+  const snapshots: Record<string, unknown> = {
+    '/api/store': fixtures.view,
+    '/api/agent/topics': fixtures.topics,
+    '/api/agent/proposals': [],
+    '/api/experiments': [promoted, next],
+    '/api/simulation': { phase: 'complete', startedAt, detail: 'Traffic complete.' },
+  };
+  vi.stubGlobal('fetch', vi.fn(async (path: string) => Response.json(snapshots[path])));
+  render(<AgenticLoop />);
+  await tick(0);
+  expect(screen.getByRole('link', { name: 'View A/B test' }).getAttribute('href')).toBe(
+    '/experiments/' + promoted.id,
+  );
+
+  snapshots['/api/experiments'] = [{ ...promoted, finishedAt: '2026-12-04T08:59:59.000Z' }, next];
+  await tick();
+  expect(screen.getByRole('link', { name: 'View A/B test' }).getAttribute('href')).toBe('/experiments/test_next');
+});
+
 it('follows a new decision missed while hidden, even when the topic has an earlier attempt', async () => {
   const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   const first = { ...fixtures.experiments[0], status: 'demoted', decision: { outcome: 'demote', reasons: [] } };

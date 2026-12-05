@@ -15,6 +15,7 @@ import { questionGroups, type Observation } from './buyer-questions';
 import { overviewFromEvents } from './overview-events';
 import type { Experiment, ShopEvent, StoreVersion, Suggestion } from './types';
 
+import { replayFrame, replayStatus, startReplay, type SimulationStatus } from './simulation';
 import { dataSource } from './source';
 
 const isDemo = () => dataSource() === 'demo';
@@ -29,9 +30,10 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, method: 'GET' | 'POST' = 'GET'): Promise<T> {
+async function request<T>(path: string, method: 'GET' | 'POST' = 'GET', headers?: HeadersInit): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
+    headers,
     // Revalidate reads so the API can return 304 for an unchanged snapshot.
     cache: method === 'GET' ? 'no-cache' : 'no-store',
     signal: AbortSignal.timeout(12000),
@@ -44,7 +46,7 @@ async function events() {
 }
 export const eventPageSize = 100;
 async function eventChanges(after?: string) {
-  if (isDemo()) return [];
+  if (isDemo()) return replayFrame() === null ? [] : null;
   const query = new URLSearchParams({ limit: String(eventPageSize) });
   if (after) query.set('after', after);
   try {
@@ -100,6 +102,10 @@ async function experiment(id: string): Promise<Experiment | null> {
   return detail;
 }
 export const api = {
+  simulation: async () => isDemo() ? replayStatus() : request<SimulationStatus>('simulation'),
+  startSimulation: async () => isDemo() ? startReplay() : request<SimulationStatus>(
+    'simulation', 'POST', { 'X-Shloop-Simulation': 'start' },
+  ),
   loopHistory,
   overview: async () => (isDemo() ? (await demo()).readOverview() : overviewFromEvents(await events())),
   store: async () =>
