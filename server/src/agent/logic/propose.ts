@@ -2,10 +2,17 @@ import type { Diagnosis, Patch, Product, Proposal, Rules, StoreView, Trigger } f
 import { requestedSecondTopColours } from './swap-intent.js';
 import { bundleContents, buyerEvidence, matchingPolicy, minimumBundlePrice, packingChoice, rankedBuyerFacets, requestedBundleItems, roundMoney } from './grounding.js';
 
+function sentence(value: string) {
+  const text = value.trim();
+  return !text || /[.!?。！？]$/.test(text) ? text : text + '.';
+}
+
+function normalized(value: string): string {
+  return ' ' + value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+}
+
 function visibleAnswer(product: Product, answer: string): boolean {
-  const normalize = (value: string) => ' ' + value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
-  const fact = normalize(answer);
-  return [product.name, product.description, ...product.faq.map(row => row.a)].some(text => normalize(text).includes(fact));
+  return [product.name, product.description, ...product.faq.map(row => row.a)].some(text => normalized(text).includes(normalized(answer)));
 }
 
 export function patchKey(patches: readonly Patch[]): string {
@@ -27,12 +34,12 @@ export function groundedCandidates(diagnosis: Diagnosis, trigger: Trigger, store
   const options: Patch[][] = [];
   const makeId = (key: string) => `patch_${trigger.id}_${key}`;
   const update = (p: Product, field: 'description' | 'name', value: string): Patch =>
-    ({ id: makeId(`${p.id}_${field}`), type: 'update_content', productId: p.id, payload: { field, value } });
+    ({ id: makeId(`${p.id}_${field}`), type: 'update_content', productId: p.id, payload: { field, value: field === 'description' ? sentence(value) : value } });
   const faq = (p: Product, key: string, q: string, a: string): Patch =>
     ({ id: makeId(`${p.id}_${key}`), type: 'add_faq', productId: p.id, payload: { id: `info_${key}`, q, a } });
   const show = (p: Product, key: string, question: string, answer: string) => {
     if (visibleAnswer(p, answer)) return;
-    options.push([update(p, 'description', `${p.description} ${answer}`.trim())]);
+    options.push([update(p, 'description', `${sentence(p.description)} ${answer}`.trim())]);
     if (!p.faq.some(row => row.id === `info_${key}`)) options.push([faq(p, key, question, answer)]);
   };
 
@@ -41,7 +48,7 @@ export function groundedCandidates(diagnosis: Diagnosis, trigger: Trigger, store
     if (policy) {
       const pages = product ? [product] : trigger.productId === null ? store.products : [];
       const missing = pages.filter(p => !visibleAnswer(p, policy.text));
-      if (missing.length) options.push(missing.map(p => update(p, 'description', `${p.description} ${policy.text}`.trim())));
+      if (missing.length) options.push(missing.map(p => update(p, 'description', `${sentence(p.description)} ${policy.text}`.trim())));
       const faqPages = missing.filter(p => !p.faq.some(row => row.id === `info_${policy.id}`));
       if (faqPages.length) options.push(faqPages.map(p => faq(p, policy.id, policy.title, policy.text)));
     }
@@ -79,11 +86,19 @@ export function groundedCandidates(diagnosis: Diagnosis, trigger: Trigger, store
       if (product.bundle && qualifier) show(product, 'contents', 'What is included?', qualifier);
     }
     const missing = details.filter(detail => !visibleAnswer(product, detail.text));
-    if (trigger.topic === 'product_description_misleading' && missing.length > 1) {
-      const facts = [...new Set(missing.map(detail => detail.text))];
-      if (facts.length > 1) options.push([update(product, 'description', [product.description, ...facts].filter(Boolean).join(' '))]);
-    }
-    for (const detail of missing) options.push([update(product, 'description', `${product.description} ${detail.text}`.trim())]);
+    // An explicit fact can be buried in a longer sentence. Give that exact fact a lead sentence once.
+    const buried = details.filter(d => buyers.some(b => b.factKeys?.includes(d.key)) &&
+      normalized(product.description).includes(normalized(d.text)) &&
+      ![product.name, ...product.faq.map(row => row.a)].some(t => normalized(t).includes(normalized(d.text))) &&
+      !product.description.split(/[.!?。！？]+/u).some(s => normalized(s) === normalized(d.text)));
+    const visibleEdit = (selected: typeof details) => {
+      const lead = selected.filter(d => buried.includes(d)).map(d => d.text);
+      const end = selected.filter(d => !buried.includes(d)).map(d => d.text);
+      return update(product, 'description', [...new Set(lead), product.description, ...new Set(end)].filter(Boolean).map(sentence).join(' '));
+    };
+    const actionable = details.filter(d => missing.includes(d) || buried.includes(d));
+    if (trigger.topic === 'product_description_misleading' && actionable.length > 1) options.push([visibleEdit(actionable)]);
+    for (const detail of actionable) options.push([visibleEdit([detail])]);
     for (const detail of missing) {
       if (!product.faq.some(row => row.id === `info_${detail.key}`)) {
         options.push([faq(product, detail.key, `What should I know about ${detail.key}?`, detail.text)]);
