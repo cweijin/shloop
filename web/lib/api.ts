@@ -30,13 +30,13 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, method: 'GET' | 'POST' = 'GET', headers?: HeadersInit): Promise<T> {
+async function request<T>(path: string, method: 'GET' | 'POST' = 'GET', headers?: HeadersInit, timeoutMs = 12000): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
     headers,
     // Revalidate reads so the API can return 304 for an unchanged snapshot.
     cache: method === 'GET' ? 'no-cache' : 'no-store',
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw new ApiError(response.status, path);
   return response.json() as Promise<T>;
@@ -45,6 +45,50 @@ async function events() {
   return isDemo() ? (await demo()).readEvents() : request<ShopEvent[]>('tracking/events');
 }
 export const eventPageSize = 100;
+type Mode = 'off' | 'auto' | 'required';
+interface ModelHealth {
+  mode: Mode;
+  decisions: { ok: boolean; model: string };
+  astra: { ok: boolean; model: string };
+}
+interface AgentEngines {
+  mode: Mode;
+  stages: { tagging: Record<string, number>; planning: Record<string, number> };
+  fallbacks: number;
+  failures: number;
+}
+
+// A preflight invokes each hosted engine. Share it across component mounts and poll only the cheap agent counters.
+let probe: { mode: Mode; retryAfter: number; result: Promise<ModelHealth | null> } | undefined;
+function modelHealth(mode: Mode) {
+  if (probe?.mode === mode && Date.now() < probe.retryAfter) return probe.result;
+  const result = request<ModelHealth>('system/models', 'GET', undefined, 105000).catch(() => null);
+  const current = { mode, retryAfter: Infinity, result };
+  probe = current;
+  void result.then(health => {
+    if (!health?.decisions.ok || !health.astra.ok || health.mode !== mode) current.retryAfter = Date.now() + 60000;
+  });
+  return result;
+}
+async function engineBadge() {
+  if (isDemo()) return 'Offline mode';
+  const engines = await request<AgentEngines>('agent/engines');
+  if (engines.mode === 'off' || (engines.mode === 'auto' && engines.stages.tagging.offline > 0 &&
+    !engines.stages.tagging.openai_decisions && !engines.fallbacks && !engines.failures)) {
+    probe = undefined;
+    return 'Offline mode';
+  }
+  const health = await modelHealth(engines.mode);
+  const status: string[] = [];
+  if (engines.stages.tagging.openai_decisions > 0) status.push('Tagged by OpenAI Decisions');
+  if (engines.stages.planning.codex_astra > 0) status.push('Planned by Codex Astra');
+  if (!health || health.mode !== engines.mode || !health.decisions.ok || !health.astra.ok) status.push('Hosted engines unavailable');
+  else if (!status.length) status.push('Waiting for hosted activity');
+  status.push(engines.fallbacks + (engines.fallbacks === 1 ? ' fallback' : ' fallbacks'));
+  if (engines.failures) status.push(engines.failures + (engines.failures === 1 ? ' failed stage' : ' failed stages'));
+  return status.join(' · ');
+}
+
 async function eventChanges(after?: string) {
   if (isDemo()) return replayFrame() === null ? [] : null;
   const query = new URLSearchParams({ limit: String(eventPageSize) });
@@ -102,6 +146,7 @@ async function experiment(id: string): Promise<Experiment | null> {
   return detail;
 }
 export const api = {
+  engineBadge,
   simulation: async () => isDemo() ? replayStatus() : request<SimulationStatus>('simulation'),
   startSimulation: async () => isDemo() ? startReplay() : request<SimulationStatus>(
     'simulation', 'POST', { 'X-Shloop-Simulation': 'start' },
@@ -117,7 +162,14 @@ export const api = {
   buyerQuestions: async () => {
     if (isDemo()) return { groups: (await demo()).readTopics(), examplesOnly: false };
     try {
-      const rows = await request<Observation[]>('agent/questions');
+      const rows: Observation[] = [];
+      let path = 'agent/questions?source=buyers';
+      for (;;) {
+        const page = await request<Observation[]>(path);
+        rows.push(...page);
+        if (page.length < 200) break;
+        path = 'agent/questions?source=buyers&after=' + encodeURIComponent(page[page.length - 1].message.id);
+      }
       return { groups: questionGroups(rows), examplesOnly: false };
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 404)) throw error;

@@ -62,3 +62,15 @@ it('labels the examples returned by servers that only expose topic summaries', a
   expect(questions(feed.groups)).toBe(exampleCount);
   expect(questionList(feed.groups)).toHaveLength(exampleCount);
 });
+
+it('pages buyer-only questions through the final exclusive cursor', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FIXTURES', '0');
+  const rows = Array.from({ length: 201 }, (_, i) => ({ message: { ...fixtures.messages[0], id: 'buyer/' + i }, tags: [] }));
+  const fetch = vi.fn(async (url: string) => Response.json(
+    url === '/api/agent/questions?source=buyers' ? rows.slice(0, 200) : rows.slice(200)));
+  vi.stubGlobal('fetch', fetch);
+  expect(questionList((await api.buyerQuestions()).groups)).toHaveLength(201);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    '/api/agent/questions?source=buyers', '/api/agent/questions?source=buyers&after=buyer%2F199',
+  ]);
+});
