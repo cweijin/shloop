@@ -2,13 +2,28 @@ import { BadRequestException, Body, Controller, Get, Inject, Param, Post, Query,
 import type { Response } from 'express';
 import type { Arm } from '../contracts/index.js';
 import { AbtestService } from './abtest.service.js';
+import type { Arrival } from './assignments.js';
+
+function isArrival(value: unknown): value is Arrival {
+  if (!value || typeof value !== 'object') return false;
+  const { buyerId, pairId, productId } = value as Partial<Arrival>;
+  return typeof buyerId === 'string' && !!buyerId.trim()
+    && (pairId === undefined || (typeof pairId === 'string' && !!pairId.trim()))
+    && (productId === undefined || (typeof productId === 'string' && !!productId.trim()));
+}
 
 @Controller('experiments')
 export class AbtestController {
   constructor(@Inject(AbtestService) private readonly abtest: AbtestService) {}
 
-  @Post('assign') assign(@Body() body: { sessionId: string }, @Res() response: Response) {
-    if (!body?.sessionId) throw new BadRequestException('Expected a sessionId');
+  @Post('assign') assign(@Body() body: { sessionId?: string; buyers?: Arrival[] }, @Res() response: Response) {
+    if (body?.buyers !== undefined) {
+      if (!Array.isArray(body.buyers) || !body.buyers.every(isArrival)) throw new BadRequestException('Invalid buyers');
+      return response.json({ assignments: body.buyers.map(buyer => ({
+        buyerId: buyer.buyerId, ...(this.abtest.assign(buyer) ?? { experimentId: null, arm: null }),
+      })) });
+    }
+    if (typeof body?.sessionId !== 'string' || !body.sessionId.trim()) throw new BadRequestException('Expected a sessionId');
     response.json(this.abtest.assign(body.sessionId));
   }
   @Get() list() { return this.abtest.list(); }
