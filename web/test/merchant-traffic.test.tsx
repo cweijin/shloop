@@ -47,7 +47,7 @@ it('keeps the last recorded period anchored to merchant activity and reports mea
   });
 });
 
-it('shows a zero-sales merchant summary with test purchases and an explicit missing comparison', async () => {
+it('shows a zero-sales merchant summary with test purchases without an empty comparison row', async () => {
   vi.stubEnv('NEXT_PUBLIC_FIXTURES', '0');
   vi.spyOn(api, 'overview').mockResolvedValue(overviewFromEvents([purchase('sim_0_1', '2026-11-19', 63)]));
   vi.spyOn(api, 'suggestions').mockResolvedValue([]);
@@ -55,7 +55,8 @@ it('shows a zero-sales merchant summary with test purchases and an explicit miss
   vi.spyOn(api, 'store').mockResolvedValue(storeView(fixtures.view));
   render(<OverviewPage />);
   expect(await screen.findByText('Test shoppers: 1 order, RM63.00 (not counted in sales)')).toBeDefined();
-  expect(screen.getAllByText('No earlier data')).toHaveLength(4);
+  expect(screen.queryByText('No earlier data')).toBeNull();
+  expect(screen.queryByText(/Compared with the previous/)).toBeNull();
   expect(screen.getByText('RM0.00')).toBeDefined();
 });
 

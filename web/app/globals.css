@@ -1307,15 +1307,27 @@ td:last-child {
   font-size: 0.8125rem;
 }
 .change-lines {
-  margin: 8px 0;
-  padding: 9px 12px;
+  margin: 12px 0;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: var(--bg);
-  border-radius: 5px;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: .875rem;
+  line-height: 1.55;
 }
-.change-lines strong {
-  margin-right: 4px;
+.change-row {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 0;
+}
+.change-row + .change-row { border-top: 1px solid var(--line); }
+.change-row dt { font-weight: 650; color: var(--muted); }
+.change-row dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.change-row dd > div + div { margin-top: 3px; }
+@media (max-width: 480px) {
+  .change-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
 }
 
 .product-name {

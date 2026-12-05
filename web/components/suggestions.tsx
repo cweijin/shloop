@@ -111,7 +111,7 @@ export default function Suggestions() {
                     }}>
                       <summary>View details</summary>
                       <p>{p.hypothesis}</p>
-                      {p.change && p.change !== headline && <p>{p.change}</p>}
+                      {!p.patches.length && p.change && p.change !== headline && <p>{p.change}</p>}
                       {expanded[p.id] && p.patches.length > 0 && <SuggestionChanges proposal={p} test={test} />}
                       {!!quotes?.length && (
                         <div className="evidence-chips">

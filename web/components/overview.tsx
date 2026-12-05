@@ -68,6 +68,7 @@ export default function OverviewPage() {
         ['orders', 'Orders', o.orders?.toLocaleString() ?? '—'],
       ]
     : [];
+  const comparePeriods = range !== 'all' && (o?.previousVisits ?? 0) > 0;
   return (
     <>
       <Heading title="Business overview" accented />
@@ -85,7 +86,7 @@ export default function OverviewPage() {
           </div>
           {o.recordedPeriod && <p className="section-caption">
             {period.formatRange(new Date(o.recordedPeriod.start), new Date(o.recordedPeriod.end))}
-            {range !== 'all' && ' · Compared with the previous ' + range + ' days'}
+            {comparePeriods && ' · Compared with the previous ' + range + ' days'}
           </p>}
           <dl className="metrics">
             {metrics.map(([key, label, value]) => {
@@ -99,11 +100,13 @@ export default function OverviewPage() {
                 <div className="metric" key={key}>
                   <dt>{label}</dt>
                   <dd>{value}</dd>
-                  {delta !== undefined ? (
+                  {comparePeriods && (delta !== undefined ? (
                     <dd className={'metric-change ' + (delta < 0 ? 'negative' : 'positive')}>
                       {delta < 0 ? '▼' : delta > 0 ? '▲' : '–'} {percent(Math.abs(delta))}
                     </dd>
-                  ) : <dd className="section-caption">{!o.previousVisits ? 'No earlier data' : difference === undefined ? 'No comparable rate' : absolute === 0 ? 'No change' : '+' + difference}</dd>}
+                  ) : difference !== undefined && (
+                    <dd className="metric-change">{absolute === 0 ? 'No change' : '+' + difference}</dd>
+                  ))}
                 </div>
               );
             })}

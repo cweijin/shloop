@@ -45,9 +45,17 @@ function changes(patch: Patch, products?: Product[]): { before: string; after: s
 export function PatchChanges({ patches, products, beforeLabel = 'Before', afterLabel = 'After' }: Props) {
   return patches.map(patch => {
     const { before, after } = changes(patch, products);
-    return <div className="change-lines" key={patch.id}>
-      <div><strong>{beforeLabel}</strong> <span>{before}</span></div>
-      <div><strong>{afterLabel}</strong> {after.map((line, i) => <div key={i}>{line}</div>)}</div>
-    </div>;
+    return (
+      <dl className="change-lines" key={patch.id}>
+        <div className="change-row">
+          <dt>{beforeLabel}</dt>
+          <dd>{before}</dd>
+        </div>
+        <div className="change-row">
+          <dt>{afterLabel}</dt>
+          <dd>{after.map((line, i) => <div key={i}>{line}</div>)}</dd>
+        </div>
+      </dl>
+    );
   });
 }
