@@ -2,6 +2,15 @@
 
 Kabus Travel Wear is a synthetic winter-wear shop in Puchong, Malaysia. This pack gives the improvement loop four recurring requests to discover. Store staff have the answers in the catalog and policies. Buyers still ask because the public page leaves something unclear or an allowed choice is missing. Set `SHLOOP_PACK=winter_demo` to select this pack through `PackService.load()`.
 
+The seed covers every day of **1–30 November 2026** in Malaysia. Timestamps are stored in UTC. The early visits establish ordinary shopping activity before the four recurring issues reach their thresholds. On 5 and 15 November, the shop has visits but receives no enquiries.
+
+| November dates (MYT) | Visits | Conversations | Buyer messages | Purchases | Revenue |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1–15 | 480 | 40 | 44 | 51 | RM4,111 |
+| 16–29 | 480 | 60 | 77 | 56 | RM4,152 |
+| 30 | 32 | 11 | 12 | 1 | RM49 |
+| **Full month** | **992** | **111** | **133** | **108** | **RM8,312** |
+
 ## Four questions to follow
 
 | Page | What buyers see | Merchant evidence for a change | Distinct customers | Fifth customer reached at |
@@ -23,36 +32,37 @@ The runtime loader reads the five JSON files in this directory together. Other f
 | [products.json](products.json) | 14 individual products and 4 priced bundles | `id` is the join key. `facts.sku` carries W01–W14 or B01–B04. `name`, `category`, `description`, numeric RM `price`, and merchant `facts` describe the item. Each `options[]` group has `id`, `label`, `required` and `values[]` with `id`, `label` and RM `surcharge`. Each `faq[]` entry has `id`, `q`, `a`. Each `bundle.items[]` entry has a component `productId` and integer `quantity`. |
 | [policies.json](policies.json) | 5 policies | `id`, `title`, `text` cover pickup, delivery windows, same-day delivery, bundle colours and set pricing. |
 | [rules.json](rules.json) | 1 store ruleset | `priceFloor` maps product IDs to RM. `maxBundleDiscountPct`, `bannedClaims` and `merchantNotes` constrain proposals. `needsApproval` is an empty array. `decision` contains `alpha` and `buyersPerArm`. |
-| [messages.json](messages.json) | 89 buyer turns from 70 customers | `id`, `enquiryId`, `customerId`, nullable `productId`, `text`, UTC timestamp `at`. Messages arrive in chronological order and carry no expected labels. |
-| [enquiries.json](../../replay/winter_demo/enquiries.json) | 71 conversations, 178 buyer and seller turns | `id`, `customerId`, `sessionId`, nullable `productId`, `turns[]`. Each turn has `role`, `text`, `at`. Buyer turns also have `messageId` and `eventId` for exact joins. |
-| [events.jsonl](../../replay/winter_demo/events.jsonl) | 1,567 shopper actions in 512 sessions | One JSON record per line. `id`, `sessionId`, `type`, nullable `productId`, RM `value`, `at`, `experimentId`, `arm`. Asks have `text` and departures have `reason`. The experiment fields are null throughout the historical baseline. |
-| [labels.json](../../_truth/winter_demo/labels.json) | 89 offline expected tags | `messageId` joins to a buyer turn. `topic` uses the app enum, `productId` is nullable, and `case` distinguishes the authored scenario, including missing-item requests. |
+| [messages.json](messages.json) | 133 buyer turns from 110 customers | `id`, `enquiryId`, `customerId`, nullable `productId`, `text`, UTC timestamp `at`. Messages arrive in chronological order and carry no expected labels. |
+| [enquiries.json](../../replay/winter_demo/enquiries.json) | 111 conversations, 266 buyer and seller turns | `id`, `customerId`, `sessionId`, nullable `productId`, `turns[]`. Each turn has `role`, `text`, `at`. Buyer turns also have `messageId` and `eventId` for exact joins. |
+| [events.jsonl](../../replay/winter_demo/events.jsonl) | 2,992 shopper actions in 992 sessions | One JSON record per line. `id`, `sessionId`, `type`, nullable `productId`, RM `value`, `at`, `experimentId`, `arm`. Asks have `text` and departures have `reason`. The experiment fields are null throughout the historical baseline. |
+| [labels.json](../../_truth/winter_demo/labels.json) | 133 offline expected tags | `messageId` joins to a buyer turn. `topic` uses the app enum, `productId` is nullable, and `case` distinguishes the authored scenario, including missing-item requests. |
 | [dialogues.tsv](../../_truth/winter_demo/dialogues.tsv) | 77 exchanges from 16–29 November | `thread`, `sku`, `case`, `buyer`, `seller`. One row pairs a buyer's message with the staff reply. A dash in `sku` represents a store-wide enquiry. |
+| [early-november.tsv](../../_truth/winter_demo/early-november.tsv) | 44 exchanges from 1–15 November | Uses the same five columns as `dialogues.tsv`. Includes routine shopping, delivery and pickup clarifications, and missing-item enquiries. |
 | [bundle-demand.tsv](../../_truth/winter_demo/bundle-demand.tsv) | 12 exchanges from 30 November | Same five fields plus `customer`, an optional existing buyer ID. A new visit can open an enquiry for the same buyer. |
 
 Post `messages.json` to replay buyer demand with stable customer IDs. The event stream identifies visits by `sessionId`; join through the enquiries to recover returning buyers. Posting both messages and their ask events can duplicate the signal. Tracking assigns event IDs on ingestion. The transcripts link to the static replay IDs. Only expose the five runtime files to the application. The labelled sources, held-out goals and illustrative patch under `data/_truth/` are for offline evaluation.
 
 ## Issue mix
 
-The denominators are **89 buyer messages** and **70 distinct customers**. One customer raises two topics, so customer counts overlap. The mix deliberately concentrates four recurring issues and includes ordinary traffic for comparison.
+The denominators are **133 buyer messages** and **110 distinct customers**. One customer raises two topics, so customer counts overlap. The mix deliberately concentrates four recurring issues and includes ordinary traffic for comparison.
 
 | App topic | Buyer messages | Customers | What it covers |
 | --- | ---: | ---: | --- |
-| `product_description_misleading` | 16 (18.0%) | 11 (15.7%) | Warmth and layering information omitted from the crew top description |
-| `product_name_misleading` | 13 (14.6%) | 11 (15.7%) | Expectations about a jacket in the Head-to-Toe set |
-| `bundle_swap` | 17 (19.1%) | 13 (18.6%) | Requests for a different colour within the Thermal Duo |
-| `bundle_offer` | 11 (12.4%) | 9 (12.9%) | Nine turns about W05 with W07 and two other accessory offers |
-| `policy_misleading` | 10 (11.2%) | 5 (7.1%) | Delivery or pickup clarification, split across store-wide and product-linked questions |
-| `none` | 22 (24.7%) | 22 (31.4%) | 18 routine turns and 4 missing-item requests |
+| `product_description_misleading` | 16 (12.0%) | 11 (10.0%) | Warmth and layering information omitted from the crew top description |
+| `product_name_misleading` | 13 (9.8%) | 11 (10.0%) | Expectations about a jacket in the Head-to-Toe set |
+| `bundle_swap` | 17 (12.8%) | 13 (11.8%) | Requests for a different colour within the Thermal Duo |
+| `bundle_offer` | 11 (8.3%) | 9 (8.2%) | Nine turns about W05 with W07 and two other accessory offers |
+| `policy_misleading` | 15 (11.3%) | 9 (8.2%) | Delivery or pickup clarification, split across store-wide and product-linked questions |
+| `none` | 61 (45.9%) | 58 (52.7%) | 52 routine turns and 9 missing-item requests |
 
-**Missing items** account for 4/89 messages (4.5%) from 4/70 customers (5.7%). The requests concern children's snow boots, ski goggles, ski bibs and a balaclava. They have `productId: null` and the offline case `missing`. The current tag contract uses `none` for these requests. The business goal is to record unmet demand without triggering a page change. [Business logic](../../../docs/BUSINESS_LOGIC.md)
+**Missing items** account for 9/133 messages (6.8%) from 9/110 customers (8.2%). Buyers ask for earmuffs, backpack covers, insoles, ponchos, scarves, children's snow boots, ski goggles, ski bibs and a balaclava. They have `productId: null` and the offline case `missing`. The current tag contract uses `none` for these requests. The business goal is to record unmet demand without triggering a page change. [Business logic](../../../docs/BUSINESS_LOGIC.md)
 
 ## Baseline and assumptions
 
-- The historical storefront stays fixed from 16 to 30 November 2026. Prices are in MYR. Treat the supplied merchant policies and catalog facts as authoritative. A shopper can still misunderstand a policy or miss a fact.
+- The historical storefront stays fixed from 1 to 30 November 2026. Prices are in MYR. Treat the supplied merchant policies and catalog facts as authoritative. A shopper can still misunderstand a policy or miss a fact.
 - Listed items have unlimited inventory. A purchase is a single-unit `buy` event at its catalog price. The dataset excludes orders and refunds. Rule settings cap bundle discounts at 20%. Every valid proposal proceeds directly to an A/B test, including a new bundle SKU, a new option or a page edit. A rule violation blocks the proposal.
-- The first 480 visits span 16–29 November. Another 32 visits arrive on 30 November. All 71 authored conversations are included. The other 441 sessions have no enquiry. Quiet sessions select among the 18 catalog entries. The generator samples clicks, carts and purchases for historical traffic independently of any proposed edit.
-- Of 512 sessions, **71 asked (13.9%)** and **57 bought (11.1%)**, for **RM4,201**. The 1,567 events comprise 512 views, 336 clicks, 89 asks, 118 cart additions, 57 buys and 455 departures. Each session ends once. These are deliberately seeded demo rates.
+- The month includes all 111 authored conversations and 881 visits without an enquiry. Quiet sessions select among the 18 catalog entries. The generator samples clicks, carts and purchases for historical traffic independently of any proposed edit.
+- Of 992 sessions, **111 asked (11.2%)** and **108 bought (10.9%)**, for **RM8,312**. The 2,992 events comprise 992 views, 646 clicks, 133 asks, 229 cart additions, 108 buys and 884 departures. Each session ends once. These are deliberately seeded demo rates.
 - The pack is compatible with the app loader. The store loads its baseline from the selected pack. No agent or experiment decision is precomputed in the runtime data.
 
 ## Rebuild, check and replay

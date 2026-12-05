@@ -36,8 +36,7 @@ def dialogues(filename):
 
 
 def visits(rng, threads, start, days, count):
-    # 09:00 to 21:00 MYT. Generate the earlier window first so its existing
-    # visit order, timestamps and RNG draws survive the addition of later days.
+    # Shop visits start between 09:00 and 21:00 MYT.
     starts = sorted(start + timedelta(days=rng.randrange(days), seconds=rng.randrange(12 * 3600))
                     for _ in range(count))
     slots = list(threads) + [None] * (count - len(threads))
@@ -53,8 +52,10 @@ def build(seed, output_root):
     start = datetime(2026, 11, 16, 1, tzinfo=timezone.utc)
     baseline = visits(rng, dialogues("dialogues.tsv"), start, 14, 480)
     follow_on = visits(rng, dialogues("bundle-demand.tsv"), start + timedelta(days=14), 1, 32)
+    # Generate the backfill last to preserve published IDs and random draws.
+    early = visits(rng, dialogues("early-november.tsv"), start - timedelta(days=15), 15, 480)
     messages, events, enquiries, labels = [], [], [], []
-    for visit, (thread, turns, now) in enumerate(chain(baseline, follow_on), 1):
+    for visit, (thread, turns, now) in enumerate(chain(baseline, follow_on, early), 1):
         if turns:
             sku = turns[0]["sku"]
             product = None if sku == "-" else by_sku[sku]
