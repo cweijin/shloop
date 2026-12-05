@@ -2,8 +2,9 @@
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { experimentStatus } from '@/lib/experiment-status';
+import { decisionSummary, experimentName, promotionIsLive, testType, variantLabel } from '@/lib/experiment-display';
 import { useResource } from '@/lib/use-resource';
-import { productId, productName, date, rm, percent } from '@/lib/format';
+import { productId, date, rm, percent } from '@/lib/format';
 import type { ArmMetrics, Experiment } from '@/lib/types';
 import { Badge, Empty, Heading, Loading, Notice, Status } from './ui';
 
@@ -18,15 +19,22 @@ export function Experiments() {
       <Notice errors={[tests.error, store.error]} />
       {!tests.data && !tests.error && <Loading />}
       {tests.data &&
-        ['Current tests', 'Past tests'].map((heading, i) => {
-          const rows = (tests.data || []).filter((e) => (experimentStatus(e.status).phase === 'finished') === (i === 1));
+        ['Current tests', 'Past tests', 'Unrecognized test status'].map((heading, i) => {
+          const rows = (tests.data || []).filter((e) => {
+            const phase = experimentStatus(e.status).phase;
+            return i === (phase === 'unknown' ? 2 : phase === 'finished' ? 1 : 0);
+          });
+          if (i === 2 && !rows.length) return null;
           return (
             <section className="list-section" key={heading}>
               <h2>{heading}</h2>
               {rows.map((e) => (
                 <Link className="panel test-row" key={e.id} href={'/experiments/' + encodeURIComponent(e.id)}>
                   <div>
-                    <strong>{productName(store.data?.products || [], productId(e.proposal))}</strong>
+                    <strong className="product-name" title={experimentName(e, store.data?.products || [])}>
+                      {experimentName(e, store.data?.products || [])}
+                    </strong>
+                    <small>{testType(e.proposal.patches)}</small>
                     <small>{variantChange(e)}</small>
                   </div>
                   <div className="test-count">
@@ -81,24 +89,26 @@ function Arm({
   lines,
   other,
   controlVersion,
+  role,
 }: {
   name: 'A' | 'B';
   metrics?: ArmMetrics;
   lines: string[];
   other: string[];
   controlVersion: string;
+  role: React.ReactNode;
 }) {
   return (
     <section className={'arm arm-' + name}>
       <h2>
         <i />
-        Version {name} · {name === 'A' ? 'live' : 'change'}
+        Version {name} · {role}
       </h2>
       <div className="arm-items">
         {lines.map((l, i) => (
           <div className="list-row" key={l + i}>
             <span>{l}</span>
-            {!other.includes(l) && <Badge tone="amber">{name === 'A' ? 'swapped out' : 'new'}</Badge>}
+            {!other.includes(l) && name === 'B' && <Badge tone="amber">New</Badge>}
           </div>
         ))}
         {!lines.length && (
@@ -124,6 +134,10 @@ function Arm({
     </section>
   );
 }
+function WinningArmTitle({ test, head }: { test: Experiment; head?: string }) {
+  const versions = useResource(api.versions);
+  return <>{variantLabel('B', test.status, promotionIsLive(test.id, versions.data, head))}</>;
+}
 export function ExperimentDetail({ id }: { id: string }) {
   const detail = useResource(api.experiment, { id }),
     store = useResource(api.store);
@@ -131,8 +145,11 @@ export function ExperimentDetail({ id }: { id: string }) {
     phase = e && experimentStatus(e.status).phase,
     metrics = e?.result,
     idProduct = e ? productId(e.proposal) : '',
-    p = store.data?.products.find((p) => p.id === idProduct);
+    p = (e?.controlProducts ?? store.data?.products)?.find(p => p.id === idProduct);
+  const title = e ? experimentName(e, store.data?.products ?? []) : '';
   const saved = !!e?.recordedAt || e?.savedLook !== undefined;
+  const lastLook = e?.evaluations?.at(-1);
+  const nextTarget = e?.targetPerArm && e.targetPerArm * (phase === 'active' && lastLook && !lastLook.final ? lastLook.look + 1 : 1);
   const finishedCounts = phase === 'finished' ? e?.finished : undefined;
   const progress = e?.finished
     ? Math.min(e.finished.A, e.finished.B)
@@ -154,10 +171,10 @@ export function ExperimentDetail({ id }: { id: string }) {
               <div className="eyebrow">
                 {saved
                   ? e.savedLook !== undefined ? 'Saved A/B evaluation' : 'Saved A/B result'
-                  : p?.components?.length ? 'Bundle test' : 'Product test'}
+                  : testType(e.proposal.patches)}
               </div>
               <div className="product-title">
-                <h1>{p?.name || idProduct}</h1>
+                <h1 className="product-name" title={title}>{title}</h1>
                 <span>
                   {idProduct}
                   {p && !saved ? ' · ' + rm(p.base_price) : ''}
@@ -173,15 +190,15 @@ export function ExperimentDetail({ id }: { id: string }) {
               {e.savedLook !== undefined && <p className="muted">Evaluation {e.savedLook} · {e.decision?.outcome}</p>}
             </div>
             <div className="progress-box">
-              {e.recordedAt && e.status === 'promoted'
+              {e.status === 'promoted'
                 ? <Badge tone="green">Change promoted</Badge>
                 : <Status status={e.status} />}
               {finishedCounts && <small>Finished shoppers · A {finishedCounts.A} · B {finishedCounts.B}</small>}
-              {!finishedCounts && progress !== undefined && e.targetPerArm && (
+              {!finishedCounts && progress !== undefined && nextTarget && (
                 <>
-                  <progress max={e.targetPerArm} value={progress} aria-label="Shoppers per version" />
+                  <progress max={nextTarget} value={progress} aria-label="Shoppers per version" />
                   <small>
-                    {progress} of {e.targetPerArm} finished per version
+                    {progress} of {nextTarget} finished per version
                   </small>
                 </>
               )}
@@ -191,6 +208,7 @@ export function ExperimentDetail({ id }: { id: string }) {
           <div className="arm-grid">
             <Arm
               name="A"
+              role={variantLabel('A')}
               metrics={metrics?.a}
               lines={e.variants?.A || []}
               other={e.variants?.B || []}
@@ -199,6 +217,7 @@ export function ExperimentDetail({ id }: { id: string }) {
             <b className="vs">vs</b>
             <Arm
               name="B"
+              role={e.status === 'promoted' ? <WinningArmTitle test={e} head={store.data?.versionId} /> : variantLabel('B', e.status)}
               metrics={metrics?.b}
               lines={e.variants?.B || (e.proposal.change ? [e.proposal.change] : [])}
               other={e.variants?.A || []}
@@ -220,22 +239,13 @@ export function ExperimentDetail({ id }: { id: string }) {
                 </div>
               )}
               <div className="result-note">
-                {metrics.lift !== null && (
-                  <strong>
-                    {metrics.metric.toLowerCase().includes('question') ? 'Question rate' : 'Conversion rate'}{' '}
-                    {metrics.lift < 0 ? 'decreased' : 'increased'} by {percent(Math.abs(metrics.lift))} in
-                    version B.{' '}
-                  </strong>
-                )}
-                {metrics.pValue !== null && <>p-value {metrics.pValue.toFixed(3)}. </>}
-                {e.decision?.reasons?.join(' ') ||
-                  (phase === 'finished' ? 'The test has ended.' : experimentStatus(e.status).loopLabel)}
+                <strong>{decisionSummary(e)}</strong>
+                {!!e.decision?.reasons?.length && <details><summary>Recorded decision details</summary>
+                  <p>{e.decision.reasons.join(' ')}</p></details>}
               </div>
             </>
           ) : (
-            <Empty>{phase === 'finished'
-              ? e.decision?.reasons.join(' ') || 'The test ended without recorded metrics.'
-              : phase === 'queued' ? 'Waiting for the test to start.' : 'Waiting for A/B analytics.'}</Empty>
+            <Empty>{decisionSummary(e)}</Empty>
           )}
         </section>
       )}

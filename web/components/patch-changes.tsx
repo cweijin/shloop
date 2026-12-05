@@ -1,68 +1,61 @@
 import type { Patch, Product } from '@/lib/types';
 import { rm } from '@/lib/format';
+import { bundleLines } from '@/lib/experiment-display';
 
-export function PatchChanges({ patches, products = [] }: { patches: Patch[]; products?: Product[] }) {
-  return patches.map((patch) => {
-    const item = products.find((p) => p.id === patch.target.replace(/^product:/, ''));
-    const value = patch.payload;
-    if (patch.type === 'update_content') {
+interface Props {
+  patches: Patch[];
+  products?: Product[];
+  beforeLabel?: string;
+  afterLabel?: string;
+}
+
+function changes(patch: Patch, products?: Product[]): { before: string; after: string[] } {
+  const value = patch.payload;
+  const item = products?.find(p => p.id === patch.target.replace(/^product:/, ''));
+  const unavailable = 'Earlier page unavailable';
+  switch (patch.type) {
+    case 'update_content': {
       const name = value.field === 'name' || typeof value.title === 'string';
-      const before = name ? item?.name : item?.page.description;
-      const after = String(value.value ?? value.title ?? value.description ?? '');
-      return (
-        <div className="change-lines" key={patch.id}>
-          {before && (
-            <div>
-              <strong>Current {name ? 'name' : 'description'}</strong> {before}
-            </div>
-          )}
-          <div>
-            <strong>Proposed {name ? 'name' : 'description'}</strong> {after}
-          </div>
-        </div>
-      );
+      return { before: (name ? item?.name : item?.page.description) ?? unavailable,
+        after: [String(value.value ?? value.title ?? value.description ?? '')] };
     }
-    if (patch.type === 'add_option_group') {
-      const options = Array.isArray(value.values)
-        ? value.values.map(
-            (v) =>
-              String(v.label) +
-              (typeof v.surcharge === 'number' && v.surcharge !== 0
-                ? ' (' + rm(v.surcharge) + ' extra)'
-                : ''),
-          )
-        : value.options;
-      return (
-        <div className="change-lines" key={patch.id}>
-          <strong>{String(value.label ?? value.name ?? 'New option')}</strong>
-          {typeof value.required === 'boolean' && <div>{value.required ? 'Required choice' : 'Optional choice'}</div>}
-          <div className="chips">
-            {Array.isArray(options) &&
-              options.map((choice) => <span key={String(choice)}>{String(choice)}</span>)}
-          </div>
-        </div>
-      );
+    case 'add_faq': {
+      const q = String(value.q ?? value.question ?? '');
+      return { before: item ? item.page.faq.find(f => f.question === q)?.answer ?? 'No FAQ for this question' : unavailable,
+        after: [q, String(value.a ?? value.answer ?? '')] };
     }
-    if (patch.type === 'add_faq') {
-      return (
-        <div className="change-lines" key={patch.id}>
-          <strong>{String(value.q ?? value.question)}</strong>
-          <div>{String(value.a ?? value.answer)}</div>
-        </div>
-      );
+    case 'add_option_group': {
+      const label = String(value.label ?? value.name ?? 'New option');
+      const old = item?.page.option_groups.find(g => g.name === label);
+      const options = Array.isArray(value.values) ? value.values.map(v => String(v.label) +
+        (typeof v.surcharge === 'number' && v.surcharge !== 0 ? ' (' + rm(v.surcharge) + ' extra)' : ''))
+        : Array.isArray(value.options) ? value.options.map(String) : [];
+      return { before: item ? old?.options.join(', ') ?? 'No ' + label.toLowerCase() + ' selector' : unavailable,
+        after: [label, ...(typeof value.required === 'boolean' ? [value.required ? 'Required choice' : 'Optional choice'] : []), ...options] };
     }
+    case 'add_bundle': {
+      const contents = Array.isArray(value.items) ? value.items : [];
+      const catalog = (products ?? []).map(p => ({ id: p.id, name: p.name, price: p.base_price }));
+      const lines = bundleLines(contents, value.price, catalog);
+      return { before: products ? 'Current page, no bundle' : unavailable, after: [String(value.name), ...lines] };
+    }
+  }
+}
+
+export function PatchChanges({ patches, products, beforeLabel = 'Before', afterLabel = 'After' }: Props) {
+  return patches.map(patch => {
+    const { before, after } = changes(patch, products);
     return (
-      <div key={patch.id} className="change-lines">
-        <strong>New bundle · {String(value.name)}</strong>
-        {typeof value.description === 'string' && <div>{value.description}</div>}
-        {typeof value.price === 'number' && <div>{rm(value.price)}</div>}
-        {Array.isArray(value.items) &&
-          value.items.map((item) => (
-            <div key={item.productId}>
-              {item.quantity} × {products.find((p) => p.id === item.productId)?.name ?? item.productId}
-            </div>
-          ))}
-      </div>
+      <dl className="change-lines" key={patch.id}>
+        <div className="change-row">
+          <dt>{beforeLabel}</dt>
+          <dd>{before}</dd>
+        </div>
+        <div className="change-row">
+          <dt>{afterLabel}</dt>
+          <dd>{after.map((line, i) => <div key={i}>{line}</div>)}</dd>
+        </div>
+      </dl>
     );
   });
 }

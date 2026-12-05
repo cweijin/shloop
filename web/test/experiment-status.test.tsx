@@ -34,7 +34,7 @@ it('preserves queued and evaluating API states in the current tests and loop pro
 
   const tests = await api.experiments();
   expect(tests.map(test => loopProgress({ id: test.id, product: 'hat', test }))).toMatchObject([
-    { completed: 4, label: 'Test queued' }, { completed: 4, label: 'Evaluating results' }, { completed: 5 },
+    { completed: 4, label: 'Test queued' }, { completed: 4, label: 'Evaluating results' }, { completed: 6 },
   ]);
   await expect(api.experiment('test_queued')).resolves.toMatchObject({ status: 'queued' });
 });

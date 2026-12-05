@@ -288,9 +288,12 @@
     padding: 6px 10px 12px;
   }
   .node {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
   }
+  .nodeLabel { max-width: 77px; white-space: normal; font-size: .73rem; line-height: 1.1; }
+  .header > div, .headerActions, .pageHeader, .picker, .detail, .fact, .change { min-width: 0; max-width: 100%; }
+  .headerActions a, .headerActions button, .runStatus { white-space: normal; overflow-wrap: anywhere; }
 }
 
 .datasetPanel {

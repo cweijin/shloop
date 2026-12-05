@@ -1,5 +1,5 @@
 import type { Patch, Proposal, Rules, StoreView, Verdict } from '../../contracts/index.js';
-import { minimumBundlePrice, unverifiedSellerNotes, roundMoney } from './grounding.js';
+import { maxProductNameLength, minimumBundlePrice, unverifiedSellerNotes, roundMoney } from './grounding.js';
 import { groundedCandidates, patchKey } from './propose.js';
 
 function priceIsValid(price: number): boolean {
@@ -49,6 +49,11 @@ export function validateProposal(proposal: Proposal, store: StoreView, rules: Ru
         (patch.type === 'add_bundle' && (!Array.isArray(patch.payload.items) || patch.payload.items.some(i => !i)))) {
       warn('Invalid patch payload.');
       continue;
+    }
+    const name = patch.type === 'add_bundle' ? patch.payload.name
+      : patch.type === 'update_content' && patch.payload.field === 'name' ? patch.payload.value : undefined;
+    if (typeof name === 'string' && Array.from(name).length > maxProductNameLength) {
+      warn('Product names must be under 60 characters.');
     }
     for (const text of displayText(patch)) {
       if (typeof text !== 'string' || !text.trim()) { warn('Visible wording must contain text.'); continue; }

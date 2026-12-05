@@ -89,6 +89,15 @@ export function matchingPolicy(policies: Policy[], questions: readonly string[])
   return first && (!next || first.explicit !== next.explicit || first.fallback !== next.fallback) ? first.policy : undefined;
 }
 
+export const maxProductNameLength = 59;
+
+export function excludedItemNote(product: Product): string | undefined {
+  if (!product.bundle) return;
+  // Only shorten a whole statement the merchant explicitly makes about this set.
+  return product.facts.contents?.split(/[.!?;]/).map(s => s.trim()).find(s =>
+    /^(?:the )?[\p{L}][\p{L} -]* (?:is |are )?sold separately$/iu.test(s))?.toLowerCase();
+}
+
 export function bundleContents(product: Product, store: StoreView): string | undefined {
   if (!product.bundle?.items.length) return;
   const parts: string[] = [];

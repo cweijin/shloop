@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fixtures } from '@contracts/fixture-data';
 import AgenticLoop from '../components/agentic-loop';
+import { api } from '../lib/api';
+import { storeView } from '../lib/contract-views';
 import Events from '../components/events';
 import { selectSource } from '../lib/source';
 
@@ -21,6 +23,12 @@ afterEach(() => {
 
 const tick = (ms = 1000) => act(() => vi.advanceTimersByTimeAsync(ms));
 
+function renderEvents() {
+  vi.spyOn(api, 'experiments').mockResolvedValue([]);
+  vi.spyOn(api, 'store').mockResolvedValue(storeView(fixtures.view));
+  return render(<Events />);
+}
+
 function metric(label: string) {
   return screen.getByText(label, { selector: '.event-metrics span' }).previousElementSibling?.textContent;
 }
@@ -33,7 +41,7 @@ it('renders new shop events and counts while preserving the selected filter', as
     .mockResolvedValueOnce(Response.json(arrivals))
     .mockImplementation(async () => Response.json([]));
   vi.stubGlobal('fetch', read);
-  render(<Events />);
+  renderEvents();
   await tick(0);
   const filter = screen.getByRole('combobox', { name: 'Filter event type' });
   fireEvent.change(filter, { target: { value: 'buy' } });
@@ -51,7 +59,7 @@ it('renders new shop events and counts while preserving the selected filter', as
   expect(within(rows[1]).getByText('another_buyer')).toBeDefined();
   expect(metric('Events')).toBe('3');
   expect(metric('Shopper sessions')).toBe('2');
-  expect(metric('buy')).toBe('2');
+  expect(metric('Purchase')).toBe('2');
 });
 
 it('pages from an empty log and keeps expanded rows ordered when an older event arrives late', async () => {
@@ -65,7 +73,7 @@ it('pages from an empty log and keeps expanded rows ordered when an older event 
     .mockResolvedValueOnce(Response.json(batch))
     .mockResolvedValueOnce(Response.json([late]));
   vi.stubGlobal('fetch', read);
-  render(<Events />);
+  renderEvents();
   await tick(0);
   await tick();
   const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1);
@@ -97,7 +105,7 @@ it('drains full pages on tab return, then waits one second after reaching the en
     return Response.json(backlog.slice(start, start + Number(query.get('limit'))));
   });
   vi.stubGlobal('fetch', read);
-  render(<Events />);
+  renderEvents();
   await tick(0);
   hidden.mockReturnValue(true);
   fireEvent(document, new Event('visibilitychange'));
@@ -125,7 +133,7 @@ it('replaces counts and rows when tracking reports that the saved cursor has exp
     .mockResolvedValueOnce(Response.json([fresh]))
     .mockResolvedValueOnce(Response.json([]));
   vi.stubGlobal('fetch', read);
-  render(<Events />);
+  renderEvents();
   await tick(0);
   await tick();
   await tick();
@@ -148,7 +156,7 @@ it('pauses after an in-flight full page while hidden and retries from its cursor
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
     .mockResolvedValueOnce(Response.json([{ ...fixtures.events[0], id: 'next' }]));
   vi.stubGlobal('fetch', read);
-  render(<Events />);
+  renderEvents();
   await tick();
   hidden.mockReturnValue(true);
   fireEvent(document, new Event('visibilitychange'));
@@ -204,10 +212,10 @@ it('follows a chosen topic into its test and renders the decision as API snapsho
   await tick();
   expect(screen.getByText('Original kept')).toBeDefined();
   expect(screen.getByRole('heading', { name: 'Propose' })).toBeDefined();
-  expect(screen.getByLabelText('5 of 5 steps complete')).toBeDefined();
+  expect(screen.getByLabelText('6 of 7 steps complete')).toBeDefined();
 });
 
-it('selects an earlier experiment decided during the repeat run over a newer running attempt', async () => {
+it('defaults to the running experiment when a previous attempt finished during the repeat run', async () => {
   const promoted = fixtures.experiments[0];
   const startedAt = '2026-12-04T09:00:00.000Z';
   const next = {
@@ -226,7 +234,7 @@ it('selects an earlier experiment decided during the repeat run over a newer run
   render(<AgenticLoop />);
   await tick(0);
   expect(screen.getByRole('link', { name: 'View A/B test' }).getAttribute('href')).toBe(
-    '/experiments/' + promoted.id,
+    '/experiments/test_next',
   );
 
   snapshots['/api/experiments'] = [{ ...promoted, finishedAt: '2026-12-04T08:59:59.000Z' }, next];
@@ -285,7 +293,7 @@ it('keeps the last events during a slow read or error and catches up when the ta
     .mockImplementation(async () => Response.json([{ ...first, id: 'next', sessionId: 'caught_up' }]));
   vi.stubGlobal('fetch', read);
   const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-  const view = render(<Events />);
+  const view = renderEvents();
   await tick(5000);
   expect(read).toHaveBeenCalledTimes(2);
   expect(screen.getByText(first.sessionId)).toBeDefined();
@@ -315,7 +323,7 @@ it('ignores an old API response after switching to demo data and stops network p
   let finish!: (response: Response) => void;
   const read = vi.fn(() => new Promise<Response>((resolve) => { finish = resolve; }));
   vi.stubGlobal('fetch', read);
-  render(<Events />);
+  renderEvents();
   await act(async () => selectSource('demo'));
   await act(() => vi.dynamicImportSettled());
   await act(async () => finish(Response.json([{ ...fixtures.events[0], sessionId: 'stale_api_event' }])));

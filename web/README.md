@@ -2,13 +2,13 @@
 
 ## Record a hosted Agentic Loop run
 
-Start `SHLOOP_PACK=winter_demo npm run demo` from the repository root with a local `OPENAI_API_KEY` and Codex on PATH. Configure the recording settings below in the server environment before starting. The launcher prints the **Agentic Loop** URL once the dashboard is connected. After the public questions finish importing, choose **Start simulation**. On a second device, use `npm run demo -- --host <local-IP>` and open the printed address.
+Run `npm run dev:dataset` from the repository root with a local `OPENAI_API_KEY` and Codex on PATH. Open **Connected API → Agentic Loop**, select **winter_demo**, and click **Run tag + simulation**. For access from another device, set `SHLOOP_DEV_ORIGINS` to the hostname or IP address used to reach the development server. [Local dashboard](http://localhost:3231/agentic-loop)
 
 | Setting | Default | Recording |
 | --- | --- | --- |
 | `SHLOOP_ASTRA_MODEL` | `gpt-6.2-astra` | `gpt-6.2-sol` for Codex calls |
 | `SHLOOP_ASTRA_EFFORT` | `xhigh` | `high` |
-| `SHLOOP_ASTRA_JUDGE_EFFORT` | Inherits the global effort | `low` for page judgments |
+| `SHLOOP_ASTRA_JUDGE_EFFORT` | Inherits the global effort | Inherit the global effort |
 | `SHLOOP_MEASURE_GATE` | Enabled | `off` to start without seeded baseline visits |
 | `SHLOOP_PLAN_TOP` | `0` (unlimited) | `6` largest groups by distinct real buyers |
 
@@ -27,7 +27,7 @@ Choose **Demo data** in the sidebar to explore the Figma example. The demo inclu
 
 Choose **Connected API** to use the local server. Agentic Loop and Shop events poll once a second while the tab is visible. When you return to a backlog, Shop events requests consecutive pages of 100 arrivals until it catches up, then resumes its one-second interval. Other active views refresh every 15 seconds. The overview compares the current 30 Malaysia calendar days with the previous 30. Revenue sums purchase values in MYR. Orders count purchases. Conversion and click-through count distinct purchasing or clicking sessions as a share of sessions. The dashboard displays an em dash when a rate has no denominator.
 
-In **Connected API → Agentic Loop**, choose **winter_test** (or another dataset) and click **Run tag + simulation**. OpenAI tags each buyer turn while simulated shoppers visit up to two eligible A/B tests in parallel. **Agent changes** shows the proposed edits, and **Download results** saves the finished run. Start both apps with `npm run dev:dataset` from the repository root and open [Agentic Loop](http://localhost:3231/agentic-loop). Use Node 22, with `OPENAI_API_KEY` in the root `.env` and the Codex CLI available to the server.
+In **Connected API → Agentic Loop**, choose **winter_demo** (or another dataset) and click **Run tag + simulation**. OpenAI tags each buyer turn while simulated shoppers visit up to two eligible A/B tests in parallel. **Agent changes** shows the proposed edits, and **Download results** saves the finished run. Start both apps with `npm run dev:dataset` from the repository root and open [Agentic Loop](http://localhost:3231/agentic-loop). Use Node 22, with `OPENAI_API_KEY` in the root `.env` and the Codex CLI available to the server.
 
 With **Demo data**, the same button replays the Legs Warm Set example in about 16 seconds. Follow the buyer count, the proposed sock swap, its validation, and the recorded A/B comparison. Shop events and the business overview also replay the final day of sample traffic. You can switch pages during the replay and restart it for the next judge.
 

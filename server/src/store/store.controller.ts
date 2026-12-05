@@ -23,5 +23,10 @@ export class StoreController {
 
   @Get('versions') @Header('X-Shloop-Store-Durable', '1') versions() { return this.store.versions(); }
 
+  @Get('versions/:id/snapshot') version(@Param('id') id: string) {
+    if (!this.store.snapshotAt) throw new NotFoundException('Historical snapshots unavailable');
+    return this.store.snapshotAt(id);
+  }
+
   @Post('versions/:id/rollback') rollback(@Param('id') id: string) { return this.store.rollback(id); }
 }

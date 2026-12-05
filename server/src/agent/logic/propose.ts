@@ -1,6 +1,6 @@
 import type { Diagnosis, Patch, Product, Proposal, Rules, StoreView, Trigger } from '../../contracts/index.js';
 import { requestedSecondTopColours } from './swap-intent.js';
-import { bundleContents, buyerEvidence, matchingPolicy, minimumBundlePrice, packingChoice, rankedBuyerFacets, requestedBundleItems, roundMoney } from './grounding.js';
+import { bundleContents, excludedItemNote, maxProductNameLength, buyerEvidence, matchingPolicy, minimumBundlePrice, packingChoice, rankedBuyerFacets, requestedBundleItems, roundMoney } from './grounding.js';
 
 function sentence(value: string) {
   const text = value.trim();
@@ -61,8 +61,12 @@ export function groundedCandidates(diagnosis: Diagnosis, trigger: Trigger, store
       if (!existing) {
         const total = roundMoney(items.reduce((sum, x) => sum + x.product.price * x.quantity, 0));
         const price = Math.max(minimumBundlePrice(total, rules?.maxBundleDiscountPct ?? 0), rules?.priceFloor?.[id] ?? 0);
-        const name = items.map(x => x.quantity === 1 ? x.product.name : `${x.quantity} × ${x.product.name}`).join(' + ');
-        if (Number.isFinite(price)) {
+        const label = (text: string, quantity: number) => quantity === 1 ? text : `${quantity} × ${text}`;
+        let name = items.map(x => label(x.product.name, x.quantity)).join(' + ');
+        if (Array.from(name).length > maxProductNameLength && items.every(x => x.product.facts.sku)) {
+          name = items.map(x => label(x.product.facts.sku, x.quantity)).join(' + ');
+        }
+        if (Number.isFinite(price) && Array.from(name).length <= maxProductNameLength) {
           options.push([{ id: makeId('bundle'), type: 'add_bundle', productId: null, payload: { id, name,
             description: items.map(x => `${x.quantity} × ${x.product.name}`).join(' + '),
             items: items.map(x => ({ productId: x.product.id, quantity: x.quantity })), price } }]);
@@ -82,7 +86,12 @@ export function groundedCandidates(diagnosis: Diagnosis, trigger: Trigger, store
       .map(f => ({ key: f.key, text: product.facts[f.key] }));
     if (trigger.topic === 'product_name_misleading') {
       const qualifier = bundleContents(product, store) ?? details[0]?.text;
-      if (qualifier && !product.name.includes(qualifier)) options.push([update(product, 'name', `${product.name} — ${qualifier}`)]);
+      const exclusion = excludedItemNote(product);
+      const newName = exclusion ? `${product.name} (${exclusion})` : `${product.name} — ${qualifier}`;
+      if (qualifier && !normalized(product.name).includes(normalized(exclusion ?? qualifier)) &&
+          Array.from(newName).length <= maxProductNameLength) {
+        options.push([update(product, 'name', newName)]);
+      }
       if (product.bundle && qualifier) show(product, 'contents', 'What is included?', qualifier);
     }
     const missing = details.filter(detail => !visibleAnswer(product, detail.text));

@@ -1,5 +1,5 @@
 import type * as Contract from '@contracts/index';
-import { recordedAttempts, type LoopAttempt } from './agentic-loop';
+import { recordedAttempts, type LoopAttempt, type LessonEvidence } from './agentic-loop';
 import { comparisonView, proposalView } from './contract-views';
 import { productId } from './format';
 import type { Experiment, Proposal } from './types';
@@ -10,7 +10,7 @@ export type JournalAttempt = {
   baseVersion: string;
   experimentId?: string;
   evaluations?: (Contract.Evaluation & { experimentId: string })[];
-  lesson?: {
+  lesson?: LessonEvidence & {
     experimentId: string;
     at: string;
     decision: Contract.Decision;
@@ -38,8 +38,10 @@ export function savedExperiment(
     id: record.experimentId,
     proposal,
     controlVersionId: lesson?.controlVersionId ?? row.baseVersion,
-    status: lesson ? outcomes[lesson.decision.outcome] : 'awaiting_outcome',
+    status: lesson ? outcomes[lesson.decision.outcome] ?? 'awaiting_outcome' : 'awaiting_outcome',
     recordedAt: lesson?.at,
+    targetPerArm: lesson?.target,
+    evaluations: row.evaluations?.filter(entry => entry.experimentId === id),
     savedLook: lesson ? undefined : evaluation?.look,
     buyersPerArm: result ? { A: result.a.buyers, B: result.b.buyers } : null,
     finished: lesson?.finished,
@@ -62,6 +64,8 @@ export function journalHistory(rows: JournalAttempt[], liveTests: Experiment[]):
       product: productId(proposal),
       proposal,
       verdict: row.verdict,
+      baseVersion: row.baseVersion,
+      lesson: row.lesson,
       test,
       awaitingRecordedOutcome: !!row.experimentId && !test,
     });

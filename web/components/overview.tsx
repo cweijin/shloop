@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useResource } from '@/lib/use-resource';
@@ -27,7 +28,7 @@ function MonthlySales({ months }: { months: NonNullable<Overview['monthlySales']
   return (
     <section className="panel">
       <h3>Sales by month</h3>
-      <p className="section-caption">Recorded revenue over the last 60 days</p>
+      <p className="section-caption">Recorded sales in the selected period</p>
       {months.length ? (
         <ul className="monthly-sales">
           {months.map(({ start, end, value }) => (
@@ -48,7 +49,8 @@ function MonthlySales({ months }: { months: NonNullable<Overview['monthlySales']
 }
 
 export default function OverviewPage() {
-  const { data: o, error } = useResource(api.overview);
+  const [range, setRange] = useState('30');
+  const { data: o, error } = useResource(api.overview, { id: range });
   const suggestions = useResource(api.suggestions),
     catalog = useResource(api.store),
     experiments = useResource(api.experiments);
@@ -66,6 +68,7 @@ export default function OverviewPage() {
         ['orders', 'Orders', o.orders?.toLocaleString() ?? '—'],
       ]
     : [];
+  const comparePeriods = range !== 'all' && (o?.previousVisits ?? 0) > 0;
   return (
     <>
       <Heading title="Business overview" accented />
@@ -75,24 +78,40 @@ export default function OverviewPage() {
         <section className="panel overview-metrics" aria-labelledby="overview-heading">
           <div className="section-head">
             <h2 id="overview-heading">Overview</h2>
-            <small>Last 30 days vs previous 30</small>
+            <select aria-label="Sales period" value={range} onChange={event => setRange(event.target.value)}>
+              <option value="all">Full recorded period</option>
+              <option value="30">Last 30 recorded days</option>
+              <option value="60">Last 60 recorded days</option>
+            </select>
           </div>
+          {o.recordedPeriod && <p className="section-caption">
+            {period.formatRange(new Date(o.recordedPeriod.start), new Date(o.recordedPeriod.end))}
+            {comparePeriods && ' · Compared with the previous ' + range + ' days'}
+          </p>}
           <dl className="metrics">
             {metrics.map(([key, label, value]) => {
               const delta = o.changes?.[key];
+              // A percentage change from zero is undefined; report the movement in the metric's own unit.
+              const base = o.previous?.[key], current = o[key];
+              const absolute = typeof current === 'number' && base === 0 ? current : undefined;
+              const difference = absolute === undefined ? undefined : key === 'revenue' ? rm(absolute)
+                : key === 'orders' ? absolute + (absolute === 1 ? ' order' : ' orders') : (absolute * 100).toFixed(1) + ' pp';
               return (
                 <div className="metric" key={key}>
                   <dt>{label}</dt>
                   <dd>{value}</dd>
-                  {delta !== undefined && (
+                  {comparePeriods && (delta !== undefined ? (
                     <dd className={'metric-change ' + (delta < 0 ? 'negative' : 'positive')}>
                       {delta < 0 ? '▼' : delta > 0 ? '▲' : '–'} {percent(Math.abs(delta))}
                     </dd>
-                  )}
+                  ) : difference !== undefined && (
+                    <dd className="metric-change">{absolute === 0 ? 'No change' : '+' + difference}</dd>
+                  ))}
                 </div>
               );
             })}
           </dl>
+          <p className="section-caption" title="All recorded test traffic">Test shoppers: {(o.testOrders ?? 0).toLocaleString()} {o.testOrders === 1 ? 'order' : 'orders'}, {rm(o.testRevenue ?? 0)} (not counted in sales)</p>
         </section>
       )}
       <div className="overview-columns">
@@ -122,7 +141,7 @@ export default function OverviewPage() {
                   href={'/suggestions#' + encodeURIComponent(p.id)}
                 >
                   <strong>{suggestionTitle(p)}</strong>
-                  <small>
+                  <small className="product-name" title={id === 'store' ? 'Whole store' : productName(catalog.data?.products || [], id)}>
                     {id === 'store' ? 'Whole store' : productName(catalog.data?.products || [], id)}
                   </small>
                   <span className="suggestion-meta">

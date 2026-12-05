@@ -55,6 +55,7 @@ export interface Attempt {
   evaluations?: (Evaluation & { experimentId: string })[];
   measurement?: Measurement;
   residuals?: Record<string, Residuals>;
+  prePromotionMessageIds?: string[];
   lesson?: Lesson;
 }
 
@@ -246,6 +247,13 @@ export class AgentMemory {
     if (trigger && !this.blocked.has(key) && !this.active.has(key)) this.ready.set(key, this.realTrigger(trigger));
   }
 
+  private rememberBuyer(key: string, message: Message) {
+    const real = this.real.get(key) ?? { ids: new Set<string>(), customers: new Set<string>() };
+    real.ids.add(message.id);
+    real.customers.add(message.customerId);
+    this.real.set(key, real);
+  }
+
   private residual(item: Observation, experimentId: string, arm: Arm) {
     const trial = this.residuals.get(experimentId) ?? { A: newArm(), B: newArm() };
     this.residuals.set(experimentId, trial);
@@ -303,10 +311,7 @@ export class AgentMemory {
       const key = issueKey(tag.productId, tag.topic);
       if (observedIssues.has(key)) continue;
       observedIssues.add(key);
-      const real = this.real.get(key) ?? { ids: new Set<string>(), customers: new Set<string>() };
-      real.ids.add(message.id);
-      real.customers.add(message.customerId);
-      this.real.set(key, real);
+      this.rememberBuyer(key, message);
       const stop = this.blocked.get(key);
       if (stop) {
         stop.trigger = this.realTrigger(stop.trigger);
@@ -333,12 +338,25 @@ export class AgentMemory {
     if (real.customers) this.ready.set(key, real);
   }
 
-  private release(row: Attempt) {
+  private release(row: Attempt, lesson: Lesson) {
     const { trigger, id } = row.proposal;
     const key = keyOf(trigger);
     this.active.delete(key);
     this.counter.reset(trigger.productId, trigger.topic);
-    for (const tag of this.held.get(id) ?? []) this.count(tag);
+    const promotedAt = lesson.decision.outcome === 'promote' ? Date.parse(lesson.at) : undefined;
+    // The journal retains every observation. A promotion starts a new threshold and planning evidence window.
+    if (promotedAt !== undefined) this.real.delete(key);
+    for (const tag of this.held.get(id) ?? []) {
+      if (promotedAt !== undefined) {
+        const { message } = this.messages.get(tag.messageId)!;
+        if (Date.parse(message.at) < promotedAt) {
+          (row.prePromotionMessageIds ??= []).push(message.id);
+          continue;
+        }
+        this.rememberBuyer(key, message);
+      }
+      this.count(tag);
+    }
     this.held.delete(id);
   }
 
@@ -417,7 +435,7 @@ export class AgentMemory {
       if (score) row.lesson.improvement = score.metric === 'questionRate'
         ? score.a.questionRate - score.b.questionRate : score.b.cvr - score.a.cvr;
       const { outcome } = change.lesson.decision;
-      this.release(row);
+      this.release(row, change.lesson);
       if (outcome === 'hold' || outcome === 'demote') {
         const trigger = this.realTrigger(row.proposal.trigger);
         // A pre-upgrade trial may have been opened entirely by simulated questions.

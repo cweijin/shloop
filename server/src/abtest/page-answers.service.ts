@@ -37,7 +37,8 @@ export class PageAnswersService {
     const { id, judging } = typeof trial === 'string' ? { id: trial, judging: undefined } : trial;
     return { ...(judging ?? this.counts.get(id) ?? emptyJudging()) };
   }
-  experiment(trial: Experiment & TrialScope & { modelFailure?: { status: 'model_failed'; stage: 'page_judgment'; errorClass: string } }) {
+  experiment(trial: Experiment): Experiment {
+    // Earlier journals stored stopped trials as held with a modelFailure receipt.
     return { ...trial, status: trial.modelFailure?.status ?? trial.status, judging: this.judging(trial) };
   }
   totals(trial: string | TrialScope) {

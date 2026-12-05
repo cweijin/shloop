@@ -7,11 +7,14 @@ import styles from './agentic-loop.module.css';
 
 export default function DatasetRun({ trials }: { trials?: Experiment[] }) {
   const { data, error } = useResource(api.datasetRuns, liveUpdates);
-  const [selected, setSelected] = useState('winter_test');
+  const [choice, setChoice] = useState<{ dataset: string; runId?: string }>();
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState('');
   const run = data?.run;
   const active = run?.phase === 'checking' || run?.phase === 'running';
+  const datasets = data?.datasets ?? ['winter_demo'];
+  const selected = (!active && choice?.runId === run?.id ? choice?.dataset : undefined)
+    ?? run?.dataset ?? (datasets.includes('winter_demo') ? 'winter_demo' : datasets[0]);
 
   const shoppers = trials && run?.shoppers ? {
     trials: trials.length,
@@ -41,9 +44,9 @@ export default function DatasetRun({ trials }: { trials?: Experiment[] }) {
       </div>
       <div className={styles.headerActions}>
         <label className={styles.picker}>Dataset
-          <select value={active ? run.dataset : selected} disabled={active || starting || !data}
-            onChange={event => setSelected(event.target.value)}>
-            {(data?.datasets ?? ['winter_test']).map(name => <option key={name} value={name}>{name}</option>)}
+          <select value={selected} disabled={active || starting || !data}
+            onChange={event => setChoice({ dataset: event.target.value, runId: run?.id })}>
+            {datasets.map(name => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
         <button type="button" className="primary" disabled={active || starting || !data || !!error} onClick={start}>

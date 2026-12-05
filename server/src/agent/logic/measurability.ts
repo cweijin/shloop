@@ -1,5 +1,5 @@
 import type { Patch, Product, Proposal, ShopEvent, StoreView } from '../../contracts/index.js';
-import { bundleContents, matchingDetails, matchingPolicy, requestedBundleItems, words, type FacetQuote } from './grounding.js';
+import { bundleContents, excludedItemNote, matchingDetails, matchingPolicy, requestedBundleItems, words, type FacetQuote } from './grounding.js';
 import { requestedSecondTopColours } from './swap-intent.js';
 
 export interface Baseline {
@@ -105,7 +105,7 @@ function onlyAddsContents(patch: Patch, store: StoreView): boolean {
   const before = patch.type === 'update_content' ? product[patch.payload.field] : '';
   const after = patch.type === 'update_content' ? patch.payload.value : patch.payload.a;
   const addition = words(after.startsWith(before) ? after.slice(before.length) : after).join(' ');
-  return !!addition && [bundleContents(product, store), product.facts.contents]
+  return !!addition && [bundleContents(product, store), product.facts.contents, excludedItemNote(product)]
     .some(contents => contents && words(contents).join(' ') === addition);
 }
 

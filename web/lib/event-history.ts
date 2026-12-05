@@ -1,50 +1,45 @@
+import { isTestTraffic } from '@contracts/experiment';
 import type { ShopEvent } from './types';
 
 export type EventFilter = ShopEvent['type'] | 'All';
-
+export type ShopperFilter = 'all' | 'real' | 'test';
 export type EventSnapshot = ReturnType<EventHistory['append']>;
+function counter() {
+  return { sessions: new Set<string>(), counts: {} as Partial<Record<ShopEvent['type'], number>>, total: 0 };
+}
 
-// Each result captures an append-only prefix so an in-flight refresh cannot change
-// the counts or rows of a snapshot that React is still displaying.
 export class EventHistory {
   private readonly events: ShopEvent[] = [];
-  private readonly sessions = new Set<string>();
-  private readonly counts: Partial<Record<ShopEvent['type'], number>> = {};
-  private table?: { filter: EventFilter; limit: number; end: number; rows: ShopEvent[] };
+  private readonly groups = { all: counter(), real: counter(), test: counter() };
+  private table?: { filter: EventFilter; shopper: ShopperFilter; limit: number; end: number; rows: ShopEvent[] };
 
   append(arrivals: ShopEvent[]) {
     for (const event of arrivals) {
       this.events.push(event);
-      this.sessions.add(event.sessionId);
-      this.counts[event.type] = (this.counts[event.type] ?? 0) + 1;
+      for (const group of [this.groups.all, isTestTraffic(event) ? this.groups.test : this.groups.real]) {
+        group.total++;
+        group.sessions.add(event.sessionId);
+        group.counts[event.type] = (group.counts[event.type] ?? 0) + 1;
+      }
     }
-    const total = this.events.length;
+    const snapshot = ({ sessions, counts, total }: ReturnType<typeof counter>) => ({ sessions: sessions.size, counts: { ...counts }, total });
+    const groups = { all: snapshot(this.groups.all), real: snapshot(this.groups.real), test: snapshot(this.groups.test) };
+    const end = this.events.length;
     return {
-      history: this,
-      cursor: this.events.at(-1)?.id,
-      total,
-      sessions: this.sessions.size,
-      counts: { ...this.counts },
-      rows: (filter: EventFilter, limit: number) => this.rows(filter, limit, total),
+      history: this, cursor: this.events.at(-1)?.id, ...groups.all, groups,
+      rows: (filter: EventFilter, limit: number, shopper: ShopperFilter = 'all') => this.rows(filter, shopper, limit, end),
     };
   }
 
-  private rows(filter: EventFilter, limit: number, end: number) {
+  private rows(filter: EventFilter, shopper: ShopperFilter, limit: number, end: number) {
     const table = this.table;
-    const previous =
-      table && table.filter === filter && table.limit === limit && table.end <= end ? table : undefined;
+    const previous = table && table.filter === filter && table.shopper === shopper && table.limit === limit && table.end <= end ? table : undefined;
     if (previous?.end === end) return previous.rows;
-
-    // Only changing the filter or asking for more rows needs another history scan.
-    // On a poll the previous top rows and the new arrivals contain every candidate.
     const arrivals = this.events.slice(previous?.end ?? 0, end);
-    const matching = filter === 'All' ? arrivals : arrivals.filter((event) => event.type === filter);
-    const rows = matching
-      .reverse()
-      .concat(previous?.rows ?? [])
-      .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-      .slice(0, limit);
-    this.table = { filter, limit, end, rows };
+    const rows = arrivals.filter(event => (filter === 'All' || event.type === filter) &&
+      (shopper === 'all' || isTestTraffic(event) === (shopper === 'test')))
+      .reverse().concat(previous?.rows ?? []).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, limit);
+    this.table = { filter, shopper, limit, end, rows };
     return rows;
   }
 }

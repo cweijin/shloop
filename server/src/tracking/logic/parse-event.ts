@@ -12,6 +12,7 @@ export function parseEvent(input: unknown): { ok: ShopEventInput } | { error: st
   if (!nonempty(sessionId) || (e.buyerId !== undefined && e.buyerId !== sessionId)) {
     return { error: 'Expected one consistent sessionId or buyerId' };
   }
+  if (e.simulated !== undefined && typeof e.simulated !== 'boolean') return { error: 'Invalid simulated flag' };
   if (e.pairId != null && !nonempty(e.pairId)) return { error: 'Invalid pairId' };
   if (!nonempty(e.type) || !types.has(e.type)) return { error: 'Unknown event type' };
   if (e.productId !== null && !nonempty(e.productId)) return { error: 'Invalid productId' };
@@ -25,7 +26,7 @@ export function parseEvent(input: unknown): { ok: ShopEventInput } | { error: st
   if (e.reason !== undefined && typeof e.reason !== 'string') return { error: 'Invalid reason' };
   if (e.at !== undefined && (!nonempty(e.at) || !Number.isFinite(Date.parse(e.at)))) return { error: 'Invalid at' };
   return { ok: { sessionId, type: e.type as ShopEventType, productId: e.productId, experimentId: e.experimentId,
-    arm: e.arm, value: e.value, ...(e.pairId ? { pairId: e.pairId } : {}),
+    arm: e.arm, value: e.value, ...(e.simulated !== undefined && { simulated: e.simulated }), ...(e.pairId ? { pairId: e.pairId } : {}),
     ...(e.text !== undefined ? { text: e.text } : {}), ...(e.reason !== undefined ? { reason: e.reason } : {}),
     ...(e.at !== undefined ? { at: new Date(e.at).toISOString() } : {}) } };
 }

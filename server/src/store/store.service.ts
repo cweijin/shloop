@@ -25,6 +25,10 @@ export class StoreService implements StoreApi {
   }
 
   snapshot() { return structuredClone(this.live); }
+  snapshotAt(versionId: string) {
+    if (versionId !== this.base.versionId && !this.history.some(v => v.id === versionId)) throw new NotFoundException('Unknown store version');
+    return viewAt(this.base, this.history, versionId);
+  }
   rules() { return structuredClone(this.pack.rules); }
   versions() { return structuredClone(this.history); }
   preview(patches: Patch[]) { return applyPatches(this.live, patches, 'preview'); }
@@ -41,10 +45,7 @@ export class StoreService implements StoreApi {
   }
 
   rollback(versionId: string) {
-    if (versionId !== this.base.versionId && !this.history.some(v => v.id === versionId)) {
-      throw new NotFoundException('Unknown store version');
-    }
-    const live = viewAt(this.base, this.history, versionId);
+    const live = this.snapshotAt(versionId);
     this.saved.save(this.history, live.versionId);
     this.live = live;
     return this.snapshot();

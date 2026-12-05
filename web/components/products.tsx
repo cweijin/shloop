@@ -1,30 +1,56 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import type { StoreVersion, Experiment } from '@/lib/types';
 import { api } from '@/lib/api';
 import { experimentStatus } from '@/lib/experiment-status';
-import { useResource, refreshData } from '@/lib/use-resource';
+import { useResource } from '@/lib/use-resource';
 import {
   productId,
   productUrl,
   questionUrl,
   topicName,
+  buyerQuestionSummary,
   questions,
   rm,
   date,
   suggestionLabel,
 } from '@/lib/format';
-import { Badge, Empty, Filters, Heading, Loading, Notice, Search } from './ui';
-import type { Patch } from '@/lib/types';
+import { Badge, Empty, Filters, Heading, Loading, Notice, Search, Status } from './ui';
+export { Versions } from './versions';
+
+function promotedProducts(liveId?: string, versions: StoreVersion[] = [], tests: Experiment[] = []) {
+  const products = new Set<string>();
+  const byId = new Map(versions.map(v => [v.id, v]));
+  const byTest = new Map(tests.filter(t => t.status === 'promoted').map(t => [t.id, t]));
+  let version = liveId && byId.get(liveId);
+  const seen = new Set<string>();
+  while (version && !seen.has(version.id)) {
+    seen.add(version.id);
+    const testId = version.experimentId ?? /^experiment (\S+) promoted$/.exec(version.reason)?.[1];
+    const test = testId && byTest.get(testId);
+    if (test) {
+      products.add(productId(test.proposal));
+      for (const patch of version.patches) {
+        if (patch.type === 'add_bundle' && typeof patch.payload.id === 'string') products.add(patch.payload.id);
+        else if (patch.target.startsWith('product:')) products.add(patch.target.slice('product:'.length));
+      }
+    }
+    version = version.parentId ? byId.get(version.parentId) : undefined;
+  }
+  return products;
+}
 
 export function Products() {
   const store = useResource(api.store),
-    topics = useResource(api.topics),
+    evidence = useResource(api.buyerQuestions),
+    versions = useResource(api.versions),
     tests = useResource(api.experiments);
   const [search, setSearch] = useState(''),
     [filter, setFilter] = useState('All');
   const products = store.data?.products || [],
     cats = [...new Set(products.map((p) => p.category))];
+  const updated = promotedProducts(store.data?.versionId, versions.data, tests.data);
   const visible = products.filter(
     (p) =>
       (filter === 'All' || filter === p.category) &&
@@ -40,7 +66,7 @@ export function Products() {
           Version history
         </Link>
       </div>
-      <Notice errors={[store.error, topics.error, tests.error]} />
+      <Notice errors={[store.error, evidence.error, versions.error, tests.error]} />
       <div className="toolbar stacked">
         <Search value={search} onChange={setSearch} />
         <Filters label="Product categories" items={['All', ...cats]} selected={filter} onSelect={setFilter} />
@@ -61,15 +87,16 @@ export function Products() {
                   return (
                     <Link className="panel product-tile" key={p.id} href={productUrl(p.id)}>
                       <div className="tile-head">
-                        <strong>{p.name}</strong>
+                        <strong className="product-name" title={p.name}>{p.name}</strong>
                         <b>{rm(p.base_price)}</b>
                       </div>
                       <div className="tile-foot">
                         {!!p.components?.length && <Badge>Bundle</Badge>}
                         {running && <Badge tone="blue">● A/B test</Badge>}
-                        {topics.data && (
+                        {updated.has(p.id) && <Badge tone="green">Updated by Shloop</Badge>}
+                        {evidence.data && (
                           <small>
-                            {questions(topics.data.filter((t) => t.productId === p.id))} questions
+                            {buyerQuestionSummary(evidence.data.groups.filter((t) => t.productId === p.id))}
                           </small>
                         )}
                       </div>
@@ -87,12 +114,14 @@ export function Products() {
 
 export function ProductDetail({ id }: { id: string }) {
   const store = useResource(api.store),
-    topics = useResource(api.topics),
+    evidence = useResource(api.buyerQuestions),
+    versions = useResource(api.versions),
     suggestions = useResource(api.suggestions),
     tests = useResource(api.experiments);
   const products = store.data?.products || [],
     p = products.find((p) => p.id === id);
-  const groups = (topics.data || []).filter((g) => g.productId === id);
+  const updated = promotedProducts(store.data?.versionId, versions.data, tests.data);
+  const groups = (evidence.data?.groups || []).filter((g) => g.productId === id);
   const suggestion = suggestions.data?.find(
     (s) => productId(s.proposal) === id && s.verdict?.status !== 'fail',
   );
@@ -104,15 +133,15 @@ export function ProductDetail({ id }: { id: string }) {
       <Link className="back" href="/products">
         ← All products
       </Link>
-      <Notice errors={[store.error, topics.error, suggestions.error, tests.error]} />
+      <Notice errors={[store.error, evidence.error, versions.error, suggestions.error, tests.error]} />
       {!store.data && !store.error && <Loading />}
       {store.data && !p && <Empty>Product not found.</Empty>}
       {p && (
         <>
           <section className="panel product-hero">
-            <Badge tone="blue">{p.category}</Badge>
+            <Badge tone="blue">{p.category}</Badge> {updated.has(id) && <Badge tone="green">Updated by Shloop</Badge>}
             <div className="title-line">
-              <h1>{p.page.title || p.name}</h1>
+              <h1 className="product-name" title={p.page.title || p.name}>{p.page.title || p.name}</h1>
               <strong>{rm(p.base_price)}</strong>
             </div>
             <p>{p.page.description}</p>
@@ -150,7 +179,7 @@ export function ProductDetail({ id }: { id: string }) {
               <h2>{p.components?.length ? 'Items in this bundle' : 'Also sold in bundles'}</h2>
               {linked.map((item) => (
                 <Link className="list-row" key={item.id} href={productUrl(item.id)}>
-                  {item.name}
+                  <span className="product-name" title={item.name}>{item.name}</span>
                   <span className="muted">{rm(item.base_price)}</span>
                 </Link>
               ))}
@@ -159,20 +188,20 @@ export function ProductDetail({ id }: { id: string }) {
           </div>
           <section className="panel">
             <div className="section-head">
-              <h2>What buyers ask most</h2>
+              <div><h2>What buyers ask most</h2>{evidence.data && <small>{buyerQuestionSummary(groups)}</small>}</div>
               <Link href={questionUrl(id)}>See every question →</Link>
             </div>
             <div className="two-col small-gap">
               {groups.map((g) => (
                 <Link href={questionUrl(id, g.topic)} key={g.id} className="topic-summary">
-                  <b>{g.count}</b>
+                  <b>{questions([g])}</b>
                   <div>
                     <strong>{topicName(g.topic)}</strong>
                     {g.messages?.[0] && <small>“{g.messages[0].text}”</small>}
                   </div>
                 </Link>
               ))}
-              {topics.data && !groups.length && <Empty>No questions for this product yet.</Empty>}
+              {evidence.data && !groups.length && <Empty>No questions for this product yet.</Empty>}
             </div>
           </section>
           {!!p.page.faq.length && (
@@ -193,96 +222,14 @@ export function ProductDetail({ id }: { id: string }) {
                 .filter((t) => productId(t.proposal) === id)
                 .map((t) => (
                   <Link className="list-row" key={t.id} href={'/experiments/' + encodeURIComponent(t.id)}>
-                    {p.name}
-                    <span>{t.status} ›</span>
+                    <span className="product-name" title={p.name}>{p.name}</span>
+                    <Status status={t.status} />
                   </Link>
                 ))}
             </section>
           )}
         </>
       )}
-    </>
-  );
-}
-
-function describePatch(p: Patch) {
-  const fields = Object.entries(p.payload).map(
-    ([key, val]) =>
-      key.replaceAll('_', ' ') + ': ' + (typeof val === 'object' ? JSON.stringify(val) : String(val)),
-  );
-  return fields.join(' · ');
-}
-export function Versions() {
-  const versions = useResource(api.versions),
-    store = useResource(api.store);
-  const [confirm, setConfirm] = useState(''),
-    [busy, setBusy] = useState(false),
-    [message, setMessage] = useState('');
-  async function restore(id: string) {
-    setBusy(true);
-    setMessage('');
-    try {
-      await api.rollback(id);
-      refreshData();
-      setMessage('Restored the catalog from ' + id + '.');
-      setConfirm('');
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Restore failed.');
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <>
-      <Link href="/products" className="back">
-        ← All products
-      </Link>
-      <Heading title="Store version history">
-        Catalog changes, their source versions, and the version buyers see.
-      </Heading>
-      <Notice errors={[versions.error, store.error]} />
-      <p role="status" className="action-message">
-        {message}
-      </p>
-      {!versions.data && !versions.error && <Loading />}
-      {versions.data?.length === 0 && <Empty>No recorded versions.</Empty>}
-      {versions.data?.map((v) => (
-        <section className="panel version" key={v.id}>
-          <div className="section-head">
-            <h2>
-              {v.id} {v.id === store.data?.versionId && <Badge tone="green">Live</Badge>}
-            </h2>
-            {v.createdAt && <small>{date(v.createdAt, true)}</small>}
-          </div>
-          <p>{v.reason}</p>
-          {v.parentId && <small>Previous version · {v.parentId}</small>}
-          {v.patches.map((p) => (
-            <div className="patch" key={p.id}>
-              <strong>
-                {p.type.replaceAll('_', ' ')} · {p.target}
-              </strong>
-              <p>{describePatch(p)}</p>
-            </div>
-          ))}
-          {store.data &&
-            v.id !== store.data.versionId &&
-            (confirm === v.id ? (
-              <div className="confirm">
-                <strong>Restore this catalog version for buyers?</strong>
-                <button disabled={busy} className="primary" onClick={() => restore(v.id)}>
-                  {busy ? 'Restoring…' : 'Confirm restore'}
-                </button>
-                <button disabled={busy} className="secondary" onClick={() => setConfirm('')}>
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button className="secondary" disabled={busy} onClick={() => setConfirm(v.id)}>
-                Restore this version
-              </button>
-            ))}
-        </section>
-      ))}
     </>
   );
 }

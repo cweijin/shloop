@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fixtures } from '@contracts/fixture-data';
-import { storeView, experimentView, topicView, variantLines } from '../lib/contract-views';
+import { storeView, experimentView, proposalView, topicView, variantLines } from '../lib/contract-views';
 import { demoEvents } from '../lib/demo-traffic';
 import { overviewFromEvents } from '../lib/overview-events';
 import {
@@ -14,6 +14,12 @@ import {
 
 describe('merchant data', () => {
   beforeEach(() => localStorage.clear());
+  it('displays the hypothesis of an earlier saved test without an obsolete baseline instruction', () => {
+    const hypothesis = 'Showing warmth guidance should reduce questions.';
+    const saved = { ...fixtures.proposal.proposal, hypothesis: hypothesis + ' Waiting for completed baseline sessions on the target products.' };
+    expect(proposalView(saved).hypothesis).toBe(hypothesis);
+  });
+
   it('shows the same purchases in the chart, revenue and event table', () => {
     expect(demoEvents).toHaveLength(11789);
     expect(new Set(demoEvents.map((e) => e.sessionId)).size).toBe(7476);
@@ -24,7 +30,7 @@ describe('merchant data', () => {
   });
 
   it('counts distinct sessions and groups purchases by the Malaysian calendar day', () => {
-    const event = fixtures.events[0];
+    const event = { ...fixtures.events[0], arm: null, experimentId: null };
     const overview = overviewFromEvents(
       [
         { ...event, sessionId: 'a', type: 'buy', value: 10.25, at: '2026-12-04T17:00:00Z' },
@@ -39,7 +45,7 @@ describe('merchant data', () => {
   });
 
   it('sums monthly sales in sen across the year boundary and labels partial months', () => {
-    const buy = { ...fixtures.events[0], type: 'buy' as const };
+    const buy = { ...fixtures.events[0], arm: null, experimentId: null, type: 'buy' as const };
     const now = Date.parse('2027-01-03T04:00:00Z');
     const overview = overviewFromEvents([
       { ...buy, value: 11.55, at: '2026-11-05T08:00:00Z' },
@@ -47,13 +53,13 @@ describe('merchant data', () => {
       { ...buy, value: 2.1, at: '2026-12-31T16:00:00Z' },
       { ...buy, value: 0.2, at: '2027-01-03T03:00:00Z' },
       { ...buy, value: 20, at: '2027-01-04T02:00:00Z' },
-    ], now);
+    ], now, '60');
     expect(overview.monthlySales).toEqual([
       { start: '2026-11-05', end: '2026-11-30', value: 11.55 },
       { start: '2026-12-01', end: '2026-12-31', value: 1.2 },
       { start: '2027-01-01', end: '2027-01-03', value: 2.3 },
     ]);
-    expect(overview.revenue).toBe(3.5);
+    expect(overview.revenue).toBe(15.05);
     expect(overviewFromEvents([], now).monthlySales).toEqual([]);
   });
 

@@ -6,15 +6,24 @@ export const SHOP_EVENT_TYPES = ['view', 'click', 'ask', 'add_to_cart', 'buy', '
 export type ShopEventType = (typeof SHOP_EVENT_TYPES)[number];
 export interface ShopEvent {
   id: string; sessionId: string; experimentId: string | null; arm: Arm | null; type: ShopEventType;
+  simulated?: boolean;                             // simulator-generated visit, including its unassigned baseline
   pairId?: string;                                 // matching key when a shopper has a twin in the other arm
   productId: ProductId | null; value: number;     // RM, > 0 only for buy
   text?: string;                                   // ask: the question
   reason?: string;                                 // leave: why
   at: string;
 }
+// Older tracking journals identify generated shoppers by the simulator's seed and visit index.
+export function isSimulatorSession(sessionId: string): boolean {
+  return /^sim_(?:neg_)?\d+_\d+(?:_(?:left|right))?$/.test(sessionId);
+}
+export function isTestTraffic(event: Pick<ShopEvent, 'sessionId' | 'experimentId' | 'arm' | 'simulated'>): boolean {
+  return event.experimentId != null || event.arm != null || event.simulated === true || isSimulatorSession(event.sessionId);
+}
 export type ShopEventInput = Omit<ShopEvent, 'id' | 'at'> & { at?: string };
 export type TestKind = 'clarity' | 'conversion';   // clarity: fewer shoppers ask · conversion: more shoppers buy
-export type ExperimentStatus = 'queued' | 'running' | 'evaluating' | 'promoted' | 'demoted' | 'held';
+export const EXPERIMENT_STATUSES = ['queued', 'running', 'evaluating', 'promoted', 'demoted', 'held', 'model_failed'] as const;
+export type ExperimentStatus = typeof EXPERIMENT_STATUSES[number];
 export const EVALUATION_LOOKS = 2;
 export interface ArmMetrics { arm: Arm; sessions: number; buyers: number; askers: number; cvr: number; questionRate: number; revenue: number }
 export interface MetricEvidence {
@@ -46,4 +55,6 @@ export interface Experiment {
   finished: { A: number; B: number };              // a shopper is finished after `buy` or `leave`
   comparison: Comparison | null; decision: Decision | null; startedAt: string; finishedAt: string | null;
   evaluations?: Evaluation[];
+  judging?: { astra: number; keywords: number; failures: number };
+  modelFailure?: { status: 'model_failed'; stage: 'page_judgment'; errorClass: string };
 }

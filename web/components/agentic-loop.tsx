@@ -3,7 +3,12 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { experimentStatus } from '@/lib/experiment-status';
+import { decisionSummary } from '@/lib/experiment-display';
+import { frozenControl } from '@/lib/experiment-control';
 import {
+  defaultLoop,
+  loopGroup,
+  loopGroups,
   loopProgress,
   merchantLoops,
   steps,
@@ -12,7 +17,7 @@ import {
   type Step,
 } from '@/lib/agentic-loop';
 import { percent, productName, questionUrl, topicName } from '@/lib/format';
-import type { Product } from '@/lib/types';
+import type { StoreView } from '@/lib/types';
 import { replayTopic } from '@/lib/simulation';
 import { liveUpdates, refreshData, useResource } from '@/lib/use-resource';
 import DatasetRun from './dataset-run';
@@ -29,6 +34,8 @@ const descriptions: Record<Step, string> = {
     'The model drafts the wording. Code builds the change and sets every price from the catalog and your rules.',
   Validate: 'Code checks your store rules. Passing changes go straight to A/B testing.',
   'A/B test': 'Group A sees the current page. Group B sees the change.',
+  'Decide & publish': 'The shared evaluator weighs the measured result and seller guardrails. The store records a version when it publishes a change.',
+  Learn: 'The agent saves the outcome and what it learned for the next attempt.',
 };
 
 const icons: Record<Step, React.ReactNode> = {
@@ -47,6 +54,8 @@ const icons: Record<Step, React.ReactNode> = {
     </>
   ),
   'A/B test': <path d="M6 20v-4c0-4 3-5 6-5s6-1 6-5V3 M15 6l3-3 3 3 M6 16V3 M3 6l3-3 3 3" />,
+  'Decide & publish': <path d="M4 12l4 4L20 4 M5 18v3h14v-3" />,
+  Learn: <path d="M3 5c3-1 6 0 9 2 3-2 6-3 9-2v13c-3-1-6 0-9 2-3-2-6-3-9-2z M12 7v13" />,
 };
 
 function snapshotValue<T>(snapshot: PromiseSettledResult<T>): T {
@@ -56,15 +65,19 @@ function snapshotValue<T>(snapshot: PromiseSettledResult<T>): T {
 
 async function loadLoops() {
   // Finish the whole read before retrying, even if one endpoint fails early.
-  const [groups, proposals, tests, store] = await Promise.allSettled([
+  const [groups, proposals, tests, store, history, issues] = await Promise.allSettled([
     api.topics(),
     api.suggestions(),
     api.experiments(),
     api.store(),
+    api.journalAttempts(),
+    api.parkedIssues(),
   ]);
   return {
-    loops: merchantLoops(snapshotValue(groups), snapshotValue(proposals), snapshotValue(tests)),
-    products: snapshotValue(store).products,
+    loops: merchantLoops(snapshotValue(groups), snapshotValue(proposals), snapshotValue(tests),
+      history.status === 'fulfilled' ? history.value : [], issues.status === 'fulfilled' ? issues.value : []),
+    store: snapshotValue(store),
+    warning: history.status === 'rejected' || issues.status === 'rejected' ? 'Some saved loop evidence is unavailable.' : undefined,
   };
 }
 
@@ -113,11 +126,11 @@ function LoopDiagram({
         const state =
           i < completed
             ? 'Complete'
-            : i > completed || (step === 'A/B test' && !testStarted)
+            : i > completed
               ? 'Upcoming'
               : blocked
                 ? 'Blocked'
-                : 'Current';
+                : step === 'A/B test' && !testStarted ? 'Upcoming' : 'Current';
         return (
           <button
             key={step}
@@ -158,12 +171,48 @@ function LoopDiagram({
   );
 }
 
-function StepDetail({ step, loop, products }: { step: Step; loop?: Loop; products: Product[] }) {
+async function controlProducts(key: string) {
+  const [experimentId, baseVersion] = JSON.parse(key);
+  return frozenControl(experimentId, baseVersion);
+}
+function ProposalDetail({ loop, store }: { loop: Loop; store: StoreView }) {
+  const base = loop.test?.controlVersionId ?? loop.baseVersion;
+  const detail = useResource(controlProducts, { id: JSON.stringify([loop.test?.id, base]) });
+  const control = detail.data ?? (base === store.versionId ? store.products : undefined);
+  return (
+    <div className={styles.change}>
+      <strong>Proposed change</strong>
+      <p>{loop.proposal?.hypothesis}</p>
+      {base && <small>Control version · {base}</small>}
+      <PatchChanges patches={loop.proposal?.patches ?? []} products={control} beforeLabel="Before" afterLabel="After" />
+      <Notice errors={[detail.error]} />
+    </div>
+  );
+}
+
+function AgentChange({ loop, store }: { loop: Loop; store: StoreView }) {
+  const [open, setOpen] = useState(false);
+  const change = loop.proposal?.patches.map(patch => patch.type === 'update_content'
+    ? 'Update ' + patch.payload.field : patch.type.replaceAll('_', ' ')).join(', ');
+  const name = productName(store.products, loop.product);
+  return (
+    <details onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary title={name}>{name} · {change} · {loopProgress(loop).label}</summary>
+      {open && <ProposalDetail loop={loop} store={store} />}
+      {loop.test && <Link href={'/experiments/' + encodeURIComponent(loop.test.id)}>Compare original and proposed versions</Link>}
+      {loop.verdict?.status === 'fail' && <BlockingRules verdict={loop.verdict} />}
+    </details>
+  );
+}
+
+function StepDetail({ step, loop, store }: { step: Step; loop?: Loop; store: StoreView }) {
   const { group, proposal, verdict, test } = loop ?? {};
   const count = proposal?.buyerCount ?? group?.count;
   const quote = proposal?.evidence?.[0] ?? group?.messages?.[0]?.text ?? group?.examples?.[0];
   const blocked = verdict?.status === 'fail';
-  const passed = !blocked && (verdict?.status === 'pass' || !!test);
+  const measurableDemandPending = loop?.issue?.status === 'not_measurable';
+  const passed = !blocked && (verdict?.status === 'pass' || !!test || measurableDemandPending);
+  const terminal = !!test && ['promoted', 'demoted', 'held'].includes(test.status);
   return (
     <section className={styles.detail} id="loop-step-detail" aria-labelledby="loop-step-heading">
       <small>
@@ -186,23 +235,41 @@ function StepDetail({ step, loop, products }: { step: Step; loop?: Loop; product
           {group && <Link href={questionUrl(group.productId, group.topic)}>View buyer questions</Link>}
         </>
       )}
-      {step === 'Propose' && proposal && (
-        <div className={styles.change}>
-          <strong>Proposed change</strong>
-          <p>{proposal.change || proposal.hypothesis}</p>
-          <PatchChanges patches={proposal.patches} products={products} />
-        </div>
-      )}
+      {loop?.issue && <p>{loop.issue.reason || loopProgress(loop).label}
+        {loop.issue.failure?.errorClass && ' · ' + loop.issue.failure.errorClass.replaceAll('_', ' ')}</p>}
+      {step === 'Propose' && loop && proposal && <ProposalDetail loop={loop} store={store} />}
       {(step === 'Validate' || step === 'A/B test') && blocked && verdict && (
         <BlockingRules verdict={verdict} />
       )}
       {step === 'Validate' && !blocked && (
         <strong>{passed ? 'Passed store rules' : 'Awaiting validation'}</strong>
       )}
+      {step === 'Decide & publish' && (
+        <>
+          {terminal && test ? <>
+            <strong>{decisionSummary(test)}</strong>
+            <p>{test.status === 'promoted' ? 'The evaluator selected the proposed change.'
+              : test.status === 'held' ? 'The original was kept after an inconclusive test.' : 'The evaluator kept the original.'}</p>
+            {test.status === 'promoted' && <p>{loop?.lesson?.publishedVersionId
+              ? 'Published store version · ' + loop.lesson.publishedVersionId : 'Publication has not been confirmed.'}</p>}
+            {test.decision?.reasons.map(reason => <p key={reason}>{reason}</p>)}
+          </> : <p>{test?.status === 'model_failed' ? 'The test stopped before a decision was recorded.' : 'Awaiting a final experiment decision.'}</p>}
+          <Link href="/products/versions">Version history</Link>
+        </>
+      )}
+      {step === 'Learn' && (
+        loop?.lesson?.status === 'model_failed' ? <p>Lesson review failed{loop.lesson.errorClass ? ' · ' + loop.lesson.errorClass.replaceAll('_', ' ') : ''}.</p> :
+        loop?.lesson?.reviewPending ? <p>Lesson review pending.</p> :
+        loop?.lesson?.takeaway ? <><p>{loop.lesson.takeaway}</p>
+          <small>{loop.lesson.model ?? (loop.lesson.reviewedBy === 'metrics' ? 'Measured result' : 'Model ID unavailable')}</small>
+        </> : <p>No saved lesson yet.</p>
+      )}
       {step === 'A/B test' &&
         !blocked &&
         (test ? (
           <>
+            {(test.status === 'model_failed' || experimentStatus(test.status).phase === 'unknown') &&
+              <p>{decisionSummary(test)}</p>}
             {test.result && (
               <div className={styles.arms}>
                 {[test.result.a, test.result.b].map((arm) => (
@@ -235,7 +302,7 @@ function StepDetail({ step, loop, products }: { step: Step; loop?: Loop; product
             <Link href={'/experiments/' + encodeURIComponent(test.id)}>View A/B test</Link>
           </>
         ) : (
-          <strong>{passed ? 'Validated · awaiting automatic test start' : 'Waiting for validation'}</strong>
+          <strong>{measurableDemandPending ? 'Paused before testing' : passed ? 'Validated · awaiting automatic test start' : 'Waiting for validation'}</strong>
         ))}
     </section>
   );
@@ -290,25 +357,21 @@ export default function AgenticLoop() {
   const chosen = successor ?? data?.loops.find((item) => item.id === selection?.id);
   // Follow the demonstration even when an unrelated blocked loop sorts first.
   const topic = source === 'demo' ? replayTopic : 'thermal_top-product_description_misleading';
-  const demoLoops = run && run.phase !== 'idle' ? data?.loops
+  const demoLoops = source === 'demo' && run && run.phase !== 'idle' ? data?.loops
     .filter(item => item.group?.id === topic || item.proposal?.triggerId === topic)
     .sort((a, b) => (b.proposal?.createdAt ?? '').localeCompare(a.proposal?.createdAt ?? '')) : undefined;
-  const startedAt = run?.phase === 'complete' ? run.startedAt : undefined;
-  const decision = demoLoops?.find(({ test }) =>
-    startedAt && test?.decision && test.finishedAt && Date.parse(test.finishedAt) >= Date.parse(startedAt),
-  );
   const replayQuestions = source === 'demo' && run?.phase === 'running' && !demoLoops?.[0]?.proposal
     ? demoLoops?.[0]?.group : undefined;
-  const liveTrial = source === 'api' ? data?.loops.find(item => item.test?.status === 'running')
-    ?? data?.loops.find(item => item.test?.status === 'promoted') ?? data?.loops.find(item => item.test) : undefined;
-  const loop = chosen ?? decision ?? demoLoops?.[0] ?? liveTrial ?? data?.loops[0];
+  const loop = chosen ?? demoLoops?.[0] ?? defaultLoop(data?.loops ?? []);
   useEffect(() => {
     if (successor) setSelection({ id: successor.id, step: selection?.step });
   }, [successor, selection?.step]);
   const { completed, label } = loopProgress(loop);
-  const current = steps[Math.min(completed, steps.length - 1)];
+  const current = loop?.test && ['promoted', 'demoted', 'held'].includes(loop.test.status)
+    ? 'Decide & publish' : steps[Math.min(completed, steps.length - 1)];
   const selected = chosen || selection?.id === (loop?.id ?? '') ? selection?.step ?? current : current;
-  const blocked = loop?.verdict?.status === 'fail';
+  const blocked = loop?.verdict?.status === 'fail' || !!loop?.issue || loop?.lesson?.status === 'model_failed'
+    || loop?.test?.status === 'model_failed';
   const count = loop?.proposal?.buyerCount ?? loop?.group?.count;
 
   return (
@@ -328,7 +391,7 @@ export default function AgenticLoop() {
         </div>
       </div>
       {source === 'api' && <DatasetRun trials={data?.loops.flatMap(item => item.test ? [item.test] : [])} />}
-      <Notice errors={[error, simulation.error]} />
+      <Notice errors={[error, simulation.error, data?.warning]} />
       {startError && <p className="notice" role="alert">{startError}</p>}
       {source === 'demo' && run && run.phase !== 'idle' && (
         <div className={styles.runStatus} role="status">
@@ -345,13 +408,7 @@ export default function AgenticLoop() {
         <section className={'panel ' + styles.changes} aria-label="Agent changes">
           <h2>Agent changes</h2>
           {data.loops.filter(item => item.proposal?.patches.length).map(item => (
-            <details key={item.id}>
-              <summary>{productName(data.products, item.product)} · {item.proposal!.patches.map(p => p.type === 'update_content'
-                ? 'Update ' + p.payload.field : p.type.replaceAll('_', ' ')).join(', ')} · {loopProgress(item).label}</summary>
-              <PatchChanges patches={item.proposal!.patches} />
-              {item.test && <Link href={'/experiments/' + encodeURIComponent(item.test.id)}>Compare original and proposed versions</Link>}
-              {item.verdict?.status === 'fail' && <BlockingRules verdict={item.verdict} />}
-            </details>
+            <AgentChange key={item.id} loop={item} store={data.store} />
           ))}
         </section>
       )}
@@ -360,8 +417,10 @@ export default function AgenticLoop() {
         <section className={'panel ' + styles.workspace}>
           <header className={styles.header}>
             <div>
-              <Badge tone={blocked ? 'red' : completed === steps.length ? 'green' : 'blue'}>{label}</Badge>
-              <h2>{loop ? productName(data.products, loop.product) : 'Waiting for buyer questions'}</h2>
+              <Badge tone={loop?.test ? experimentStatus(loop.test.status).tone : loop?.verdict?.status === 'fail' ? 'red' : 'neutral'}>{label}</Badge>
+              <h2 className="product-name" title={loop && productName(data.store.products, loop.product)}>
+                {loop ? productName(data.store.products, loop.product) : 'Waiting for buyer questions'}
+              </h2>
               {loop && (
                 <div className={styles.context}>
                   {loop.group && <span>{topicName(loop.group.topic)}</span>}
@@ -377,18 +436,21 @@ export default function AgenticLoop() {
               <label className={styles.picker}>
                 Choose a loop
                 <select
-                  value={loop?.id}
+                  value={loop?.id} title={loop && productName(data.store.products, loop.product)}
                   onChange={(e) => selectLoop(e.target.value)}
                 >
-                  {data.loops.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {productName(data.products, item.product)} ·{' '}
-                      {item.group ? topicName(item.group.topic) : loopProgress(item).label}
-                      {item.proposal?.attempt && item.proposal.attempt > 1
-                        ? ' · Attempt ' + item.proposal.attempt
-                        : ''}
-                    </option>
-                  ))}
+                  {loopGroups.map(section => {
+                    const items = data.loops.filter(item => loopGroup(item) === section);
+                    return items.length > 0 && <optgroup key={section} label={section}>
+                      {items.map(item => {
+                        const name = productName(data.store.products, item.product);
+                        return <option key={item.id} value={item.id} title={name}>
+                          {name} · {item.group ? topicName(item.group.topic) : loopProgress(item).label}
+                          {item.proposal?.attempt && item.proposal.attempt > 1 ? ' · Attempt ' + item.proposal.attempt : ''}
+                        </option>;
+                      })}
+                    </optgroup>;
+                  })}
                 </select>
               </label>
             )}
@@ -402,7 +464,7 @@ export default function AgenticLoop() {
               onSelect={(step) => selectLoop(loop?.id ?? '', step)}
             />
             <div className={styles.review}>
-              <StepDetail step={selected} loop={loop} products={data.products} />
+              <StepDetail step={selected} loop={loop} store={data.store} />
             </div>
           </div>
         </section>

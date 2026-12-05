@@ -39,6 +39,17 @@ describe(proposeFromTemplate.name, () => {
     expect(proposeFromTemplate(...args, 1, rules).patches[0]).toMatchObject({ type: 'update_content',
       payload: { field: 'name', value: 'Thermal Duo — 2 × Thermal Turtleneck' } });
   });
+  it('keeps set names under 60 characters and checks the same limit on submitted names', () => {
+    const [diagnosis, trigger] = issue('product_name_misleading', 'head_to_toe', 'Does the winter set include a jacket?');
+    const proposal = proposeFromTemplate(diagnosis, trigger, demo, 1, demoRules as Rules);
+    const patch = proposal.patches[0];
+    expect(patch).toMatchObject({ type: 'update_content', payload: { field: 'name',
+      value: 'Head-to-Toe Winter Set (jacket sold separately)' } });
+    expect(validateProposal(proposal, demo, demoRules as Rules).status).toBe('pass');
+    if (patch.type !== 'update_content') throw new Error('Expected a name change');
+    patch.payload.value = 'x'.repeat(60);
+    expect(validateProposal(proposal, demo, demoRules as Rules).violations).toContain('Product names must be under 60 characters.');
+  });
   it('uses the catalog care instructions for a tumble-drying question', () => {
     const args = issue('product_description_misleading', 'thermal_top', 'Can I tumble-dry this top?');
     expect(proposeFromTemplate(...args, 1, rules).patches[0]).toMatchObject({

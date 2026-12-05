@@ -70,7 +70,7 @@ export default function AllQuestions() {
                   <p>{row.text}</p>
                   <div className="question-context">
                     {row.groups.map((g) => (
-                      <Link key={g.id} href={questionUrl(g.productId, g.topic)}>
+                      <Link className="product-name" title={productName(products, g.productId)} key={g.id} href={questionUrl(g.productId, g.topic)}>
                         {productName(products, g.productId)} · {topicName(g.topic)}
                       </Link>
                     ))}
