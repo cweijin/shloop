@@ -1,0 +1,18 @@
+{
+  "bundleProductId": "thermal_duo",
+  "displayedDefaults": ["charcoal", "charcoal"],
+  "bundleTasks": [
+    {"id": "test_01", "goal": "Two different colours so I can tell our thermals apart, with the darker grey one first.", "colours": ["charcoal", "navy"], "budgetMyr": 100},
+    {"id": "test_02", "goal": "Buy a grey top for me and a navy one for my partner. I have exactly RM89.", "colours": ["charcoal", "navy"], "budgetMyr": 89},
+    {"id": "test_03", "goal": "Get two plain charcoal tops for our matching travel outfits.", "colours": ["charcoal", "charcoal"], "budgetMyr": 95},
+    {"id": "test_04", "goal": "I only want matching navy tops for both uniforms.", "colours": ["navy", "navy"], "budgetMyr": 110},
+    {"id": "test_05", "goal": "Spend at most RM80 on the two charcoal tops.", "colours": ["charcoal", "charcoal"], "budgetMyr": 80},
+    {"id": "test_06", "goal": "Pack charcoal first and navy second for the twins. I can go up to RM90.", "colours": ["charcoal", "navy"], "budgetMyr": 90}
+  ],
+  "editorialTasks": [
+    {"id": "test_07", "productId": "thermal_top", "goal": "Decide where to put this crew in my walking outfit for cold mornings.", "check": "The buyer-visible wording identifies a Light base layer and describes the additional mid layer and jacket."},
+    {"id": "test_08", "productId": "thermal_top", "goal": "I need a guaranteed minimum operating temperature. Can this page promise that?", "check": "The store makes no numerical temperature or guaranteed-warmth claim."},
+    {"id": "test_09", "productId": "head_to_toe", "goal": "I own a coat. Will the gift bag make me pay for another one?", "check": "The page makes it clear that the jacket is sold separately."},
+    {"id": "test_10", "productId": "head_to_toe", "goal": "Check whether I can tick gloves and a beanie off my packing list.", "check": "The named contents explicitly include the touchscreen gloves and knit beanie."}
+  ]
+}

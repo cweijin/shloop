@@ -1,0 +1,618 @@
+[
+  {
+    "id": "message_009_01",
+    "enquiryId": "enquiry_009",
+    "customerId": "buyer_009",
+    "productId": "head_to_toe",
+    "text": "I can see jacket photos elsewhere. Is there an outer layer in that RM199 gift bag?",
+    "at": "2026-11-16T04:01:18Z"
+  },
+  {
+    "id": "message_009_02",
+    "enquiryId": "enquiry_009",
+    "customerId": "buyer_009",
+    "productId": "head_to_toe",
+    "text": "Thanks, I need to budget for the outer separately then?",
+    "at": "2026-11-16T04:03:06Z"
+  },
+  {
+    "id": "message_032_01",
+    "enquiryId": "enquiry_032",
+    "customerId": "buyer_032",
+    "productId": "thermal_top",
+    "text": "Is the crew meant for active walking or is it your thickest thermal?",
+    "at": "2026-11-16T05:28:56Z"
+  },
+  {
+    "id": "message_032_02",
+    "enquiryId": "enquiry_032",
+    "customerId": "buyer_032",
+    "productId": "thermal_top",
+    "text": "Deciding whether to pack a mid layer as well.",
+    "at": "2026-11-16T05:30:47Z"
+  },
+  {
+    "id": "message_058_01",
+    "enquiryId": "enquiry_058",
+    "customerId": "buyer_058",
+    "productId": "crew_socks",
+    "text": "Ordering for two people, should I put quantity two for two pairs?",
+    "at": "2026-11-16T09:22:41Z"
+  },
+  {
+    "id": "message_016_01",
+    "enquiryId": "enquiry_016",
+    "customerId": "buyer_016",
+    "productId": "touchscreen_gloves",
+    "text": "Can I use my phone with the gloves on my index finger?",
+    "at": "2026-11-16T11:55:49Z"
+  },
+  {
+    "id": "message_056_01",
+    "enquiryId": "enquiry_056",
+    "customerId": "buyer_056",
+    "productId": "thermal_duo",
+    "text": "Two tops in charcoal is a bit much. Can you swap the colour of top number two only?",
+    "at": "2026-11-17T02:43:22Z"
+  },
+  {
+    "id": "message_041_01",
+    "enquiryId": "enquiry_041",
+    "customerId": "buyer_041",
+    "productId": "long_thermal_top",
+    "text": "Do these thumb holes come on the longer top only? Looking at W03.",
+    "at": "2026-11-17T04:32:17Z"
+  },
+  {
+    "id": "message_035_01",
+    "enquiryId": "enquiry_035",
+    "customerId": "buyer_035",
+    "productId": null,
+    "text": "Looking for ski goggles as well. Which page are they on?",
+    "at": "2026-11-17T05:15:33Z"
+  },
+  {
+    "id": "message_022_01",
+    "enquiryId": "enquiry_022",
+    "customerId": "buyer_022",
+    "productId": "thermal_duo",
+    "text": "Boleh tukar warna satu helai dalam Thermal Duo? Lagi satu nak kekal charcoal.",
+    "at": "2026-11-17T11:47:29Z"
+  },
+  {
+    "id": "message_052_01",
+    "enquiryId": "enquiry_052",
+    "customerId": "buyer_052",
+    "productId": "knit_beanie",
+    "text": "Beanie got size dropdown? It's for an adult.",
+    "at": "2026-11-17T11:53:39Z"
+  },
+  {
+    "id": "message_023_01",
+    "enquiryId": "enquiry_023",
+    "customerId": "buyer_023",
+    "productId": "thermal_top",
+    "text": "How warm is this one if I'm walking a lot? I can't tell which thermal grade it is.",
+    "at": "2026-11-18T04:28:43Z"
+  },
+  {
+    "id": "message_023_02",
+    "enquiryId": "enquiry_023",
+    "customerId": "buyer_023",
+    "productId": "thermal_top",
+    "text": "And the charcoal turtleneck is a different grade?",
+    "at": "2026-11-18T04:30:43Z"
+  },
+  {
+    "id": "message_005_01",
+    "enquiryId": "enquiry_005",
+    "customerId": "buyer_005",
+    "productId": "thermal_top",
+    "text": "Does the crew neck go straight on the skin or is it supposed to replace my fleece?",
+    "at": "2026-11-18T07:22:53Z"
+  },
+  {
+    "id": "message_005_02",
+    "enquiryId": "enquiry_005",
+    "customerId": "buyer_005",
+    "productId": "thermal_top",
+    "text": "I'll be on and off heated trains. This is the lighter one then?",
+    "at": "2026-11-18T07:25:37Z"
+  },
+  {
+    "id": "message_006_01",
+    "enquiryId": "enquiry_006",
+    "customerId": "buyer_006",
+    "productId": "head_to_toe",
+    "text": "Is the packable down jacket that's on the shop page inside the Head-to-Toe set?",
+    "at": "2026-11-18T08:42:59Z"
+  },
+  {
+    "id": "message_013_01",
+    "enquiryId": "enquiry_013",
+    "customerId": "buyer_013",
+    "productId": "thermal_top",
+    "text": "Buying for an office trip. Is this top the warm brushed one or the light one?",
+    "at": "2026-11-18T08:51:09Z"
+  },
+  {
+    "id": "message_013_02",
+    "enquiryId": "enquiry_013",
+    "customerId": "buyer_013",
+    "productId": "thermal_top",
+    "text": "So for the walk from the station, still bring my other layers?",
+    "at": "2026-11-18T08:52:23Z"
+  },
+  {
+    "id": "message_025_01",
+    "enquiryId": "enquiry_025",
+    "customerId": "buyer_025",
+    "productId": "crew_socks",
+    "text": "Crew sock tinggi sampai mana ya?",
+    "at": "2026-11-18T09:26:41Z"
+  },
+  {
+    "id": "message_029_01",
+    "enquiryId": "enquiry_029",
+    "customerId": "buyer_029",
+    "productId": null,
+    "text": "Does same-day on the site apply everywhere in Selangor?",
+    "at": "2026-11-18T09:53:54Z"
+  },
+  {
+    "id": "message_030_01",
+    "enquiryId": "enquiry_030",
+    "customerId": "buyer_030",
+    "productId": "hand_warmers",
+    "text": "Box of ten pairs means twenty individual hand warmers?",
+    "at": "2026-11-18T12:04:42Z"
+  },
+  {
+    "id": "message_050_01",
+    "enquiryId": "enquiry_050",
+    "customerId": "buyer_050",
+    "productId": "head_to_toe",
+    "text": "Does Head-to-Toe include that puffer or is the puffer another RM289?",
+    "at": "2026-11-19T05:04:39Z"
+  },
+  {
+    "id": "message_055_01",
+    "enquiryId": "enquiry_055",
+    "customerId": "buyer_055",
+    "productId": "head_to_toe",
+    "text": "Set name threw me. Is the jacket listed on the receipt as part of the RM199?",
+    "at": "2026-11-19T06:05:58Z"
+  },
+  {
+    "id": "message_057_01",
+    "enquiryId": "enquiry_057",
+    "customerId": "buyer_057",
+    "productId": "thermal_top",
+    "text": "How much warmth does W01 add? I'm deciding between wearing it alone or under my coat.",
+    "at": "2026-11-19T08:00:51Z"
+  },
+  {
+    "id": "message_003_01",
+    "enquiryId": "enquiry_003",
+    "customerId": "buyer_003",
+    "productId": "thermal_duo",
+    "text": "For Thermal Duo can one top be navy? My dad and I keep mixing ours up.",
+    "at": "2026-11-19T09:39:01Z"
+  },
+  {
+    "id": "message_003_02",
+    "enquiryId": "enquiry_003",
+    "customerId": "buyer_003",
+    "productId": "thermal_duo",
+    "text": "How do I choose that? I only see the size buttons.",
+    "at": "2026-11-19T09:39:44Z"
+  },
+  {
+    "id": "message_045_01",
+    "enquiryId": "enquiry_045",
+    "customerId": "buyer_045",
+    "productId": "knee_socks",
+    "text": "Knee-high socks go over the knee or stop below?",
+    "at": "2026-11-20T01:17:51Z"
+  },
+  {
+    "id": "message_043_01",
+    "enquiryId": "enquiry_043",
+    "customerId": "buyer_043",
+    "productId": "down_jacket",
+    "text": "Does the little pouch in the jacket picture come with it?",
+    "at": "2026-11-20T08:07:34Z"
+  },
+  {
+    "id": "message_018_01",
+    "enquiryId": "enquiry_018",
+    "customerId": "buyer_018",
+    "productId": "thermal_top",
+    "text": "Page says flat seams but nothing about warmth. Is this for layering under a jumper?",
+    "at": "2026-11-20T10:38:46Z"
+  },
+  {
+    "id": "message_020_01",
+    "enquiryId": "enquiry_020",
+    "customerId": "buyer_020",
+    "productId": "head_to_toe",
+    "text": "If I buy Head-to-Toe and the down jacket am I paying for a jacket twice?",
+    "at": "2026-11-21T06:05:55Z"
+  },
+  {
+    "id": "message_040_01",
+    "enquiryId": "enquiry_040",
+    "customerId": "buyer_040",
+    "productId": "thermal_duo",
+    "text": "If the second Thermal Duo top is navy, can the first still be charcoal?",
+    "at": "2026-11-21T06:06:42Z"
+  },
+  {
+    "id": "message_004_01",
+    "enquiryId": "enquiry_004",
+    "customerId": "buyer_004",
+    "productId": "ankle_socks",
+    "text": "The RM15 on the socks page is for one pair right?",
+    "at": "2026-11-21T07:18:27Z"
+  },
+  {
+    "id": "message_026_01",
+    "enquiryId": "enquiry_026",
+    "customerId": "buyer_026",
+    "productId": "thermal_duo",
+    "text": "Can the twin pack be mixed, one charcoal one navy? Basket just says charcoal.",
+    "at": "2026-11-21T08:46:23Z"
+  },
+  {
+    "id": "message_026_02",
+    "enquiryId": "enquiry_026",
+    "customerId": "buyer_026",
+    "productId": "thermal_duo",
+    "text": "Same total as the two charcoal version?",
+    "at": "2026-11-21T08:47:38Z"
+  },
+  {
+    "id": "message_033_01",
+    "enquiryId": "enquiry_033",
+    "customerId": "buyer_033",
+    "productId": "head_to_toe",
+    "text": "Buying a present. If she opens the Head-to-Toe bag will she find a winter jacket inside?",
+    "at": "2026-11-21T09:28:51Z"
+  },
+  {
+    "id": "message_010_01",
+    "enquiryId": "enquiry_010",
+    "customerId": "buyer_010",
+    "productId": "thermal_top",
+    "text": "Nak pakai crew ni kat luar masa winter. Kena tambah jaket lagi ke?",
+    "at": "2026-11-21T09:39:27Z"
+  },
+  {
+    "id": "message_012_01",
+    "enquiryId": "enquiry_012",
+    "customerId": "buyer_012",
+    "productId": "knit_beanie",
+    "text": "Any set price if I take the beanie and the neck warmer together?",
+    "at": "2026-11-22T03:12:50Z"
+  },
+  {
+    "id": "message_049_01",
+    "enquiryId": "enquiry_049",
+    "customerId": "buyer_049",
+    "productId": "thermal_top",
+    "text": "My itinerary is train then hiking. Is this crew a light inner or a heavier one?",
+    "at": "2026-11-22T05:51:16Z"
+  },
+  {
+    "id": "message_036_01",
+    "enquiryId": "enquiry_036",
+    "customerId": "buyer_036",
+    "productId": "thermal_duo",
+    "text": "I want the Warm tops as a set but not two charcoal. Is one navy allowed?",
+    "at": "2026-11-23T08:14:20Z"
+  },
+  {
+    "id": "message_048_01",
+    "enquiryId": "enquiry_048",
+    "customerId": "buyer_048",
+    "productId": "fleece_jacket",
+    "text": "Can the fleece jacket go in the washing machine?",
+    "at": "2026-11-24T02:30:25Z"
+  },
+  {
+    "id": "message_008_01",
+    "enquiryId": "enquiry_008",
+    "customerId": "buyer_008",
+    "productId": null,
+    "text": "The delivery estimate starts when I pay or when you send it out?",
+    "at": "2026-11-24T02:57:12Z"
+  },
+  {
+    "id": "message_008_02",
+    "enquiryId": "enquiry_008",
+    "customerId": "buyer_008",
+    "productId": null,
+    "text": "Okay, Kuching different timing then?",
+    "at": "2026-11-24T02:58:51Z"
+  },
+  {
+    "id": "message_015_01",
+    "enquiryId": "enquiry_015",
+    "customerId": "buyer_015",
+    "productId": "thermal_duo",
+    "text": "Both charcoal in the photo. Can you pack the second one blue instead?",
+    "at": "2026-11-24T04:01:36Z"
+  },
+  {
+    "id": "message_015_02",
+    "enquiryId": "enquiry_015",
+    "customerId": "buyer_015",
+    "productId": "thermal_duo",
+    "text": "Navy works. Is it an extra charge at checkout?",
+    "at": "2026-11-24T04:03:46Z"
+  },
+  {
+    "id": "message_001_01",
+    "enquiryId": "enquiry_001",
+    "customerId": "buyer_001",
+    "productId": "thermal_top",
+    "text": "I'm flying from KL to Seoul in January. Can I walk around wearing the crew top and jeans?",
+    "at": "2026-11-24T10:41:41Z"
+  },
+  {
+    "id": "message_001_02",
+    "enquiryId": "enquiry_001",
+    "customerId": "buyer_001",
+    "productId": "thermal_top",
+    "text": "Light as in thin fabric, or light warmth? I already have a windbreaker.",
+    "at": "2026-11-24T10:42:58Z"
+  },
+  {
+    "id": "message_060_01",
+    "enquiryId": "enquiry_060",
+    "customerId": "buyer_060",
+    "productId": "touchscreen_gloves",
+    "text": "Will the little finger work for tapping a screen?",
+    "at": "2026-11-24T10:59:15Z"
+  },
+  {
+    "id": "message_046_01",
+    "enquiryId": "enquiry_046",
+    "customerId": "buyer_046",
+    "productId": "thermal_turtleneck",
+    "text": "Is navy an option for one turtleneck on its own?",
+    "at": "2026-11-25T01:29:52Z"
+  },
+  {
+    "id": "message_019_01",
+    "enquiryId": "enquiry_019",
+    "customerId": "buyer_019",
+    "productId": "thermal_duo",
+    "text": "I need two colours so my laundry doesn't get mixed up. Can the Duo come that way?",
+    "at": "2026-11-25T02:11:53Z"
+  },
+  {
+    "id": "message_054_01",
+    "enquiryId": "enquiry_054",
+    "customerId": "buyer_054",
+    "productId": "hand_warmers",
+    "text": "Can I reuse a hand warmer from this box the next day?",
+    "at": "2026-11-25T06:03:49Z"
+  },
+  {
+    "id": "message_011_01",
+    "enquiryId": "enquiry_011",
+    "customerId": "buyer_011",
+    "productId": "thermal_duo",
+    "text": "Can I change just the second top colour without changing the RM89 price?",
+    "at": "2026-11-26T01:08:00Z"
+  },
+  {
+    "id": "message_011_02",
+    "enquiryId": "enquiry_011",
+    "customerId": "buyer_011",
+    "productId": "thermal_duo",
+    "text": "Keep first one charcoal ya, that's the one for my brother.",
+    "at": "2026-11-26T01:10:06Z"
+  },
+  {
+    "id": "message_047_01",
+    "enquiryId": "enquiry_047",
+    "customerId": "buyer_047",
+    "productId": "layer_duo",
+    "text": "Layer Duo has two different grades? Need one for the plane and one for outside.",
+    "at": "2026-11-26T03:03:53Z"
+  },
+  {
+    "id": "message_014_01",
+    "enquiryId": "enquiry_014",
+    "customerId": "buyer_014",
+    "productId": "head_to_toe",
+    "text": "Head to toe tu termasuk jaket sekali? Nak beli satu set terus.",
+    "at": "2026-11-26T03:06:45Z"
+  },
+  {
+    "id": "message_021_01",
+    "enquiryId": "enquiry_021",
+    "customerId": "buyer_021",
+    "productId": "fleece_leggings",
+    "text": "Can I collect the leggings after work at seven?",
+    "at": "2026-11-26T04:36:08Z"
+  },
+  {
+    "id": "message_021_02",
+    "enquiryId": "enquiry_021",
+    "customerId": "buyer_021",
+    "productId": "fleece_leggings",
+    "text": "Is Saturday pickup any later?",
+    "at": "2026-11-26T04:39:24Z"
+  },
+  {
+    "id": "message_021_03",
+    "enquiryId": "enquiry_021",
+    "customerId": "buyer_021",
+    "productId": "fleece_leggings",
+    "text": "Could come at eleven on Saturday instead?",
+    "at": "2026-11-26T04:42:15Z"
+  },
+  {
+    "id": "message_021_04",
+    "enquiryId": "enquiry_021",
+    "customerId": "buyer_021",
+    "productId": "fleece_leggings",
+    "text": "Need to wait for your message before I come?",
+    "at": "2026-11-26T04:43:59Z"
+  },
+  {
+    "id": "message_021_05",
+    "enquiryId": "enquiry_021",
+    "customerId": "buyer_021",
+    "productId": "fleece_leggings",
+    "text": "Even if I selected pickup already, wait for confirmation ya?",
+    "at": "2026-11-26T04:45:58Z"
+  },
+  {
+    "id": "message_037_01",
+    "enquiryId": "enquiry_037",
+    "customerId": "buyer_037",
+    "productId": "thermal_top",
+    "text": "Does the crew top need anything over it when it's cold? The description just mentions packing.",
+    "at": "2026-11-27T06:13:18Z"
+  },
+  {
+    "id": "message_017_01",
+    "enquiryId": "enquiry_017",
+    "customerId": "buyer_017",
+    "productId": null,
+    "text": "Do you sell snow boots in kids sizes?",
+    "at": "2026-11-27T07:11:05Z"
+  },
+  {
+    "id": "message_002_01",
+    "enquiryId": "enquiry_002",
+    "customerId": "buyer_002",
+    "productId": "head_to_toe",
+    "text": "Head-to-Toe sounds like my whole outfit. Which jacket colour comes in the set?",
+    "at": "2026-11-27T09:51:24Z"
+  },
+  {
+    "id": "message_002_02",
+    "enquiryId": "enquiry_002",
+    "customerId": "buyer_002",
+    "productId": "head_to_toe",
+    "text": "Ah, so the RM199 covers the inner layers and accessories only?",
+    "at": "2026-11-27T09:52:26Z"
+  },
+  {
+    "id": "message_039_01",
+    "enquiryId": "enquiry_039",
+    "customerId": "buyer_039",
+    "productId": "legs_warm_set",
+    "text": "Legs Warm comes with ankle socks or knee-high ones?",
+    "at": "2026-11-27T10:32:05Z"
+  },
+  {
+    "id": "message_042_01",
+    "enquiryId": "enquiry_042",
+    "customerId": "buyer_042",
+    "productId": null,
+    "text": "Where exactly is pickup, KL or Puchong?",
+    "at": "2026-11-27T11:02:34Z"
+  },
+  {
+    "id": "message_051_01",
+    "enquiryId": "enquiry_051",
+    "customerId": "buyer_051",
+    "productId": "thermal_duo",
+    "text": "Nak satu navy dalam pek dua helai, perlu beli loose ke?",
+    "at": "2026-11-28T01:44:46Z"
+  },
+  {
+    "id": "message_031_01",
+    "enquiryId": "enquiry_031",
+    "customerId": "buyer_031",
+    "productId": "thermal_duo",
+    "text": "My sister wants navy and I want the normal charcoal. Which colour should I pick for the Duo?",
+    "at": "2026-11-28T02:58:09Z"
+  },
+  {
+    "id": "message_044_01",
+    "enquiryId": "enquiry_044",
+    "customerId": "buyer_044",
+    "productId": "thermal_long_johns",
+    "text": "Long john waistband to ankle, or are these shorts?",
+    "at": "2026-11-28T08:45:41Z"
+  },
+  {
+    "id": "message_038_01",
+    "enquiryId": "enquiry_038",
+    "customerId": "buyer_038",
+    "productId": "head_to_toe",
+    "text": "My cart has the six-piece set only. Can I cross a jacket off my packing list?",
+    "at": "2026-11-28T12:00:11Z"
+  },
+  {
+    "id": "message_034_01",
+    "enquiryId": "enquiry_034",
+    "customerId": "buyer_034",
+    "productId": "neck_warmer",
+    "text": "If I buy two neck warmers and a beanie boleh bundle price?",
+    "at": "2026-11-29T01:23:14Z"
+  },
+  {
+    "id": "message_059_01",
+    "enquiryId": "enquiry_059",
+    "customerId": "buyer_059",
+    "productId": null,
+    "text": "Sabah shipping five to eight days means working days, right?",
+    "at": "2026-11-29T02:16:48Z"
+  },
+  {
+    "id": "message_027_01",
+    "enquiryId": "enquiry_027",
+    "customerId": "buyer_027",
+    "productId": "thermal_top",
+    "text": "For outdoor night markets should I wear this as my only top?",
+    "at": "2026-11-29T03:02:11Z"
+  },
+  {
+    "id": "message_007_01",
+    "enquiryId": "enquiry_007",
+    "customerId": "buyer_007",
+    "productId": "thermal_duo",
+    "text": "Two turtlenecks, both same shade ah? Want charcoal plus navy if possible.",
+    "at": "2026-11-29T07:44:51Z"
+  },
+  {
+    "id": "message_053_01",
+    "enquiryId": "enquiry_053",
+    "customerId": "buyer_053",
+    "productId": null,
+    "text": "Any ski trousers with a bib, the kind with shoulder straps?",
+    "at": "2026-11-29T08:39:09Z"
+  },
+  {
+    "id": "message_028_01",
+    "enquiryId": "enquiry_028",
+    "customerId": "buyer_028",
+    "productId": "head_to_toe",
+    "text": "There are six things in the winter set. Is one a fleece jacket or do I need to order it too?",
+    "at": "2026-11-29T11:49:26Z"
+  },
+  {
+    "id": "message_028_02",
+    "enquiryId": "enquiry_028",
+    "customerId": "buyer_028",
+    "productId": "head_to_toe",
+    "text": "Is there something for my hands though?",
+    "at": "2026-11-29T11:50:27Z"
+  },
+  {
+    "id": "message_024_01",
+    "enquiryId": "enquiry_024",
+    "customerId": "buyer_024",
+    "productId": "head_to_toe",
+    "text": "When you call this Head-to-Toe do you mean it also has the coat for outside?",
+    "at": "2026-11-29T11:57:41Z"
+  }
+]

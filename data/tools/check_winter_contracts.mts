@@ -1,0 +1,41 @@
+// Run with tsx and server/tsconfig.json to use the app's module and decorator settings.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import ts from 'typescript';
+import { PackService } from '../../server/src/common/pack.service.js';
+
+process.env.SHLOOP_PACK = 'winter_demo';
+const pack = new PackService().load();
+const data = resolve(import.meta.dirname, '..');
+const contractsDir = resolve(data, '../server/src/contracts');
+const source = [
+  "import type { Store, Product, Policy, Rules } from './domain.js';",
+  "import type { Message, Topic } from './enquiry.js';",
+  "import type { ShopEvent } from './experiment.js';",
+];
+
+for (const [key, type] of Object.entries({
+  store: 'Store', products: 'Product[]', policies: 'Policy[]', rules: 'Rules', messages: 'Message[]',
+})) {
+  const literal = readFileSync(resolve(data, 'packs/winter_demo', key + '.json'), 'utf8');
+  assert.deepEqual(pack[key as keyof typeof pack], JSON.parse(literal));
+  source.push('(' + literal + ') satisfies ' + type + ';');
+}
+const events = readFileSync(resolve(data, 'replay/winter_demo/events.jsonl'), 'utf8').trimEnd();
+for (const event of events.split('\n')) source.push('(' + event + ') satisfies ShopEvent;');
+const labels = JSON.parse(readFileSync(resolve(data, '_truth/winter_demo/labels.json'), 'utf8'));
+for (const topic of new Set(labels.map((l: {topic: string}) => l.topic))) {
+  source.push(JSON.stringify(topic) + ' satisfies Topic;');
+}
+
+// Use a virtual file in the contracts directory so imports resolve against this checkout.
+const file = resolve(contractsDir, 'winter-demo-check.mts');
+const options = { module: ts.ModuleKind.NodeNext, strict: true, skipLibCheck: true, noEmit: true, types: [] };
+const host = ts.createCompilerHost(options);
+const read = host.readFile.bind(host);
+const contents = source.join('\n');
+host.readFile = path => path === file ? contents : read(path);
+const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram([file], options, host));
+assert.deepEqual(diagnostics.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')), []);
+console.log('Demo loader, store, products, policies, rules, messages, events and topic contracts passed.');

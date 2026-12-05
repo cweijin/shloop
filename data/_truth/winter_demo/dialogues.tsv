@@ -1,0 +1,78 @@
+thread	sku	case	buyer	seller
+01	W01	warmth	I'm flying from KL to Seoul in January. Can I walk around wearing the crew top and jeans?	Use it as a light base layer. Add a mid layer and a jacket outdoors.
+01	W01	warmth	Light as in thin fabric, or light warmth? I already have a windbreaker.	Light warmth. For cold days plan a mid layer as well as an outer jacket.
+02	B04	contents	Head-to-Toe sounds like my whole outfit. Which jacket colour comes in the set?	The jacket is a separate item. The six pieces are a top, leggings, beanie, gloves, socks and neck warmer.
+02	B04	contents	Ah, so the RM199 covers the inner layers and accessories only?	Yes, those six pieces are included in RM199.
+03	B01	colour	For Thermal Duo can one top be navy? My dad and I keep mixing ours up.	Yes. The first stays charcoal and we can pack the second in navy.
+03	B01	colour	How do I choose that? I only see the size buttons.	Tell us before packing. The current page only shows the default colour.
+04	W06	ordinary	The RM15 on the socks page is for one pair right?	Yes, one pair of ankle socks.
+05	W01	warmth	Does the crew neck go straight on the skin or is it supposed to replace my fleece?	Next to the skin. Keep the fleece as your mid layer.
+05	W01	warmth	I'll be on and off heated trains. This is the lighter one then?	Yes, the crew is our Light base layer.
+06	B04	contents	Is the packable down jacket that's on the shop page inside the Head-to-Toe set?	It is sold separately. The set includes the turtleneck, leggings and four accessories.
+07	B01	colour	Two turtlenecks, both same shade ah? Want charcoal plus navy if possible.	We can switch the second to navy and keep the first charcoal.
+08	-	delivery	The delivery estimate starts when I pay or when you send it out?	Count from dispatch. For Peninsular Malaysia allow two to four working days.
+08	-	delivery	Okay, Kuching different timing then?	Yes, five to eight working days from dispatch.
+09	B04	contents	I can see jacket photos elsewhere. Is there an outer layer in that RM199 gift bag?	No jacket in the bag. It has a thermal top, leggings, beanie, gloves, crew socks and neck warmer.
+09	B04	contents	Thanks, I need to budget for the outer separately then?	Yes, price the jacket separately.
+10	W01	warmth	Nak pakai crew ni kat luar masa winter. Kena tambah jaket lagi ke?	Ya. Ini lapisan asas ringan. Tambah mid layer dan jaket bila cuaca sejuk.
+11	B01	colour	Can I change just the second top colour without changing the RM89 price?	Yes, navy for the second top is the same price.
+11	B01	colour	Keep first one charcoal ya, that's the one for my brother.	Yes, the first top stays charcoal.
+12	W09	offer	Any set price if I take the beanie and the neck warmer together?	That combination is sold at the two listed prices. A new set price needs approval.
+13	W01	warmth	Buying for an office trip. Is this top the warm brushed one or the light one?	The crew is Light. The Warm brushed one is the turtleneck.
+13	W01	warmth	So for the walk from the station, still bring my other layers?	Yes, bring a mid layer and jacket for cold outdoor stretches.
+14	B04	contents	Head to toe tu termasuk jaket sekali? Nak beli satu set terus.	Jaket dijual berasingan. Dalam set ada turtleneck, legging, beanie, sarung tangan, stoking dan neck warmer.
+15	B01	colour	Both charcoal in the photo. Can you pack the second one blue instead?	The second top can be navy. The first is charcoal.
+15	B01	colour	Navy works. Is it an extra charge at checkout?	The change is free.
+16	W10	ordinary	Can I use my phone with the gloves on my index finger?	Yes. The thumb and index fingertips work with touchscreens.
+17	-	missing	Do you sell snow boots in kids sizes?	We do not carry boots.
+18	W01	warmth	Page says flat seams but nothing about warmth. Is this for layering under a jumper?	Yes, this is the Light crew. Wear a jumper or fleece and an outer jacket in the cold.
+19	B01	colour	I need two colours so my laundry doesn't get mixed up. Can the Duo come that way?	One charcoal and one navy is possible. The second top is the one we can change.
+20	B04	contents	If I buy Head-to-Toe and the down jacket am I paying for a jacket twice?	No. The down jacket is separate from the six-piece set.
+21	W04	pickup_repeat	Can I collect the leggings after work at seven?	Puchong collections end at 6 pm.
+21	W04	pickup_repeat	Is Saturday pickup any later?	Saturday has the same noon to 6 pm hours.
+21	W04	pickup_repeat	Could come at eleven on Saturday instead?	The pickup window starts at noon.
+21	W04	pickup_repeat	Need to wait for your message before I come?	Yes, come after the ready message.
+21	W04	pickup_repeat	Even if I selected pickup already, wait for confirmation ya?	Yes, the ready message confirms you can collect.
+22	B01	colour	Boleh tukar warna satu helai dalam Thermal Duo? Lagi satu nak kekal charcoal.	Boleh. Helai kedua boleh pilih navy tanpa caj.
+23	W01	warmth	How warm is this one if I'm walking a lot? I can't tell which thermal grade it is.	It is the Light grade for active days. Add other layers when it is cold.
+23	W01	warmth	And the charcoal turtleneck is a different grade?	Yes, the turtleneck is Warm grade.
+24	B04	contents	When you call this Head-to-Toe do you mean it also has the coat for outside?	The coat is separate. The set includes the base layers and four accessories.
+25	W07	ordinary	Crew sock tinggi sampai mana ya?	Bawah betis, satu pasang setiap pek.
+26	B01	colour	Can the twin pack be mixed, one charcoal one navy? Basket just says charcoal.	Yes, we can pack those two colours. Request navy for the second top.
+26	B01	colour	Same total as the two charcoal version?	Yes, both combinations are RM89.
+27	W01	warmth	For outdoor night markets should I wear this as my only top?	Use the crew as the layer next to your skin. Add a mid layer and jacket outdoors in the cold.
+28	B04	contents	There are six things in the winter set. Is one a fleece jacket or do I need to order it too?	Order the fleece jacket separately. The upper-body piece in the set is a thermal turtleneck.
+28	B04	ordinary	Is there something for my hands though?	Yes, touchscreen gloves are included.
+29	-	same_day	Does same-day on the site apply everywhere in Selangor?	It needs a confirmed Puchong address and staff confirmation before noon.
+30	W12	ordinary	Box of ten pairs means twenty individual hand warmers?	Yes, ten wrapped pairs.
+31	B01	colour	My sister wants navy and I want the normal charcoal. Which colour should I pick for the Duo?	Leave the first charcoal and request navy for the second one.
+32	W01	warmth	Is the crew meant for active walking or is it your thickest thermal?	It is the light base layer for active days.
+32	W01	warmth	Deciding whether to pack a mid layer as well.	Bring the mid layer and a jacket for cold weather.
+33	B04	contents	Buying a present. If she opens the Head-to-Toe bag will she find a winter jacket inside?	No jacket inside. You get the turtleneck, leggings, beanie, gloves, crew socks and neck warmer.
+34	W11	offer	If I buy two neck warmers and a beanie boleh bundle price?	That combination uses the listed prices. A new bundle price needs approval.
+35	-	missing	Looking for ski goggles as well. Which page are they on?	We do not sell ski goggles.
+36	B01	colour	I want the Warm tops as a set but not two charcoal. Is one navy allowed?	Yes, one navy top is allowed as the second piece.
+37	W01	warmth	Does the crew top need anything over it when it's cold? The description just mentions packing.	It is a light base layer. For the cold, add a mid layer and an outer jacket.
+38	B04	contents	My cart has the six-piece set only. Can I cross a jacket off my packing list?	Keep the jacket on your list. There isn't one in the set.
+39	B02	ordinary	Legs Warm comes with ankle socks or knee-high ones?	Two pairs of ankle socks.
+40	B01	colour	If the second Thermal Duo top is navy, can the first still be charcoal?	Yes. The first stays charcoal whichever you choose for the second.
+41	W03	ordinary	Do these thumb holes come on the longer top only? Looking at W03.	W03 is the hip-length top with thumb holes.
+42	-	pickup	Where exactly is pickup, KL or Puchong?	Choose pickup in Puchong and wait for the ready message before collecting.
+43	W14	ordinary	Does the little pouch in the jacket picture come with it?	Yes, the packing pouch comes with the jacket.
+44	W05	ordinary	Long john waistband to ankle, or are these shorts?	Full length with cuffed ankles.
+45	W08	ordinary	Knee-high socks go over the knee or stop below?	They stop just below the knee.
+46	W02	ordinary	Is navy an option for one turtleneck on its own?	Yes, choose navy or charcoal.
+47	B03	ordinary	Layer Duo has two different grades? Need one for the plane and one for outside.	It contains a Light crew and a Warm turtleneck.
+48	W13	ordinary	Can the fleece jacket go in the washing machine?	Yes, use a cold wash.
+49	W01	warmth	My itinerary is train then hiking. Is this crew a light inner or a heavier one?	The crew is a Light base layer. Carry a mid layer and a jacket for cold stops.
+50	B04	contents	Does Head-to-Toe include that puffer or is the puffer another RM289?	The packable down jacket is separate at RM289.
+51	B01	colour	Nak satu navy dalam pek dua helai, perlu beli loose ke?	Tak perlu. Thermal Duo boleh satu charcoal dan satu navy.
+52	W09	ordinary	Beanie got size dropdown? It's for an adult.	It comes in one adult stretch size.
+53	-	missing	Any ski trousers with a bib, the kind with shoulder straps?	We do not carry ski bibs.
+54	W12	ordinary	Can I reuse a hand warmer from this box the next day?	They are single-use.
+55	B04	contents	Set name threw me. Is the jacket listed on the receipt as part of the RM199?	The RM199 is for the six-piece set. Jackets are sold separately.
+56	B01	colour	Two tops in charcoal is a bit much. Can you swap the colour of top number two only?	Yes. The second can be navy with no extra charge.
+57	W01	warmth	How much warmth does W01 add? I'm deciding between wearing it alone or under my coat.	It is a Light base layer. Use a mid layer and outer jacket in cold weather.
+58	W07	ordinary	Ordering for two people, should I put quantity two for two pairs?	Yes, each unit is one pair.
+59	-	delivery	Sabah shipping five to eight days means working days, right?	Yes, working days after dispatch.
+60	W10	ordinary	Will the little finger work for tapping a screen?	Use the thumb or index finger for the conductive tip.
