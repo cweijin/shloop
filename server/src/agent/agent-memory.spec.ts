@@ -4,19 +4,20 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { fixtures } from '../contracts/fixture-data.js';
 import type { DecisionOutcome, Evaluation, TagResult, VerdictStatus } from '../contracts/index.js';
-import { AgentMemory } from './agent-memory.js';
+import { AgentMemory, isRealBuyer } from './agent-memory.js';
 
 let directory: string;
 let memory: AgentMemory;
 const open = () => new AgentMemory('shop', 1, directory);
 const journal = () => join(directory, 'agent', 'shop.jsonl');
 
-function observe(id: string, arm?: 'A' | 'B') {
-  const message = { ...fixtures.messages[0], id, customerId: 'customer_' + id, productId: 'thermal_top',
-    ...(arm && { experimentId: 'exp_1', arm }) };
+function observe(id: string, arm?: 'A' | 'B', matchedFacts?: string[], customerId = 'customer_' + id, experimentId = 'exp_1',
+  topic: TagResult['topic'] = 'product_description_misleading') {
+  const message = { ...fixtures.messages[0], id, customerId, productId: 'thermal_top', text: 'Question ' + id,
+    ...(arm && { experimentId, arm }) };
   const tag: TagResult = { messageId: id, customerId: message.customerId, productId: message.productId,
-    topic: 'product_description_misleading', confidence: 1 };
-  memory.record({ type: 'messages', observations: [{ message, tags: [tag] }] });
+    topic, confidence: 1 };
+  memory.record({ type: 'messages', observations: [{ message, tags: [tag], matchedFacts }] });
 }
 
 function propose(status: VerdictStatus = 'pass') {
@@ -120,21 +121,176 @@ describe('agent journal', () => {
     expect(restored.active.size).toBe(0);
   });
 
-  it('recovers only whole journal records and keeps retry evidence bounded to the surviving arm', () => {
+  it('keeps every real quote on the first attempt and retry, including held and repeat-customer messages in journal order', () => {
+    observe('origin');
+    const initial = Array.from({ length: 18 }, (_, i) => 'initial_' + i);
+    for (const id of initial) observe(id, undefined, ['care'], 'repeat');
     const { id } = propose();
+    expect(memory.attempts.get(id)?.proposal.trigger.messageIds).toEqual(['origin', ...initial]);
     const experimentId = 'exp_1';
     memory.record({ type: 'started', id, experimentId });
     for (let i = 0; i < 25; i++) observe('control_' + i, 'A');
     observe('discarded', 'B');
+    observe('held');
+    observe('held');
+    expect(memory.counter.counts()[0].customers).toBe(2);
     const final = look(2, true, 'hold');
     memory.record({ type: 'outcome', id, lesson: { experimentId, comparison: final.comparison,
       decision: final.decision, at: '2026-12-05T00:00:00Z' } });
     appendFileSync(journal(), '{"type":"messages"');
     memory = open();
     const [retry] = [...memory.ready.values()];
-    expect(retry.customers).toBe(26);
-    expect(retry.messageIds).toHaveLength(12);
-    expect(retry.messageIds).not.toContain('discarded');
+    expect(retry.customers).toBe(3);
+    expect(retry.messageIds).toEqual(['origin', ...initial, 'held']);
+    expect(memory.counter.counts()[0].customers).toBe(1);
     expect(readFileSync(journal(), 'utf8').endsWith('\n')).toBe(true);
+  });
+
+  it('assigns test demand only to its experiment and arm, including before start and after the decision', () => {
+    for (let i = 0; i < 7; i++) observe('early_' + i, 'A', ['care', 'care']);
+    observe('orphan', 'A', ['size'], 'other', 'exp_other');
+    expect(memory.ready.size).toBe(0);
+    expect(memory.counter.counts()).toEqual([]);
+    const { id } = propose();
+    memory.record({ type: 'started', id, experimentId: 'exp_1' });
+    observe('treatment', 'B', ['material', 'size']);
+    observe('treatment', 'B', ['material', 'size']);
+    const final = look(2, true, 'promote');
+    memory.record({ type: 'outcome', id, lesson: { experimentId: 'exp_1', comparison: final.comparison,
+      decision: final.decision, at: '2026-12-05T00:00:00Z' } });
+    observe('late', 'A', ['warmth']);
+    memory = open();
+    expect(memory.ready.size).toBe(0);
+    expect(memory.counter.counts()).toEqual([]);
+    const residuals = memory.attempts.get(id)!.residuals!;
+    expect(Object.keys(residuals)).toEqual(['exp_1']);
+    expect(residuals.exp_1.A).toMatchObject({ count: 8, factCounts: { care: 7, warmth: 1 } });
+    expect(residuals.exp_1.B).toMatchObject({ count: 1, factCounts: { material: 1, size: 1 } });
+    expect(memory.retryResiduals('exp_1', 'A', 100)).toHaveLength(5);
+    expect(memory.retryResiduals('exp_1', 'A').some(s => s.messageId === 'late')).toBe(true);
+    expect(memory.attempts.get(id)!.proposal.trigger.messageIds).toEqual(['origin']);
+  });
+
+  it('recognizes exact unassigned simulator tracking sessions while keeping similarly named real buyers', () => {
+    const base = { ...fixtures.messages[0], productId: 'thermal_top', experimentId: null, arm: null };
+    function tracking(id: string, customerId: string, enquiryId = customerId) {
+      const message = { ...base, id, customerId, enquiryId };
+      memory.record({ type: 'messages', observations: [{ message, matchedFacts: ['warmth'], tags: [{
+        messageId: id, customerId, productId: message.productId, topic: 'product_description_misleading', confidence: 1 }] }] });
+      return message;
+    }
+    expect(isRealBuyer(tracking('event_plain', 'sim_1_43'))).toBe(false);
+    expect(isRealBuyer(tracking('event_left', 'sim_neg_12_345_left'))).toBe(false);
+    expect(isRealBuyer(tracking('event_right', 'sim_100_0_right'))).toBe(false);
+    expect(memory.counter.counts()).toEqual([]);
+    expect(memory.ready.size).toBe(0);
+    expect(isRealBuyer(tracking('direct_message', 'sim_1_43'))).toBe(true);
+    expect(isRealBuyer(tracking('event_similar', 'sim_100_0_right_extra'))).toBe(true);
+    expect(isRealBuyer(tracking('event_different', 'sim_1_43', 'real_enquiry'))).toBe(true);
+    const [trigger] = [...memory.ready.values()];
+    expect(trigger.messageIds).toEqual(['direct_message', 'event_similar', 'event_different']);
+    expect(trigger.customers).toBe(2);
+    memory.record({ type: 'blocked', state: { trigger, status: 'exhausted', reason: 'No alternative.', coveredFacts: [], catalogSignature: 'v0' } });
+    tracking('event_unassigned', 'sim_neg_2_9');
+    const restored = open();
+    expect(restored.messages.size).toBe(7);
+    expect(restored.ready.size).toBe(0);
+    expect([...restored.blocked.values()][0].trigger.messageIds).toEqual(trigger.messageIds);
+  });
+
+  it('parks exhaustion until a novel real fact or a changed catalog signature reopens the original evidence', () => {
+    observe('first', undefined, ['care']);
+    const [trigger] = [...memory.ready.values()];
+    const state = { trigger, status: 'exhausted' as const, reason: 'No supported alternative.',
+      coveredFacts: ['care'], catalogSignature: 'catalog_a' };
+    memory.record({ type: 'blocked', state });
+    observe('repeat', undefined, ['care']);
+    observe('test', 'B', ['warmth']);
+    memory.reconsider(() => 'catalog_a');
+    memory = new AgentMemory('shop', 5, directory);
+    expect(memory.blocked.size).toBe(1);
+    expect(memory.ready.size).toBe(0);
+    observe('new', undefined, ['warmth']);
+    expect([...memory.ready.values()][0]).toMatchObject({ id: trigger.id, messageIds: ['first', 'repeat', 'new'] });
+    memory.record({ type: 'blocked', state: { ...state, trigger: [...memory.ready.values()][0], coveredFacts: ['care', 'warmth'] } });
+    memory.reconsider(() => 'catalog_b');
+    memory.reconsider(() => 'catalog_b');
+    memory = open();
+    expect(memory.blocked.size).toBe(0);
+    expect(memory.attempts.size).toBe(0);
+    expect([...memory.ready.values()][0].id).toBe(trigger.id);
+    const records = readFileSync(journal(), 'utf8').trim().split('\n').map(line => JSON.parse(line).type);
+    expect(records.filter(t => t === 'reopened')).toHaveLength(1);
+  });
+
+  it('keeps not_measurable visible and reopens only when the baseline predicate changes', () => {
+    observe('first', undefined, ['care']);
+    const [trigger] = [...memory.ready.values()];
+    memory.record({ type: 'blocked', state: { trigger, status: 'not_measurable', reason: 'No observed baseline.',
+      coveredFacts: ['care'], catalogSignature: 'initial' } });
+    observe('material', undefined, ['material']);
+    memory.reconsider(() => 'new_catalog', () => false);
+    memory = open();
+    expect([...memory.blocked.values()][0].trigger.messageIds).toEqual(['first', 'material']);
+    expect(memory.ready.size).toBe(0);
+    memory.reconsider(() => 'new_catalog', state => state.status === 'not_measurable');
+    expect([...open().ready.values()][0]).toMatchObject({ id: trigger.id, messageIds: ['first', 'material'] });
+  });
+
+  it('wakes an exhausted description from a new grounded neutral buyer enquiry without voting', () => {
+    const proposal = propose();
+    const experimentId = 'exp_1';
+    memory.record({ type: 'started', id: proposal.id, experimentId });
+    const final = look(2, true, 'hold');
+    memory.record({ type: 'outcome', id: proposal.id, lesson: { experimentId, comparison: final.comparison,
+      decision: final.decision, at: '2026-12-05T00:00:00Z' } });
+    const [trigger] = [...memory.ready.values()];
+    memory.record({ type: 'blocked', state: { trigger, status: 'exhausted', reason: 'No alternative.',
+      coveredFacts: ['care'], catalogSignature: 'v0' } });
+    observe('neutral_test', 'B', ['warmth'], 'sim', experimentId, 'none');
+    observe('same', undefined, ['care'], 'second', '', 'none');
+    expect(memory.ready.size).toBe(0);
+    observe('new', undefined, ['material'], 'third', '', 'none');
+    expect(memory.counter.counts()).toEqual([]);
+    // Threshold can fire again after release. It must not replace the reopened issue's identity.
+    observe('real_actionable', undefined, ['material']);
+    const [retry] = [...open().ready.values()];
+    expect(retry).toMatchObject({ id: trigger.id, customers: 2, messageIds: ['origin', 'new', 'real_actionable'] });
+  });
+
+  it('cannot schedule a pre-upgrade simulated-only issue after restoring its final hold', () => {
+    for (let i = 0; i < 8; i++) observe('simulated_' + i, 'A');
+    const trigger = { ...fixtures.proposal.proposal.trigger, productId: 'thermal_top',
+      topic: 'product_description_misleading' as const, customers: 8, messageIds: ['simulated_1'] };
+    const proposal = { ...fixtures.proposal.proposal, trigger };
+    const { id } = proposal;
+    const experimentId = 'exp_1';
+    const result = look(2, true, 'hold');
+    const legacy = [{ type: 'attempt', row: { proposal, baseVersion: 'v0', verdict: { proposalId: id, status: 'pass', violations: [] } } },
+      { type: 'started', id, experimentId }, { type: 'outcome', id, lesson: { experimentId, decision: result.decision,
+        comparison: result.comparison, at: '2026-12-05T00:00:00Z' } }];
+    appendFileSync(journal(), legacy.map(row => JSON.stringify(row)).join('\n') + '\n');
+    memory = open();
+    expect(memory.realTrigger(trigger)).toMatchObject({ customers: 0, messageIds: [] });
+    expect(memory.ready.size).toBe(0);
+    expect(memory.blocked.size).toBe(0);
+    expect(memory.counter.counts()).toEqual([]);
+    expect(memory.attempts.get(id)?.lesson?.decision.outcome).toBe('hold');
+  });
+
+  it('restores an old empty rejection as an exhausted issue and establishes its missing catalog baseline once', () => {
+    observe('real');
+    const [trigger] = [...memory.ready.values()];
+    const proposal = { ...fixtures.proposal.proposal, trigger, patches: [] };
+    const row = { proposal, baseVersion: 'v0', verdict: { proposalId: proposal.id, status: 'fail' as const, violations: ['Exhausted'] } };
+    expect(() => memory.record({ type: 'attempt', row })).toThrow('requires a proposed change');
+    appendFileSync(journal(), JSON.stringify({ type: 'attempt', row }) + '\n');
+    memory = open();
+    expect(memory.attempts.size).toBe(0);
+    expect([...memory.blocked.values()][0].status).toBe('exhausted');
+    memory.reconsider(() => 'first_catalog');
+    expect(open().ready.size).toBe(0);
+    memory.reconsider(() => 'updated_catalog');
+    expect([...open().ready.values()][0].id).toBe(trigger.id);
   });
 });
