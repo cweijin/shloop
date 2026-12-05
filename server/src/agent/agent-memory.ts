@@ -2,6 +2,20 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync } fro
 import { dirname, resolve } from 'node:path';
 import type { Arm, Comparison, Decision, Evaluation, Message, Proposal, TagResult, Trigger, Verdict } from '../contracts/index.js';
 import { issueKey, TriggerCounter } from './logic/trigger.js';
+import type { Measurement } from './logic/measurability.js';
+
+export interface ResidualSample { messageId: string; quote: string; matchedFacts: string[] }
+export interface ArmResiduals { count: number; factCounts: Record<string, number>; samples: ResidualSample[] }
+type Residuals = Record<Arm, ArmResiduals>;
+
+export interface BlockedIssue {
+  trigger: Trigger;
+  status: 'exhausted' | 'not_measurable';
+  reason: string;
+  coveredFacts: string[];
+  catalogSignature: string;
+  measurement?: Measurement;
+}
 
 export interface Lesson {
   experimentId: string;
@@ -25,12 +39,22 @@ export interface Attempt {
   experimentId?: string;
   planner?: 'model' | 'catalog' | 'catalog_after_error';
   evaluations?: (Evaluation & { experimentId: string })[];
+  measurement?: Measurement;
+  residuals?: Record<string, Residuals>;
   lesson?: Lesson;
 }
 
-interface Observation { message: Message; tags: TagResult[] }
+export interface Observation {
+  message: Message;
+  tags: TagResult[];
+  matchedFacts?: string[];
+  factsByIssue?: Record<string, string[]>;
+}
 type Change =
   | { type: 'messages'; observations: Observation[] }
+  | { type: 'blocked'; state: BlockedIssue }
+  | { type: 'catalog_baseline'; trigger: Trigger; signature: string }
+  | { type: 'reopened'; trigger: Trigger }
   | { type: 'attempt'; row: Attempt }
   | { type: 'started'; id: string; experimentId: string }
   | { type: 'evaluated'; id: string; experimentId: string; evaluation: Evaluation }
@@ -38,21 +62,32 @@ type Change =
   | { type: 'outcome'; id: string; lesson: Lesson };
 
 const keyOf = (trigger: Trigger) => issueKey(trigger.productId, trigger.topic);
+export function isRealBuyer(m: Message): boolean {
+  if (m.experimentId != null || m.arm != null) return false;
+  // Tracking sets customer and enquiry to the same simulator session. A similar customer name alone is insufficient.
+  const simulated = m.id.startsWith('event_') && m.customerId === m.enquiryId &&
+    /^sim_(?:neg_)?\d+_\d+(?:_(?:left|right))?$/.test(m.enquiryId);
+  return !simulated;
+}
+const conversationOf = (m: Message) => JSON.stringify([m.customerId, m.enquiryId, m.experimentId ?? null, m.arm ?? null, isRealBuyer(m)]);
+const newArm = (): ArmResiduals => ({ count: 0, factCounts: Object.create(null), samples: [] });
 
 export class AgentMemory {
   readonly counter: TriggerCounter;
   readonly attempts = new Map<string, Attempt>();
   readonly active = new Map<string, Attempt>();
   readonly ready = new Map<string, Trigger>();
+  readonly blocked = new Map<string, BlockedIssue>();
   readonly messages = new Map<string, Observation>();
   private readonly byIssue = new Map<string, Attempt[]>();
   private readonly recent = new Map<string, Message[]>();
   private readonly held = new Map<string, TagResult[]>();
   private readonly experiments = new Map<string, string>();
-  private readonly liveArm = new Map<string, Arm>();
+  private readonly residuals = new Map<string, Residuals>();
+  private readonly real = new Map<string, { ids: Set<string>; customers: Set<string> }>();
   private readonly file: string;
 
-  constructor(storeId: string, threshold: number, stateDir = process.env.SHLOOP_STATE_DIR ?? resolve(import.meta.dirname, '../../../state')) {
+  constructor(storeId: string, private readonly threshold: number, stateDir = process.env.SHLOOP_STATE_DIR ?? resolve(import.meta.dirname, '../../../state')) {
     this.counter = new TriggerCounter(threshold);
     this.file = resolve(stateDir, 'agent', encodeURIComponent(storeId) + '.jsonl');
     if (!existsSync(this.file)) return;
@@ -71,6 +106,7 @@ export class AgentMemory {
       if (!observations.length) return;
       change = { type: 'messages', observations };
     } else if (!this.accepts(change)) return;
+    if (change.type === 'attempt' && !change.row.proposal.patches.length) throw new Error('An attempt requires a proposed change');
     // The evaluator mutates its experiment between looks. The journal and in-memory history must share the same snapshot.
     const line = JSON.stringify(change);
     mkdirSync(dirname(this.file), { recursive: true });
@@ -82,6 +118,11 @@ export class AgentMemory {
     const saved = JSON.parse(line) as Change | { type: 'measured' } | { type: 'verdict'; id: string; verdict: Verdict };
     // Superseded journals also contained provisional measurements and manual decisions. Neither starts a trial on replay.
     if (saved.type === 'measured') return;
+    if (saved.type === 'blocked') {
+      // A persisted stop remains authoritative if the configured customer threshold changes on restart.
+      this.apply(saved);
+      return;
+    }
     if (saved.type === 'verdict') {
       const row = this.attempts.get(saved.id);
       if (row && !row.lesson) {
@@ -92,10 +133,31 @@ export class AgentMemory {
       }
       return;
     }
+    // Earlier versions reported exhausted candidates as a rejected proposal with no patches.
+    if (saved.type === 'attempt' && saved.row.verdict.status === 'fail' && !saved.row.proposal.patches.length) {
+      const trigger = this.realTrigger(saved.row.proposal.trigger);
+      const key = keyOf(trigger);
+      if (trigger.customers >= this.threshold) {
+        const facts = trigger.messageIds.flatMap(id => {
+          const observation = this.messages.get(id)!;
+          return observation.factsByIssue?.[key] ?? observation.matchedFacts ?? [];
+        });
+        this.apply({ type: 'blocked', state: { trigger, status: 'exhausted',
+          reason: saved.row.verdict.violations.join(' ') || 'No untried candidate remained.',
+          coveredFacts: [...new Set(facts)], catalogSignature: '' } });
+      }
+      return;
+    }
     if (saved.type === 'messages' || this.accepts(saved)) this.apply(saved);
   }
 
   private accepts(change: Exclude<Change, { type: 'messages' }>): boolean {
+    if (change.type === 'blocked') return this.ready.get(keyOf(change.state.trigger))?.id === change.state.trigger.id;
+    if (change.type === 'catalog_baseline') {
+      const state = this.blocked.get(keyOf(change.trigger));
+      return state?.trigger.id === change.trigger.id && state.catalogSignature === '' && !!change.signature;
+    }
+    if (change.type === 'reopened') return this.blocked.get(keyOf(change.trigger))?.trigger.id === change.trigger.id;
     if (change.type === 'attempt') return !this.attempts.has(change.row.proposal.id);
     const row = this.attempts.get(change.id);
     if (!row) throw new Error('Unknown attempt in agent memory');
@@ -109,58 +171,153 @@ export class AgentMemory {
   }
 
   context(message: Message): Message[] {
-    return this.recent.get(JSON.stringify([message.customerId, message.enquiryId])) ?? [];
+    return this.recent.get(conversationOf(message)) ?? [];
   }
 
   history(trigger: Trigger): Attempt[] { return this.byIssue.get(keyOf(trigger)) ?? []; }
 
+  realTrigger(trigger: Trigger): Trigger {
+    const evidence = this.real.get(keyOf(trigger));
+    return { ...trigger, customers: evidence?.customers.size ?? 0, messageIds: [...(evidence?.ids ?? [])] };
+  }
+
+  retryResiduals(experimentId: string, arm: Arm, limit = 5): ResidualSample[] {
+    if (!this.experiments.has(experimentId)) return [];
+    return structuredClone(this.residuals.get(experimentId)?.[arm].samples.slice(0, Math.max(0, Math.min(5, limit))) ?? []);
+  }
+
+  reconsider(signatureFor: (trigger: Trigger) => string, baselineChanged?: (state: BlockedIssue) => boolean) {
+    for (const state of [...this.blocked.values()]) {
+      const signature = state.status === 'exhausted' ? signatureFor(state.trigger) : undefined;
+      if (signature && !state.catalogSignature) {
+        this.record({ type: 'catalog_baseline', trigger: state.trigger, signature });
+        continue;
+      }
+      const changed = state.status === 'exhausted' ? signature !== state.catalogSignature : baselineChanged?.(state);
+      if (changed) this.record({ type: 'reopened', trigger: state.trigger });
+    }
+  }
+
   private count(tag: TagResult) {
-    const trigger = this.counter.add(tag, this.messages.get(tag.messageId)?.message.text);
-    if (trigger) this.ready.set(keyOf(trigger), trigger);
+    const key = issueKey(tag.productId, tag.topic);
+    const fired = this.counter.add(tag, this.messages.get(tag.messageId)?.message.text);
+    const trigger = this.ready.get(key) ?? fired;
+    if (trigger && !this.blocked.has(key) && !this.active.has(key)) this.ready.set(key, this.realTrigger(trigger));
+  }
+
+  private residual(item: Observation, experimentId: string, arm: Arm) {
+    const trial = this.residuals.get(experimentId) ?? { A: newArm(), B: newArm() };
+    this.residuals.set(experimentId, trial);
+    const owner = this.experiments.get(experimentId);
+    const row = owner && this.attempts.get(owner);
+    if (row) (row.residuals ??= Object.create(null))[experimentId] = trial;
+    const summary = trial[arm];
+    const facts = [...new Set([...(item.matchedFacts ?? []), ...Object.values(item.factsByIssue ?? {}).flat()])];
+    summary.count++;
+    for (const fact of facts) summary.factCounts[fact] = (summary.factCounts[fact] ?? 0) + 1;
+    const sample = { messageId: item.message.id, quote: item.message.text, matchedFacts: facts };
+    const samples = summary.samples;
+    if (samples.some(s => s.quote === sample.quote)) return;
+    if (samples.length < 5) {
+      samples.push(sample);
+      return;
+    }
+    // Prefer a question about a new fact over a second example of facts already represented.
+    if (!facts.some(fact => samples.every(s => !s.matchedFacts.includes(fact)))) return;
+    const redundant = samples.findIndex(s => s.matchedFacts.every(fact =>
+      samples.some(other => other !== s && other.matchedFacts.includes(fact))));
+    if (redundant >= 0) {
+      samples.splice(redundant, 1);
+      samples.push(sample);
+    }
   }
 
   private observe(item: Observation) {
     const { message, tags } = item;
     if (this.messages.has(message.id)) return;
     this.messages.set(message.id, item);
-    const conversation = JSON.stringify([message.customerId, message.enquiryId]);
+    const conversation = conversationOf(message);
     this.recent.set(conversation, [...this.context(message).slice(-5), message]);
+    if (!isRealBuyer(message)) {
+      if (message.experimentId && message.arm) this.residual(item, message.experimentId, message.arm);
+      return;
+    }
+    if (tags.length && tags.every(t => t.topic === 'none')) {
+      const productId = message.productId ?? tags.find(t => t.productId)?.productId;
+      if (productId) {
+        const key = issueKey(productId, 'product_description_misleading');
+        const stop = this.blocked.get(key);
+        const facts = item.factsByIssue?.[key] ?? item.matchedFacts ?? [];
+        if (stop && facts.some(fact => !stop.coveredFacts.includes(fact))) {
+          // A grounded neutral enquiry supplies context for an open issue without becoming a threshold vote.
+          this.real.get(key)?.ids.add(message.id);
+          this.reopen(stop.trigger);
+        }
+      }
+      return;
+    }
+    const observedIssues = new Set<string>();
     for (const tag of tags) {
       if (tag.topic === 'none') continue;
-      const finished = message.experimentId && this.liveArm.get(message.experimentId);
-      if (finished && message.arm && message.arm !== finished) continue;
-      const owner = message.experimentId && this.experiments.get(message.experimentId);
-      const pending = owner && !finished ? this.attempts.get(owner) : this.active.get(issueKey(tag.productId, tag.topic));
-      if (pending && !pending.lesson) {
-        const id = pending.proposal.id;
+      const key = issueKey(tag.productId, tag.topic);
+      if (observedIssues.has(key)) continue;
+      observedIssues.add(key);
+      const real = this.real.get(key) ?? { ids: new Set<string>(), customers: new Set<string>() };
+      real.ids.add(message.id);
+      real.customers.add(message.customerId);
+      this.real.set(key, real);
+      const stop = this.blocked.get(key);
+      if (stop) {
+        stop.trigger = this.realTrigger(stop.trigger);
+        const facts = item.factsByIssue?.[key] ?? item.matchedFacts ?? [];
+        if (stop.status === 'not_measurable' || facts.some(fact => !stop.coveredFacts.includes(fact))) {
+          this.reopen(stop.trigger);
+        }
+      }
+      const id = this.active.get(key)?.proposal.id;
+      if (id) {
         const held = this.held.get(id) ?? [];
         held.push(tag);
         this.held.set(id, held);
-      } else this.count(tag);
+        continue;
+      }
+      this.count(tag);
     }
   }
 
-  private release(row: Attempt, arm: Arm) {
+  private reopen(trigger: Trigger) {
+    const key = keyOf(trigger);
+    this.blocked.delete(key);
+    const real = this.realTrigger(trigger);
+    if (real.customers) this.ready.set(key, real);
+  }
+
+  private release(row: Attempt) {
     const { trigger, id } = row.proposal;
     const key = keyOf(trigger);
     this.active.delete(key);
     this.counter.reset(trigger.productId, trigger.topic);
-    const eligible: string[] = [];
-    for (const tag of this.held.get(id) ?? []) {
-      const input = this.messages.get(tag.messageId)!.message;
-      const surviving = input.experimentId ? this.liveArm.get(input.experimentId) ?? arm : arm;
-      if (!input.arm || input.arm === surviving) {
-        this.count(tag);
-        if (issueKey(tag.productId, tag.topic) === key) eligible.push(tag.messageId);
-      }
-    }
+    for (const tag of this.held.get(id) ?? []) this.count(tag);
     this.held.delete(id);
-    return eligible;
   }
 
   private apply(change: Change) {
     if (change.type === 'messages') {
       for (const item of change.observations) this.observe(item);
+      return;
+    }
+    if (change.type === 'blocked') {
+      const state = { ...change.state, trigger: this.realTrigger(change.state.trigger) };
+      this.ready.delete(keyOf(state.trigger));
+      if (state.trigger.customers) this.blocked.set(keyOf(state.trigger), state);
+      return;
+    }
+    if (change.type === 'reopened') {
+      this.reopen(change.trigger);
+      return;
+    }
+    if (change.type === 'catalog_baseline') {
+      this.blocked.get(keyOf(change.trigger))!.catalogSignature = change.signature;
       return;
     }
     if (change.type === 'attempt') {
@@ -179,10 +336,11 @@ export class AgentMemory {
     const row = this.attempts.get(change.id);
     if (!row) throw new Error('Unknown attempt in agent memory');
     if (change.type === 'started') {
-      if (row.experimentId && row.experimentId !== change.experimentId) this.liveArm.set(row.experimentId, 'A');
       row.experimentId = change.experimentId;
       this.active.set(keyOf(row.proposal.trigger), row);
       this.experiments.set(change.experimentId, change.id);
+      const prior = this.residuals.get(change.experimentId);
+      if (prior) (row.residuals ??= Object.create(null))[change.experimentId] = prior;
     } else if (change.type === 'evaluated') {
       (row.evaluations ??= []).push({ ...change.evaluation, experimentId: change.experimentId });
     } else if (change.type === 'review') {
@@ -196,15 +354,11 @@ export class AgentMemory {
       if (score) row.lesson.improvement = score.metric === 'questionRate'
         ? score.a.questionRate - score.b.questionRate : score.b.cvr - score.a.cvr;
       const { outcome } = change.lesson.decision;
-      const arm = outcome === 'promote' ? 'B' : 'A';
-      this.liveArm.set(change.lesson.experimentId, arm);
-      const eligible = this.release(row, arm);
+      this.release(row);
       if (outcome === 'hold' || outcome === 'demote') {
-        const origin = row.proposal.trigger;
-        const ids = [...new Set([...origin.messageIds, ...eligible])];
-        const customers = new Set(ids.map(id => this.messages.get(id)!.message.customerId));
-        this.ready.set(keyOf(origin), { ...origin, customers: Math.max(origin.customers, customers.size),
-          messageIds: ids.slice(-Math.max(12, origin.messageIds.length)) });
+        const trigger = this.realTrigger(row.proposal.trigger);
+        // A pre-upgrade trial may have been opened entirely by simulated questions.
+        if (trigger.customers >= this.threshold) this.ready.set(keyOf(trigger), trigger);
       }
     }
   }
