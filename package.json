@@ -23,9 +23,9 @@
     "ab:bundle": "npm run ab:bundle -w server --",
     "ab:swap": "npm run ab:swap -w server --",
     "ab:colour": "npm run ab:colour -w server --",
-    "presmoke": "npm run build -w server",
-    "smoke": "node server/scripts/smoke.mjs",
-    "presmoke:hosted": "npm run build -w server",
-    "smoke:hosted": "node server/scripts/smoke.mjs --hosted"
+    "smoke": "node --import tsx server/scripts/smoke.ts",
+    "smoke:hosted": "node --import tsx server/scripts/smoke.ts --hosted",
+    "smoke:split-packs": "node server/scripts/split-pack-smoke.mjs",
+    "smoke:split-packs:hosted": "node server/scripts/split-pack-smoke.mjs --hosted"
   }
 }

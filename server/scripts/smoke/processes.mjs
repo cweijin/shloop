@@ -17,7 +17,7 @@ async function availablePort() {
 
 // Explicit empty values also keep a developer's .env from enabling models in offline runs.
 export function environment(pack, state, hosted) {
-  const env = { ...process.env, SHLOOP_PACK: pack, SHLOOP_STATE_DIR: state, SHLOOP_LLM_MODE: hosted ? 'required' : 'off',
+  const env = { ...process.env, SHLOOP_PACK: pack, SHLOOP_STATE_DIR: state, SHLOOP_MODEL_MODE: hosted ? 'required' : 'off',
     SHLOOP_THRESHOLD: '5', SHLOOP_BUYERS_PER_ARM: '100', LLM_API_KEY: '' };
   if (!hosted) Object.assign(env, { OPENAI_API_KEY: '', CODEX_API_KEY: '' });
   return env;

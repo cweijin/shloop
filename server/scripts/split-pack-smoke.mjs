@@ -12,9 +12,10 @@ const { values } = parseArgs({ options: {
   keep: { type: 'boolean' }, stress: { type: 'boolean' }, help: { type: 'boolean' },
 } });
 if (values.help) {
-  console.log(`npm run smoke -- [--pack winter_train|winter_test|winter_demo|winter_expanded] [--keep] [--stress]
-npm run smoke:hosted -- [same options]
+  console.log(`npm run smoke:split-packs -- [--pack winter_train|winter_test|winter_demo|winter_expanded] [--keep] [--stress]
+npm run smoke:split-packs:hosted -- [same options]
 
+Build the server first with npm run build -w server. These checks include experiment recovery.
 By default each command runs winter_train and winter_test in separate temporary directories.
 --keep saves state and the JSON report in the displayed directory. --stress increases each
 seeded cohort and submits up to eight conversation batches concurrently. Hosted runs require
@@ -30,7 +31,7 @@ if (packs.some(pack => !supported.includes(pack))) throw new Error('Unknown wint
 for (const pack of packs) {
   const state = await mkdtemp(join(tmpdir(), 'shloop-smoke-' + pack + '-'));
   const env = environment(pack, state, values.hosted);
-  const report = { pack, mode: env.SHLOOP_LLM_MODE, seed: { baseline: 42, trial: 43 }, checks: [] };
+  const report = { pack, mode: env.SHLOOP_MODEL_MODE, seed: { baseline: 42, trial: 43 }, checks: [] };
   const started = performance.now();
   let server;
   const api = (...args) => server.request(...args);
@@ -62,7 +63,7 @@ for (const pack of packs) {
     let preflight;
     await check('engine preflight', async () => {
       preflight = await api('/llm/diagnostics');
-      assert.equal(preflight.preflight.mode, env.SHLOOP_LLM_MODE, 'unexpected model mode');
+      assert.equal(preflight.preflight.mode, env.SHLOOP_MODEL_MODE, 'unexpected model mode');
       if (values.hosted) assert.ok(preflight.preflight.keyAvailable && preflight.preflight.codexAvailable, 'hosted engines unavailable');
       return preflight.preflight;
     }).catch(err => { if (values.hosted) throw err; });
@@ -110,6 +111,12 @@ for (const pack of packs) {
       assert.ok(feed.every(row => ids.has(row.message.id)), 'unrecognized turn in buyer feed');
       return { buyerTurns: feed.length };
     }).catch(() => {});
+    // Intake can finish before the planner has enrolled the trial.
+    const planDeadline = Date.now() + 300_000;
+    while ((await api('/agent/engines')).pending > 0) {
+      assert.ok(Date.now() < planDeadline, 'planning deadline exceeded');
+      await delay(120);
+    }
     let testedView;
     const trial = await check('validated proposal and A/B pages', async () => {
       const trial = (await api('/experiments')).find(x => x.status === 'running' && x.proposal.trigger.productId === 'thermal_top');
