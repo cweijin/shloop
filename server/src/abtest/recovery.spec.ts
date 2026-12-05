@@ -113,6 +113,7 @@ it('restores the open first hold and assignments, then replays an interrupted fi
   vi.spyOn(app.get(EventEmitter2), 'emitAsync').mockImplementationOnce(() => new Promise(() => {}));
   await finishLook(first, 2, 'none');
   const final = await trial(first.id);
+  const frozen = structuredClone(app.get(AbtestService).get(first.id));
   expect(final.evaluations?.map(e => [e.look, e.final])).toEqual([[1, false], [2, true]]);
   expect(final).toMatchObject({ status: 'held', decision: { outcome: 'hold' } });
   expect((await history())[0].lesson).toBeUndefined();
@@ -126,7 +127,7 @@ it('restores the open first hold and assignments, then replays an interrupted fi
     instance.get(EventEmitter2).on(EVENTS.experimentDecided, () => new Promise(() => {}));
   });
   await vi.waitFor(async () => expect(await history()).toHaveLength(2));
-  expect(onDecision.mock.calls[0][0]).toEqual({ experiment: final, decision: final.decision });
+  expect(onDecision.mock.calls[0][0]).toEqual({ experiment: frozen, decision: frozen.decision });
   const retried = await history();
   expect(retried[0]).toMatchObject({ experimentId: first.id, lesson: { at: final.finishedAt, decision: final.decision },
     evaluations: [{ look: 1 }, { look: 2 }] });
