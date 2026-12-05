@@ -81,8 +81,10 @@ async function experiment(id: string): Promise<Experiment | null> {
     throw error;
   });
   if (!row) {
-    const saved = (await journal())?.find(attempt => attempt.lesson?.experimentId === id);
-    return saved ? savedExperiment(saved, proposalView(saved.proposal)) : null;
+    const saved = (await journal())?.find(attempt =>
+      attempt.lesson?.experimentId === id || attempt.evaluations?.some(entry => entry.experimentId === id),
+    );
+    return saved ? savedExperiment(saved, proposalView(saved.proposal), id) : null;
   }
   const detail = experimentView(row);
   // Queued experiments have no arm snapshots until they start.
