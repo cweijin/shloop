@@ -4,7 +4,7 @@ import { delimiter, dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { codexVersion, runCodexJson } from './codex-harness.js';
-import { astraTimeoutMs } from './engine-config.js';
+import { astraEffort, astraTimeoutMs } from './engine-config.js';
 
 const schema = { type: 'object', properties: { index: { type: 'integer' } }, required: ['index'], additionalProperties: false };
 const key = 'test-credential';
@@ -15,6 +15,8 @@ beforeEach(async () => {
   vi.stubEnv('PATH', [dir, dirname(process.execPath)].join(delimiter));
   vi.stubEnv('OPENAI_API_KEY', 'unrelated');
   vi.stubEnv('SHLOOP_PRIVATE', 'private-parent-field');
+  vi.stubEnv('SHLOOP_ASTRA_MODEL', undefined);
+  vi.stubEnv('SHLOOP_ASTRA_EFFORT', undefined);
 });
 afterEach(async () => {
   vi.useRealTimers();
@@ -29,6 +31,10 @@ async function binary(body: string) {
 }
 
 describe(runCodexJson.name, () => {
+  it.each(['minimal', 'low', 'medium', 'high', 'xhigh'])('accepts the %s effort setting', level => {
+    vi.stubEnv('SHLOOP_ASTRA_EFFORT', level);
+    expect(astraEffort()).toBe(level);
+  });
   it('provides only a per-run key, isolated directories, schema and a read-only structured request', async () => {
     await binary(`
       const fs = require('node:fs'), path = require('node:path');

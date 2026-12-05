@@ -1,4 +1,5 @@
 import { access, mkdtemp, readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -7,6 +8,7 @@ import type {
   Evaluation, Experiment, Message, Product, Proposal, Rules, ShopEventInput, Store, StoreVersion,
   StoreView, TagResult, Trigger, Verdict
 } from '../src/contracts/index.js';
+import { astraModel, decisionsModel as luna } from '../src/common/engine-config.js';
 import { environment, traffic as shopperCli } from './smoke/processes.mjs';
 import { estimatedCost, validUsage, type Counters } from './smoke/metrics.js';
 import { check, CheckFailed, finishReport, freePort, TestServer } from './smoke/runtime.js';
@@ -36,7 +38,6 @@ const root = resolve(import.meta.dirname, '../..');
 const focus = 'thermal_top';
 const focusKey = focus + '/product_description_misleading';
 const key = (t: Pick<Trigger, 'productId' | 'topic'>) => t.productId + '/' + t.topic;
-const astra = 'gpt-6.2-astra', luna = 'gpt-6-luna';
 const stages = Array.from({ length: 21 }, (_, i) => 'S' + (i + 1));
 const hostedStages = Array.from({ length: 6 }, (_, i) => 'M' + (i + 1));
 const jsonFile = async <T>(path: string): Promise<T> => JSON.parse(await readFile(path, 'utf8')) as T;
@@ -57,6 +58,9 @@ async function run() {
   }
   const pack = values.pack;
   check(pack === 'winter' || pack === 'winter_demo', 'Expected --pack winter or winter_demo');
+  const envPath = join(root, '.env');
+  if (existsSync(envPath)) process.loadEnvFile(envPath);
+  const astra = astraModel();
   const mode = values.hosted ? 'required' : 'off';
   const state = await mkdtemp(join(tmpdir(), 'shloop-smoke-'));
   const server = new TestServer(root, state, await freePort(), pack, mode);

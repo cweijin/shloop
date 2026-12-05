@@ -152,7 +152,12 @@ export class AgentService implements OnApplicationBootstrap {
   private async drain() {
     if (!this.memory.ready.size && !this.memory.blocked.size) return;
     const view = this.store.snapshot();
+    const limit = Number(process.env.SHLOOP_PLAN_TOP ?? 0);
+    if (!Number.isSafeInteger(limit) || limit < 0) throw new Error('SHLOOP_PLAN_TOP must be a nonnegative integer');
+    const ranked = limit ? this.memory.counter.counts().filter(row => row.topic !== 'none').slice(0, limit)
+      .map(row => issueKey(row.productId, row.topic)) : undefined;
     this.memory.reconsider(t => this.catalogSignature(t, view), state => {
+      if (process.env.SHLOOP_MEASURE_GATE === 'off') return true;
       if (state.catalogSignature !== this.catalogSignature(state.trigger, view)) return true;
       const m = state.measurement;
       if (!m) return false;
@@ -165,9 +170,11 @@ export class AgentService implements OnApplicationBootstrap {
         forecast(current, m.targets, m.kind, m.covered, m.questions, m.perArm).measurable;
     });
     const started: Promise<void>[] = [];
-    for (const trigger of this.memory.ready.values()) {
-      const key = issueKey(trigger.productId, trigger.topic);
+    for (const key of ranked ?? this.memory.ready.keys()) {
+      const trigger = this.memory.ready.get(key);
+      if (!trigger) continue;
       if (this.planning.has(key) || this.memory.history(trigger).at(-1)?.lesson?.reviewPending) continue;
+      this.memory.record({ type: 'retry_started', trigger });
       const job = this.makeAttempt(this.memory.realTrigger(trigger)).finally(() => this.planning.delete(key));
       this.planning.set(key, job);
       started.push(job);
@@ -218,9 +225,10 @@ export class AgentService implements OnApplicationBootstrap {
             other.productId === p.productId && other.payload.field === p.payload.field)))) return;
         const perArm = 2 * Number(process.env.SHLOOP_BUYERS_PER_ARM ?? rules.decision.buyersPerArm);
         const measurement = measureProposal(proposal, view, this.events(), perArm);
-        proposal.hypothesis += ' ' + measurement.hypothesis;
+        const gateOff = process.env.SHLOOP_MEASURE_GATE === 'off';
+        if (measurement.sessions || !gateOff) proposal.hypothesis += ' ' + measurement.hypothesis;
         const { verdict } = checked;
-        if (verdict.status === 'pass' && !measurement.measurable) {
+        if (verdict.status === 'pass' && !measurement.measurable && !gateOff) {
           this.memory.record({ type: 'blocked', state: { ...state, engines, status: 'not_measurable', measurement,
             reason: measurement.sessions ? 'Predicted change is below the two-look detection threshold.' : measurement.hypothesis } });
           return;
@@ -263,7 +271,7 @@ export class AgentService implements OnApplicationBootstrap {
           if (!verdict.violations.includes(violation)) verdict.violations.push(violation);
         }
         return { verdict, engine: receipt(this.model.agentRoutes ? 'codex_astra' : 'model', start,
-          this.model.agentRoutes ? astraModel : process.env.LLM_MODEL ?? null) };
+          this.model.agentRoutes ? astraModel() : process.env.LLM_MODEL ?? null) };
       } catch (error) {
         if (required) throw modelError('seller_rules', start, error);
         return { verdict: validateProposal(proposal, view, rules), engine: receipt('catalog_after_error', start) };
@@ -273,7 +281,8 @@ export class AgentService implements OnApplicationBootstrap {
   }
 
   engines() { return { mode: modeOf(this.model), stages: this.counts.stages, fallbacks: this.counts.fallbacks,
-    failures: this.counts.failures, pending: this.planning.size + this.reviews.size }; }
+    failures: this.counts.failures, modelFailedIssues: this.issues().filter(issue => issue.status === 'model_failed').length,
+    pending: this.planning.size + this.reviews.size }; }
   topics() { return this.memory.counter.counts(); }
   questions(source: QuestionSource, limit: number, after?: string) { return this.memory.questions.page(source, limit, after); }
   proposals() { return [...this.memory.attempts.values()].map(({ proposal, verdict }) => ({ proposal, verdict })); }
@@ -381,7 +390,7 @@ export class AgentService implements OnApplicationBootstrap {
       }
     }
     if (!takeaway && !failure) takeaway = lesson.decision.reasons.join(' ');
-    const engine = failure ?? receipt(by, start, by === 'codex_astra' ? astraModel : by === 'model' ? process.env.LLM_MODEL ?? null : null);
+    const engine = failure ?? receipt(by, start, by === 'codex_astra' ? astraModel() : by === 'model' ? process.env.LLM_MODEL ?? null : null);
     this.counts.add('lesson', engine);
     await this.serial(() => this.memory.record({ type: 'review', id: row.proposal.id, takeaway, by, engine, failure }));
   }

@@ -141,6 +141,7 @@ it('records each fallback honestly when both hosted routes are unavailable', asy
 
 it('runs each required buyer classification on Decisions and preserves receipts and measured calibration', async () => {
   vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  vi.stubEnv('SHLOOP_ASTRA_MODEL', 'fixture-astra');
   await agent.ingest(buyers);
   const tags = agent.tags();
   expect(tags).toHaveLength(5);
@@ -148,7 +149,7 @@ it('runs each required buyer classification on Decisions and preserves receipts 
     by: 'openai_decisions', model: 'gpt-6-luna', latencyMs: expect.any(Number),
   });
   const [row] = agent.history();
-  const astra = { by: 'codex_astra', model: 'gpt-6.2-astra', latencyMs: expect.any(Number) };
+  const astra = { by: 'codex_astra', model: 'fixture-astra', latencyMs: expect.any(Number) };
   expect(row.engines).toMatchObject({ planning: astra, seller_rules: astra });
   await evaluateWinner();
   expect(row.lesson).toMatchObject({ reviewedBy: 'codex_astra', model: astra.model, latencyMs: expect.any(Number), takeaway,
@@ -177,6 +178,7 @@ it('journals a safe classification failure once, omits fake tags and identifies 
 
 it.each(['planning', 'seller_rules'] as const)('parks and restores a failed required %s stage without starting a test', async stage => {
   vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  vi.stubEnv('SHLOOP_ASTRA_MODEL', 'fixture-astra');
   json.mockImplementation(async (system, input, options) => {
     const schema = options?.schema?.properties ?? {};
     if (stage === 'planning' && 'index' in schema) return {
@@ -189,11 +191,131 @@ it.each(['planning', 'seller_rules'] as const)('parks and restores a failed requ
   await agent.ingest(buyers);
   await agent.ingest([]);
   expect(agent.history()).toEqual([]);
-  const failure = { status: 'model_failed', failure: { stage, errorClass: 'invalid_response', model: 'gpt-6.2-astra' } };
+  const failure = { status: 'model_failed', failure: { stage, errorClass: 'invalid_response', model: 'fixture-astra' } };
   expect(agent.issues()).toMatchObject([failure]);
   const saved = new AgentMemory(app.get(StoreApi).snapshot().store.id, 5, dir);
   expect([...saved.blocked.values()]).toMatchObject([failure]);
   expect(agent.engines()).toMatchObject({ failures: 1, fallbacks: 0 });
+});
+
+it('retries one timed-out plan after 60 seconds and clears the unresolved issue on success', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  let now = Date.now();
+  vi.spyOn(Date, 'now').mockImplementation(() => now);
+  let plans = 0;
+  json.mockImplementation(async (system, input, options) => {
+    if ('index' in (options?.schema?.properties ?? {}) && ++plans === 1) {
+      throw Object.assign(new Error('Planning timed out'), { errorClass: 'timeout' });
+    }
+    return respond(system, input, options);
+  });
+  await agent.ingest(buyers);
+  expect(agent.issues()).toMatchObject([{ status: 'model_failed', retries: 0, nextRetryAt: new Date(now + 60_000).toISOString() }]);
+  expect(agent.engines()).toMatchObject({ failures: 1, modelFailedIssues: 1 });
+  now += 59_999;
+  await agent.ingest([]);
+  expect(plans).toBe(1);
+  now++;
+  await agent.ingest([]);
+  expect(plans).toBe(2);
+  expect(agent.history()).toMatchObject([{ planner: 'codex_astra', verdict: { status: 'pass' } }]);
+  expect(agent.engines()).toMatchObject({ failures: 1, modelFailedIssues: 0 });
+});
+
+it.each([['invalid_response', 4], ['authentication', 1]] as const)(
+  'caps planning calls after persistent %s across restart', async (errorClass, total) => {
+    vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+    let now = Date.now();
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    let plans = 0;
+    json.mockImplementation(async (system, input, options) => {
+      if ('index' in (options?.schema?.properties ?? {})) {
+        plans++;
+        throw Object.assign(new Error('Plan failed'), { errorClass });
+      }
+      return respond(system, input, options);
+    });
+    await agent.ingest(buyers);
+    now += 60_000;
+    await agent.ingest([]);
+    await app.close();
+    app = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(LlmService)
+      .useValue({ enabled: true, agentRoutes: true, json }).compile();
+    await app.init();
+    agent = app.get(AgentService);
+    for (let i = 0; i < 5; i++) {
+      now += 60_000;
+      await agent.ingest([]);
+    }
+    expect(plans).toBe(total);
+    expect(agent.history()).toEqual([]);
+    expect(agent.issues()).toMatchObject([{ status: 'model_failed', retries: total - 1, failure: { errorClass } }]);
+    expect(agent.issues()[0].nextRetryAt).toBeUndefined();
+    expect(agent.engines()).toMatchObject({ modelFailedIssues: 1 });
+  });
+
+it('plans only the globally largest buyer groups, keeps ties stable and later admits waiting issues', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  vi.stubEnv('SHLOOP_PLAN_TOP', '2');
+  vi.stubEnv('SHLOOP_MEASURE_GATE', 'off');
+  const groups = [
+    ['thermal_top', 'warmth', 5], ['neck_warmer', 'material', 6], ['knit_beanie', 'size', 6], ['fleece_jacket', 'care', 7],
+  ] as const;
+  const make = (productId: string, key: string, i: number, customer: number) => ({ ...buyers[0], productId,
+    text: 'Can you explain the ' + key + '?', id: productId + '_' + i, enquiryId: productId + '_q_' + i, customerId: productId + '_b_' + customer });
+  const messages = groups.flatMap(([id, key, n]) => Array.from({ length: n + (id === 'thermal_top' ? 10 : 0) }, (_, i) => make(id, key, i, i % n)));
+  const plans: string[] = [];
+  let checks = 0;
+  json.mockImplementation(async (system, input, options) => {
+    const data = JSON.parse(input);
+    if (options?.route === 'decisions') return { topic: 'product_description_misleading', productId: data.latest.productId, confidence: 1 };
+    const schema = options?.schema?.properties ?? {};
+    if ('index' in schema) {
+      plans.push(data.page.id);
+      const [, key] = groups.find(([id]) => id === data.page.id)!;
+      return { index: 0, rootCause: 'Buyers asked for this detail.', hypothesis: 'Visible guidance reduces questions.',
+        facts: [{ key, messageIds: data.evidence.map((e: { messageId: string }) => e.messageId) }] };
+    }
+    if ('assessments' in schema) checks++;
+    return respond(system, input, options);
+  });
+  await agent.ingest(messages);
+  await agent.ingest([]);
+  expect(plans).toEqual(['fleece_jacket', 'knit_beanie']);
+  expect(checks).toBe(2);
+  for (const row of agent.history()) {
+    expect(row.measurement).toMatchObject({ sessions: 0, measurable: false });
+    expect(row.experimentId).toEqual(expect.any(String));
+    expect(row.proposal.hypothesis).not.toContain('Waiting for completed baseline');
+  }
+  await agent.ingest([make('neck_warmer', 'material', 6, 6), make('neck_warmer', 'material', 7, 7)]);
+  expect(plans).toEqual(['fleece_jacket', 'knit_beanie', 'neck_warmer']);
+  vi.stubEnv('SHLOOP_PLAN_TOP', '0');
+  await agent.ingest([]);
+  expect(plans).toEqual(['fleece_jacket', 'knit_beanie', 'neck_warmer', 'thermal_top']);
+  expect(checks).toBe(4);
+});
+
+it('reopens a baseline-parked issue with the gate off and preserves seller validation', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  vi.stubEnv('SHLOOP_MEASURE_GATE', 'on');
+  const productId = 'neck_warmer';
+  json.mockImplementation(async (system, input, options) => {
+    if (options?.route === 'decisions') return { topic: 'product_description_misleading', productId, confidence: 1 };
+    if ('index' in (options?.schema?.properties ?? {})) return { index: 0, rootCause: 'Missing fabric details.',
+      hypothesis: 'Showing fabric lowers the question rate.', facts: [{ key: 'material', messageIds: buyers.map(b => b.id) }] };
+    return respond(system, input, options);
+  });
+  await agent.ingest(buyers.map(b => ({ ...b, productId, text: 'What material is this?' })));
+  expect(agent.issues()).toMatchObject([{ status: 'not_measurable', measurement: { sessions: 0 } }]);
+  expect(agent.history()).toEqual([]);
+  vi.stubEnv('SHLOOP_MEASURE_GATE', 'off');
+  sellerVeto = true;
+  await agent.ingest([]);
+  expect(agent.issues()).toEqual([]);
+  expect(agent.history()).toMatchObject([{ verdict: { status: 'fail' }, rulesCheckedBy: 'codex_astra',
+    measurement: { sessions: 0, measurable: false } }]);
+  expect(agent.history()[0].experimentId).toBeUndefined();
 });
 
 it('preserves the shared decision when the required lesson fails, without a metrics takeaway', async () => {

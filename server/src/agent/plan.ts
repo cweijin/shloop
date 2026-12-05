@@ -57,7 +57,7 @@ export async function plan(model: AgentModel, trigger: Trigger, buyers: Message[
       const proposal = patches ? { id: 'proposal_' + trigger.id + '_' + attempt, trigger, diagnosis, patches,
         hypothesis: answer.hypothesis.trim().slice(0, 700), attempt, createdAt: new Date().toISOString() } : undefined;
       return { diagnosis, proposal, engine: receipt(model.agentRoutes ? 'codex_astra' : 'model', start,
-        model.agentRoutes ? astraModel : process.env.LLM_MODEL ?? null) };
+        model.agentRoutes ? astraModel() : process.env.LLM_MODEL ?? null) };
     } catch (err) {
       if (mode === 'required') throw modelError('planning', start, err);
       offline = 'catalog_after_error';

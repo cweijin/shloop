@@ -1,7 +1,7 @@
 import { appendFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtures } from '../contracts/fixture-data.js';
 import type { DecisionOutcome, Evaluation, TagResult, VerdictStatus } from '../contracts/index.js';
 import { AgentMemory, isRealBuyer } from './agent-memory.js';
@@ -196,6 +196,33 @@ describe('agent journal', () => {
     expect(restored.messages.size).toBe(7);
     expect(restored.ready.size).toBe(0);
     expect([...restored.blocked.values()][0].trigger.messageIds).toEqual(trigger.messageIds);
+  });
+
+  it('schedules an old transient failure once and charges an interrupted retry to the original issue', () => {
+    observe('original');
+    const trigger = [...memory.ready.values()][0];
+    const state = { trigger, status: 'model_failed', coveredFacts: [], catalogSignature: 'a', reason: 'timeout',
+      failure: { stage: 'planning', status: 'model_failed', by: 'codex_astra', model: 'fixture', latencyMs: 1, errorClass: 'timeout' } };
+    appendFileSync(journal(), JSON.stringify({ type: 'blocked', state }) + '\n');
+    let now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      memory = open();
+      const firstRetry = new Date(now + 60_000).toISOString();
+      expect([...memory.blocked.values()]).toMatchObject([{ retries: 0, nextRetryAt: firstRetry }]);
+      now += 45_000;
+      memory = open();
+      expect([...memory.blocked.values()][0].nextRetryAt).toBe(firstRetry);
+      now += 15_000;
+      memory.reconsider(() => 'a');
+      expect(memory.ready.size).toBe(1);
+      memory = open();
+      expect(memory.ready.size).toBe(1);
+      memory.record({ type: 'retry_started', trigger });
+      memory = open();
+      expect(memory.ready.size).toBe(0);
+      expect([...memory.blocked.values()]).toMatchObject([{ retries: 1, nextRetryAt: new Date(now + 60_000).toISOString() }]);
+    } finally { clock.mockRestore(); }
   });
 
   it('parks exhaustion until a novel real fact or a changed catalog signature reopens the original evidence', () => {

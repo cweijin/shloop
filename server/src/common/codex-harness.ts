@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { astraModel, astraTimeoutMs, executablePath } from './engine-config.js';
+import { astraEffort, astraModel, astraTimeoutMs, executablePath } from './engine-config.js';
 import type { TokenUsage } from './engine-runner.js';
 
 const maxOutputBytes = 256 * 1024;
@@ -10,7 +10,7 @@ const maxOutputBytes = 256 * 1024;
 const disabled = ['shell_tool', 'unified_exec', 'shell_snapshot', 'view_image', 'code_mode', 'code_mode_host',
   'multi_agent', 'multi_agent_v2', 'apps', 'plugins', 'remote_plugin', 'hooks', 'skill_mcp_dependency_install',
   'computer_use', 'browser_use', 'browser_use_external', 'in_app_browser', 'image_generation'];
-const settings = ['approval_policy="never"', 'forced_login_method="api"', 'model_reasoning_effort="xhigh"',
+const settings = ['approval_policy="never"', 'forced_login_method="api"',
   'web_search="disabled"', 'mcp_servers={}', 'apps._default.enabled=false', 'skills.bundled.enabled=false',
   'features.skip_host_skill_discovery=true', 'project_doc_max_bytes=0', 'shell_environment_policy.inherit="none"',
   'history.persistence="none"', 'analytics.enabled=false', 'otel.log_user_prompt=false'];
@@ -60,8 +60,10 @@ export async function codexVersion(): Promise<string> {
 
 /** Run a single isolated Codex turn. Buyer data stays on stdin; an API key is scoped to this invocation. */
 export async function runCodexJson<T>(apiKey: string, instructions: string, input: string,
-  schema: Record<string, unknown>, timeout = astraTimeoutMs(), meter?: (usage: TokenUsage) => void): Promise<T> {
+  schema: Record<string, unknown>, timeout = astraTimeoutMs(), meter?: (usage: TokenUsage) => void,
+  effort?: string): Promise<T> {
   if (!apiKey.trim()) throw new Error('Codex API key is missing');
+  const level = astraEffort(effort);
   const directory = await mkdtemp(join(tmpdir(), 'shloop-codex-'));
   try {
     const cwd = join(directory, 'workspace'), home = join(directory, 'home'), state = join(directory, 'state');
@@ -70,7 +72,8 @@ export async function runCodexJson<T>(apiKey: string, instructions: string, inpu
     await writeFile(schemaFile, JSON.stringify(schema), { mode: 0o600 });
     const finalFile = join(directory, 'last-message.json');
     const args = ['exec', '--strict-config', '--ephemeral', '--ignore-user-config', '--ignore-rules', '--skip-git-repo-check',
-      '--sandbox', 'read-only', '--model', astraModel, '--output-schema', schemaFile, '--color', 'never',
+      '--sandbox', 'read-only', '--model', astraModel(), '-c', 'model_reasoning_effort=' + JSON.stringify(level),
+      '--output-schema', schemaFile, '--color', 'never',
       ...(meter ? ['--json', '--output-last-message', finalFile] : []),
       ...disabled.flatMap(feature => ['--disable', feature]), ...settings.flatMap(setting => ['-c', setting]), '-'];
     const env = { HOME: home, CODEX_HOME: state, TMPDIR: directory, CODEX_API_KEY: apiKey.trim(),

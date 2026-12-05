@@ -7,7 +7,7 @@ import { networkInterfaces, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
-import { checkRequiredStages, demoModelSettings } from './demo-engines.mjs';
+import { checkDemoPreflight, checkRequiredStages, demoModelSettings, settleDemoEngines } from './demo-engines.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const packs = new Set(['winter', 'winter_demo', 'winter_expanded', 'winter_train', 'winter_test']);
@@ -105,10 +105,7 @@ async function main() {
     return response.json();
   }
   const preflight = await request('/system/models');
-  if (preflight.mode !== mode || (mode === 'required' && (!preflight.decisions.ok || !preflight.astra.ok ||
-    preflight.decisions.model !== 'gpt-6-luna' || preflight.astra.model !== 'gpt-6.2-astra'))) {
-    throw new Error('Hosted preflight did not confirm both required model routes');
-  }
+  checkDemoPreflight(preflight, mode, apiEnv.SHLOOP_ASTRA_MODEL);
   const webPort = await freePort(host), dashboard = urlFor(hosts[0], webPort);
   const dashboardUrls = hosts.map(name => urlFor(name, webPort) + '/agentic-loop');
   launch(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'start', '-H', host, '-p', String(webPort)],
@@ -118,12 +115,14 @@ async function main() {
   console.log('API ' + api + '/api\nState ' + state);
   console.log('Model preflight ' + JSON.stringify(preflight));
 
-  const store = await request('/store');
-  for (const [seed, product] of [[0, 'thermal_top'], [17, 'head_to_toe']]) {
-    if (!store.products.some(p => p.id === product)) continue;
-    await launch(process.execPath, ['--import', 'tsx', 'server/scripts/simulate.ts', '--api', api, '--product', product,
-      '--mix', 'unsure_buyer=1', '--buyers', '200', '--batch', '100', '--seed', String(seed)], root, webEnv, 'Baseline shoppers');
-    console.log('Independent baseline: 200 ' + product + ' visits, seed ' + seed);
+  if (apiEnv.SHLOOP_MEASURE_GATE !== 'off') {
+    const store = await request('/store');
+    for (const [seed, product] of [[0, 'thermal_top'], [17, 'head_to_toe']]) {
+      if (!store.products.some(p => p.id === product)) continue;
+      await launch(process.execPath, ['--import', 'tsx', 'server/scripts/simulate.ts', '--api', api, '--product', product,
+        '--mix', 'unsure_buyer=1', '--buyers', '200', '--batch', '100', '--seed', String(seed)], root, webEnv, 'Baseline shoppers');
+      console.log('Independent baseline: 200 ' + product + ' visits, seed ' + seed);
+    }
   }
   const messages = JSON.parse(await readFile(join(root, 'data/packs', pack, 'messages.json'), 'utf8'));
   let accepted = 0;
@@ -134,11 +133,8 @@ async function main() {
     const counts = await request('/agent/engines');
     if (mode === 'required') checkRequiredStages(counts);
   }
-  // An empty intake waits for any outstanding planning and review work without adding a message.
-  await request('/agent/messages', []);
-  const engines = await request('/agent/engines');
+  const engines = await settleDemoEngines(request, mode, ms => delay(ms, undefined, { signal: stopped.signal }));
   if (mode === 'required') {
-    checkRequiredStages(engines, true);
     if (engines.stages.tagging.openai_decisions !== messages.length) throw new Error('Missing hosted tagging evidence');
   }
   const [history, parked] = await Promise.all([request('/agent/history'), request('/agent/issues')]);
