@@ -1,25 +1,29 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 import OpenAI from 'openai';
-import { runCodexJson } from './codex-harness.js';
+import { codexVersion, runCodexJson } from './codex-harness.js';
 import { classifyWithDecisions } from './decision-tagger.js';
 import { astraModel, astraTimeoutMs, codexAvailable, decisionsModel, decisionsTimeoutMs, engineMode } from './engine-config.js';
 import { EngineFailure, EngineRunner } from './engine-runner.js';
 
-export interface LlmOptions { route: 'decisions' | 'codex'; schema?: Record<string, unknown> }
+export interface LlmOptions<T = unknown> {
+  route: 'decisions' | 'codex';
+  schema?: Record<string, unknown>;
+  validate?: (value: T) => boolean | void;
+}
 
 const textSchema = { type: 'object', properties: { text: { type: 'string' } }, required: ['text'], additionalProperties: false };
+const probeSchema = { type: 'object', properties: { ok: { type: 'boolean' } }, required: ['ok'], additionalProperties: false };
 
 function parseJson<T>(text: string, message: string): T {
   try { return JSON.parse(text); } catch { throw new EngineFailure('invalid_response', message); }
 }
 
 @Injectable()
-export class LlmService {
+export class LlmService implements OnModuleInit {
   readonly mode = engineMode();
   private readonly hostedKey = process.env.OPENAI_API_KEY?.trim() ?? '';
   private readonly timeoutMs = astraTimeoutMs();
-  private readonly preflight = { mode: this.mode, keyAvailable: Boolean(this.hostedKey), codexAvailable: codexAvailable(),
-    decisionsTimeoutMs, astraTimeoutMs: this.timeoutMs };
+  private cliVersion: string | null = null;
   private readonly genericModel = process.env.LLM_MODEL?.trim();
   private readonly client = this.mode === 'auto' && process.env.LLM_API_KEY ? new OpenAI({
     apiKey: process.env.LLM_API_KEY, baseURL: process.env.LLM_BASE_URL || undefined, maxRetries: 0, logLevel: 'off',
@@ -31,14 +35,21 @@ export class LlmService {
   readonly enabled = Boolean(this.client || this.hosted);
   private readonly routes = { generic: new EngineRunner(), decisions: new EngineRunner(), codex: new EngineRunner() };
 
-  constructor() {
-    if (this.mode === 'required' && !this.preflight.keyAvailable) throw new Error('Required model mode needs OPENAI_API_KEY');
-    if (this.mode === 'required' && !this.preflight.codexAvailable) throw new Error('Required model mode needs the Codex executable on PATH');
+  async onModuleInit() {
+    if (this.mode !== 'required') return;
+    if (!this.hosted) throw new Error('Required model mode needs OPENAI_API_KEY');
+    try { this.cliVersion = await codexVersion(); }
+    catch { throw new Error('Required model mode needs a working Codex CLI (codex --version)'); }
   }
 
   diagnostics() {
-    return { preflight: { ...this.preflight }, routes: { decisions: this.routes.decisions.report(decisionsModel),
+    return { preflight: { mode: this.mode, keyAvailable: Boolean(this.hostedKey), codexAvailable: !!this.cliVersion || codexAvailable(),
+      decisionsTimeoutMs, astraTimeoutMs: this.timeoutMs }, routes: { decisions: this.routes.decisions.report(decisionsModel),
       codex: this.routes.codex.report(astraModel), generic: this.routes.generic.report(this.client ? this.genericModel ?? null : null) } };
+  }
+
+  counters() {
+    return { decisions: this.routes.decisions.counters(decisionsModel), astra: this.routes.codex.counters(astraModel) };
   }
 
   private async complete(system: string, user: string, json: boolean) {
@@ -55,7 +66,8 @@ export class LlmService {
   }
 
   private async hostedText(system: string, user: string): Promise<string> {
-    const result = await runCodexJson<{ text: string }>(this.hostedKey, system, user, textSchema, this.timeoutMs);
+    const result = await runCodexJson<{ text: string }>(this.hostedKey, system, user, textSchema, this.timeoutMs,
+      usage => this.routes.codex.recordUsage(usage));
     if (typeof result?.text !== 'string' || !result.text.trim()) throw new EngineFailure('invalid_response', 'Codex returned no text');
     return result.text;
   }
@@ -65,24 +77,56 @@ export class LlmService {
   }
 
   async chat(system: string, user: string): Promise<string> {
-    if (this.mode === 'off') throw new EngineFailure('disabled', 'Model calls are disabled');
+    if (this.mode === 'off') throw new EngineFailure('disabled', 'Model mode is off');
     const route = this.defaultRoute;
-    return this.routes[route].run(() => route === 'codex' ? this.hostedText(system, user) : this.complete(system, user, false));
+    return this.routes[route].run(() => route === 'codex' ? this.hostedText(system, user) : this.complete(system, user, false), route === 'codex');
   }
 
-  async json<T>(system: string, user: string, options?: LlmOptions): Promise<T> {
-    if (this.mode === 'off') throw new EngineFailure('disabled', 'Model calls are disabled');
+  async json<T>(system: string, user: string, options?: LlmOptions<T>): Promise<T> {
+    if (this.mode === 'off') throw new EngineFailure('disabled', 'Model mode is off');
     const route = options?.route ?? this.defaultRoute;
-    return this.routes[route].run(async () => {
-      if (route === 'generic') return parseJson<T>(await this.complete(system, user, true), 'Model returned invalid JSON');
-      if (!this.hosted) throw new EngineFailure('configuration', 'Hosted agent routes require OPENAI_API_KEY');
-      if (route === 'decisions') return await classifyWithDecisions(this.hosted, system, user) as T;
-      if (!options) {
+    if (route === 'generic') {
+      return this.routes.generic.run(async () => parseJson<T>(await this.complete(system, user, true), 'Model returned invalid JSON'), false);
+    }
+    const client = this.hosted;
+    if (!client) throw new EngineFailure('configuration', 'Hosted agent routes require OPENAI_API_KEY');
+    if (route === 'decisions') {
+      return this.routes.decisions.run(async () => await classifyWithDecisions(client, system, user,
+        usage => this.routes.decisions.recordUsage(usage)) as T, true, options?.validate);
+    }
+    if (!options) {
+      return this.routes.codex.run(async () => {
         const text = await this.hostedText(system + ' Serialize the complete JSON answer as a JSON string in the text field.', user);
         return parseJson<T>(text, 'Codex returned invalid JSON text');
-      }
-      if (!options.schema) throw new EngineFailure('invalid_input', 'A Codex route requires an output schema');
-      return runCodexJson<T>(this.hostedKey, system, user, options.schema, this.timeoutMs);
-    });
+      }, true);
+    }
+    const schema = options.schema;
+    if (!schema) throw new EngineFailure('invalid_input', 'A Codex route requires an output schema');
+    return this.routes.codex.run(() => runCodexJson<T>(this.hostedKey, system, user, schema, this.timeoutMs,
+      usage => this.routes.codex.recordUsage(usage)), true, options.validate);
+  }
+
+  async preflight() {
+    const probe = async (engine: 'decisions' | 'astra') => {
+      const model = engine === 'decisions' ? decisionsModel : astraModel;
+      if (!this.hosted) return { ok: false, latencyMs: 0, model };
+      const start = performance.now();
+      let ok = false;
+      try {
+        if (engine === 'decisions') {
+          await this.json('Classify the latest buyer message.', JSON.stringify({
+            latest: { text: 'Thank you.', productId: null }, earlier: [], catalog: [],
+          }), { route: 'decisions' });
+        } else {
+          this.cliVersion ??= await codexVersion();
+          await this.json<{ ok: boolean }>('Return ok true.', '{}',
+            { route: 'codex', schema: probeSchema, validate: value => value?.ok === true });
+        }
+        ok = true;
+      } catch { /* A failed probe returns its public model id and latency only. */ }
+      return { ok, latencyMs: Math.round(performance.now() - start), model };
+    };
+    const [decisions, astra] = await Promise.all([probe('decisions'), probe('astra')]);
+    return { decisions, astra: { ...astra, cliVersion: this.cliVersion }, mode: this.mode };
   }
 }

@@ -1,6 +1,6 @@
 import type OpenAI from 'openai';
 import { decisionsModel } from './engine-config.js';
-import { EngineFailure } from './engine-runner.js';
+import { EngineFailure, type TokenUsage } from './engine-runner.js';
 import { TOPICS, type Topic } from '../contracts/index.js';
 
 interface Turn { text: string; productId: string | null }
@@ -27,7 +27,7 @@ function isCatalogEntry(value: unknown): value is CatalogEntry {
     (!('sku' in value) || typeof value.sku === 'string');
 }
 
-export async function classifyWithDecisions(client: OpenAI, instructions: string, user: string) {
+export async function classifyWithDecisions(client: OpenAI, instructions: string, user: string, meter?: (usage: TokenUsage) => void) {
   let input;
   try { input = JSON.parse(user); } catch { throw new EngineFailure('invalid_input', 'Invalid Decisions input'); }
   if (!isTurn(input?.latest) || !Array.isArray(input.earlier) || !input.earlier.every(isTurn) ||
@@ -55,6 +55,9 @@ export async function classifyWithDecisions(client: OpenAI, instructions: string
       earlier: earlier.slice(-6).map(m => boundedTurn(m, 1500)),
       latest: boundedTurn(latest, 4000), ...(explicit && { product: { id: explicit.id, name: explicit.name, sku: explicit.sku } }),
     }) }] });
+  if (result.usage) meter?.({ inputTokens: result.usage.input_tokens, outputTokens: result.usage.output_tokens,
+    cachedInputTokens: result.usage.input_tokens_details?.cached_tokens ?? 0 });
+  if (!Array.isArray(result.answers)) throw new EngineFailure('invalid_response', 'Missing Decisions answers');
   function answer(name: string) {
     const matches = result.answers.filter(a => a.name === name);
     const a = matches[0];

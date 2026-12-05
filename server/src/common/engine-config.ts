@@ -6,15 +6,16 @@ export const astraModel = 'gpt-6.2-astra';
 export const decisionsTimeoutMs = 30_000;
 
 export function engineMode(): 'off' | 'auto' | 'required' {
-  const mode = process.env.SHLOOP_LLM_MODE ?? 'auto';
+  const mode = process.env.SHLOOP_MODEL_MODE ?? process.env.SHLOOP_LLM_MODE ?? 'auto';
   if (mode === 'off' || mode === 'auto' || mode === 'required') return mode;
-  throw new Error('SHLOOP_LLM_MODE must be off, auto or required');
+  throw new Error('SHLOOP_MODEL_MODE must be off, auto or required');
 }
 
 export function astraTimeoutMs() {
-  const value = Number(process.env.SHLOOP_ASTRA_TIMEOUT_MS ?? 45_000);
-  if (!Number.isSafeInteger(value) || value <= 0 || value > 2_147_483_647) {
-    throw new Error('SHLOOP_ASTRA_TIMEOUT_MS must be a positive timer duration');
+  const raw = process.env.SHLOOP_CODEX_TIMEOUT_MS ?? process.env.SHLOOP_ASTRA_TIMEOUT_MS ?? '45000';
+  const value = Number(raw);
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(value) || value <= 0 || value > 2_147_483_647) {
+    throw new Error('SHLOOP_CODEX_TIMEOUT_MS must be a positive timer duration');
   }
   return value;
 }
