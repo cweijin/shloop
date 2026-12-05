@@ -34,7 +34,8 @@ def validate(root):
     index([p["facts"] for p in products.values()], "sku")
     rules = json.loads((pack / "rules.json").read_text())
     check(set(rules["priceFloor"]) == set(products), "Price floor coverage")
-    check({"add_bundle", "add_option_group"} <= set(rules["needsApproval"]), "Merchant approval for bundle changes")
+    check("add_option_group" not in rules["needsApproval"], "Permitted bundle choices must enter testing automatically")
+    check("add_bundle" in rules["needsApproval"], "New bundle creation requires merchant approval")
     check(len(products) == 18 and sum("bundle" in p for p in products.values()) == 4, "Catalog size")
     for p in products.values():
         check(p["price"] >= rules["priceFloor"][p["id"]] > 0, f"Price floor for {p['id']}")

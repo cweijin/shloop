@@ -27,7 +27,7 @@ The model can draft wording. Product claims must be supported by catalog facts o
 | --- | --- |
 | Hard seller rules | Block any change that violates a rule. Examples include changing a protected price, exceeding a discount limit, breaking a naming rule or bundling an excluded item. |
 | Plain-language house rules | The seller can set or edit instructions such as “never promise a delivery date.” This check can block an otherwise eligible draft. It cannot override a hard rule. |
-| Seller approval | Minor wording fixes that pass both checks can enter a test directly. New bundles, changes to bundle contents or choices, and policy changes wait for seller approval before testing. |
+| Seller approval | Wording fixes and new choices on an existing bundle enter A/B testing automatically when they pass both checks. For example, the loop can test a navy second top in the Thermal Duo at the seller’s permitted price. Creating a new bundle, redefining its standard contents or changing a seller policy requires seller approval. |
 
 If buyers repeatedly ask for a swap the seller forbids, the proposed option is blocked. Shloop can instead propose wording that explains the existing restriction. That wording goes through the same checks and a test of its own.
 

@@ -26,8 +26,7 @@
     "-30°C"
   ],
   "needsApproval": [
-    "add_bundle",
-    "add_option_group"
+    "add_bundle"
   ],
   "decision": {
     "alpha": 0.05,
