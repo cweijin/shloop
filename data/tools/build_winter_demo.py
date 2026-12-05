@@ -15,9 +15,9 @@ TRUTH = ROOT / "_truth/winter_demo"
 PACK_NAMES = ("winter_demo", "winter_expanded")
 TOPICS = {
     "warmth": "product_description_misleading", "contents": "product_name_misleading",
-    "colour": "bundle_swap", "offer": "bundle_offer", "delivery": "policy_misleading",
-    "pickup_repeat": "policy_misleading", "pickup": "policy_misleading",
-    "same_day": "policy_misleading", "missing": "none", "ordinary": "none",
+    "colour": "option_add", "offer": "bundle_offer", "delivery": "none",
+    "pickup_repeat": "none", "pickup": "none",
+    "same_day": "none", "missing": "none", "ordinary": "none",
 }
 
 

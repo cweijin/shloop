@@ -4,6 +4,18 @@ import type { Arm } from './experiment.js';
 export const TOPICS = ['product_description_misleading', 'product_name_misleading', 'bundle_swap',
   'bundle_offer', 'policy_misleading', 'none'] as const;
 export type Topic = (typeof TOPICS)[number];
+/** Topics used by the current dataset and offline scorer. */
+export const CURRENT_TOPICS = ['product_description_misleading', 'product_name_misleading', 'option_add',
+  'bundle_offer', 'none'] as const;
+export type CurrentTopic = (typeof CURRENT_TOPICS)[number];
+
+/** Interpret a saved tag using the current issue vocabulary. */
+export function currentTopic(topic: CurrentTopic | Topic): CurrentTopic {
+  if (topic === 'bundle_swap') return 'option_add';
+  if (topic === 'policy_misleading') return 'none';
+  return topic;
+}
+
 export interface Message {
   id: string; enquiryId: string; customerId: string; productId: ProductId | null; text: string; at: string;
   experimentId?: string | null; arm?: Arm | null;

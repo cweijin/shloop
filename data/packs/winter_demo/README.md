@@ -20,7 +20,7 @@ The seed covers every day of **1–30 November 2026** in Malaysia. Timestamps ar
 | B01 Thermal Duo, RM89 | The page shows two charcoal turtlenecks and a size selector. Buyers want one top in navy. | The `bundle_colours` policy permits navy for the second top at the same price. The loop can test that selector automatically once it passes the seller-rule checks. | 13 | `message_026_01` |
 | W05 Thermal Long Johns, RM49 | Buyers want one pair of long johns with two pairs of W07 crew socks in one set. | Each pair of socks is RM17. The basket costs RM83 separately. The 20% bundle discount cap permits a set price from RM66.40. | 7 | `message_066_01` |
 
-Replay messages in timestamp order. The trigger counts distinct customers per product and topic. The five pickup messages in `enquiry_021` come from one customer and contribute one vote. On 30 November, nine W05 bundle requests arrive in eight conversations from seven people. The returning `buyer_063` appears in two visits before the fifth buyer arrives. The two older bundle requests concern different products.
+Replay messages in timestamp order. The trigger counts distinct customers per product and topic. The five pickup messages in `enquiry_021` come from one customer and all carry `none`. On 30 November, nine W05 bundle requests arrive in eight conversations from seven people. The returning `buyer_063` appears in two visits before the fifth buyer arrives. The two older bundle requests concern different products.
 
 ## Data dictionary
 
@@ -46,14 +46,13 @@ Post `messages.json` to replay buyer demand with stable customer IDs. The event 
 
 The denominators are **133 buyer messages** and **110 distinct customers**. One customer raises two topics, so customer counts overlap. The mix deliberately concentrates four recurring issues and includes ordinary traffic for comparison.
 
-| App topic | Buyer messages | Customers | What it covers |
+| Expected topic | Buyer messages | Customers | What it covers |
 | --- | ---: | ---: | --- |
 | `product_description_misleading` | 16 (12.0%) | 11 (10.0%) | Warmth and layering information omitted from the crew top description |
 | `product_name_misleading` | 13 (9.8%) | 11 (10.0%) | Expectations about a jacket in the Head-to-Toe set |
-| `bundle_swap` | 17 (12.8%) | 13 (11.8%) | Requests for a different colour within the Thermal Duo |
+| `option_add` | 17 (12.8%) | 13 (11.8%) | Requests for a different colour within the Thermal Duo |
 | `bundle_offer` | 11 (8.3%) | 9 (8.2%) | Nine turns about W05 with W07 and two other accessory offers |
-| `policy_misleading` | 15 (11.3%) | 9 (8.2%) | Delivery or pickup clarification, split across store-wide and product-linked questions |
-| `none` | 61 (45.9%) | 58 (52.7%) | 52 routine turns and 9 missing-item requests |
+| `none` | 76 (57.1%) | 67 (60.9%) | 52 routine shopping turns, 15 policy questions and 9 missing-item requests |
 
 **Missing items** account for 9/133 messages (6.8%) from 9/110 customers (8.2%). Buyers ask for earmuffs, backpack covers, insoles, ponchos, scarves, children's snow boots, ski goggles, ski bibs and a balaclava. They have `productId: null` and the offline case `missing`. The current tag contract uses `none` for these requests. The business goal is to record unmet demand without triggering a page change. [Business logic](../../../docs/BUSINESS_LOGIC.md)
 

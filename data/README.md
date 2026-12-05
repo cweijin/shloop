@@ -24,24 +24,24 @@ Each local day gets a fresh traffic draw. The generator models a busier lead-up 
 | Threads with two buyer turns | 38 | 63 | 64 |
 | Threads with three buyer turns | 12 | 14 | 16 |
 
-Chats range from short English or Malay questions to mixed-language orders, clarifications and acknowledgements. For example, a training buyer asks “do you charge more to put navy in the duo?” The seller explains the free second-colour choice and the buyer closes with “got it now, I'll have a think”. The first buyer turn is a bundle swap and the closing turn is labelled `none`. Across training, the median seller reply takes 118 seconds and the 90th percentile takes about seven minutes.
+Chats range from short English or Malay questions to mixed-language orders, clarifications and acknowledgements. For example, a training buyer asks “do you charge more to put navy in the duo?” The seller explains the free second-colour choice and the buyer closes with “got it now, I'll have a think”. The first buyer turn is labelled `option_add` and the closing turn is labelled `none`. Across training, the median seller reply takes 118 seconds and the 90th percentile takes about seven minutes.
 
 ### What the loop can learn
 
-The schema has **five issue topics plus `none`**. This table counts each conversation once by its opening question. The training percentages use all 585 conversations. Test percentages use all 368. Labels record the topic of each individual turn, so a thank-you after a product question counts as `none` when scoring messages.
+The schema has **four issue topics plus `none`**. Use `option_add` when a buyer wants a selectable choice on an existing listing, such as a second colour in a set. Use `bundle_offer` when the buyer wants a new combination sold together. This table counts each conversation once by its opening question. The training percentages use all 585 conversations. Test percentages use all 368. Labels record the topic of each individual turn, so a thank-you after a product question counts as `none` when scoring messages. The shared `CURRENT_TOPICS` list defines the allowed labels. [Topic schema](../server/src/contracts/enquiry.ts)
 
 | Expected topic | Buyer situation | Sep | Oct | Train share | Nov test (share) |
 | --- | --- | ---: | ---: | ---: | ---: |
 | `product_description_misleading` | The crew top description leaves warmth and layering unclear | 21 | 42 | 10.8% | 47 (12.8%) |
 | `product_name_misleading` | The Head-to-Toe name suggests a jacket might be included | 19 | 27 | 7.9% | 41 (11.1%) |
-| `bundle_swap` | The buyer wants the second Thermal Duo top in navy | 20 | 26 | 7.9% | 31 (8.4%) |
+| `option_add` | The buyer wants the second Thermal Duo top in navy | 20 | 26 | 7.9% | 31 (8.4%) |
 | `bundle_offer` | The buyer wants long johns and two pairs of crew socks together | 16 | 20 | 6.2% | 27 (7.3%) |
-| `policy_misleading` | Dispatch timing or the delivery window needs explaining | 22 | 26 | 8.2% | 31 (8.4%) |
+| `none` · policy question | The existing delivery policy answers the buyer | 22 | 26 | 8.2% | 31 (8.4%) |
 | `none` · missing item | The buyer asks for an unlisted item, such as snow boots | 19 | 23 | 7.2% | 18 (4.9%) |
 | `none` · routine | Product fit, care, packaging, prices and other catalog questions | 148 | 156 | 52.0% | 173 (47.0%) |
 | **Total** | | **265** | **320** | **100%** | **368 (100%)** |
 
-The four recurring product requests account for 191 training conversations and 146 test conversations. Each crosses the five-distinct-buyer threshold in both splits. Delivery questions can also cluster on popular pages. In this seed, fleece leggings cross the policy threshold in training, and the crew top and turtleneck cross it in November.
+The four recurring product requests account for 191 training conversations and 146 test conversations. Each crosses the five-distinct-buyer threshold in both splits. The 48 training and 31 test conversations about delivery are routine policy enquiries. Their opening messages have topic `none` and case `delivery`.
 
 ### Files and joins
 
@@ -133,16 +133,15 @@ For a larger replay, select `SHLOOP_PACK=winter_expanded`. It includes all 111 d
 
 ## Issue mix
 
-The tagger contract defines **five issue topics plus `none`**. The starter contains examples of three issue topics and one ordinary message. Each buyer message has one expected label in this pack. The message percentages use all 10 buyer messages. The customer percentages use all 9 distinct customers. Each customer raises a single topic in this starter. [Topic definitions](../server/src/contracts/enquiry.ts)
+The tagger contract defines **four issue topics plus `none`**. The starter contains two issue topics and two messages labelled `none`. Each buyer message has one expected label in this pack. The message percentages use all 10 buyer messages. The customer percentages use all 9 distinct customers. Each customer raises a single topic in this starter. [Topic definitions](../server/src/contracts/enquiry.ts)
 
 | Topic | What it means | Messages / 10 | Customers / 9 | Example in this pack |
 | --- | --- | ---: | ---: | --- |
 | `product_description_misleading` | The description leaves a material product question unanswered or gives a misleading impression | 7 (70%) | 6 (66.7%) | Buyers ask about the crew top's warmth and how to layer it. |
 | `product_name_misleading` | The product name gives the buyer the wrong impression about the item or its contents | 0 (0%) | 0 (0%) | No example in this iteration. |
-| `bundle_swap` | The buyer wants to change part of an existing bundle | 1 (10%) | 1 (11.1%) | `message_04` asks for navy on the second Thermal Duo top. |
+| `option_add` | The buyer wants a selectable option on an existing listing | 1 (10%) | 1 (11.1%) | `message_04` asks for navy on the second Thermal Duo top. |
 | `bundle_offer` | The buyer wants a new combination or a price for buying items together | 0 (0%) | 0 (0%) | No example in this iteration. |
-| `policy_misleading` | The buyer needs clarification about a store policy | 1 (10%) | 1 (11.1%) | `message_06` asks when the delivery clock starts. |
-| `none` | An ordinary message with no issue to act on | 1 (10%) | 1 (11.1%) | `message_09` thanks the store for the socks. |
+| `none` | An ordinary enquiry or acknowledgement | 2 (20%) | 2 (22.2%) | `message_06` asks about the delivery window and `message_09` thanks the store for the socks. |
 | **Total** | | **10 (100%)** | **9 (100%)** | |
 
 **Missing-item requests** account for **0 of 10 messages (0%)**. The wider dataset brief includes shoppers asking for an item the store does not sell. The current tagger contract has no dedicated missing-item label. The crew top questions concern a listed product with a missing *detail* and count under `product_description_misleading`.
@@ -177,7 +176,7 @@ The four entries illustrate different product shapes.
 
 ## Assumptions and interpretation
 
-- **Merchant policy is authoritative.** Assume the three supplied policies are correct for this store and stay fixed throughout the replay. Buyers can still misunderstand them. For `message_06`, the approved delivery text already says the window starts after dispatch. A clarification should surface that answer and preserve the delivery commitment.
+- **Merchant policy is authoritative.** Assume the three supplied policies are correct for this store and stay fixed throughout the replay. Buyers can still misunderstand them. For `message_06`, the approved delivery text already says the window starts after dispatch. The buyer can be answered from that policy, so the expected topic is `none`.
 - **Catalog facts support edits.** Warmth guidance comes from `facts.warmth`. The Thermal Duo packing policy permits navy for the second top at zero surcharge. The bundle page initially offers only a size selector. This gives the agent a concrete reason to propose a colour option.
 - **Inventory is unlimited for listed products.** Catalog membership determines what the shop sells. The dataset records purchases as `buy` events. Orders, refunds and stock movements are outside this starter's scope.
 - **Rules limit proposals.** The maximum bundle discount is 20%. New bundles enter A/B testing automatically when their components and prices pass the store rules. The experiment settings use `alpha = 0.05` and 100 finished shoppers per arm. The 3 example sessions all have null experiment and arm IDs and provide baseline arithmetic only.

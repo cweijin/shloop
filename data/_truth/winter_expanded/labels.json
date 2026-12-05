@@ -26,13 +26,13 @@
   {
     "messageId": "message_003_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_003_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -62,19 +62,19 @@
   {
     "messageId": "message_007_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_008_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": null
   },
   {
     "messageId": "message_008_02",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": null
   },
   {
@@ -98,13 +98,13 @@
   {
     "messageId": "message_011_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_011_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -134,13 +134,13 @@
   {
     "messageId": "message_015_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_015_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -164,7 +164,7 @@
   {
     "messageId": "message_019_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -176,37 +176,37 @@
   {
     "messageId": "message_021_01",
     "case": "pickup_repeat",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "fleece_leggings"
   },
   {
     "messageId": "message_021_02",
     "case": "pickup_repeat",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "fleece_leggings"
   },
   {
     "messageId": "message_021_03",
     "case": "pickup_repeat",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "fleece_leggings"
   },
   {
     "messageId": "message_021_04",
     "case": "pickup_repeat",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "fleece_leggings"
   },
   {
     "messageId": "message_021_05",
     "case": "pickup_repeat",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "fleece_leggings"
   },
   {
     "messageId": "message_022_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -236,13 +236,13 @@
   {
     "messageId": "message_026_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_026_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -266,7 +266,7 @@
   {
     "messageId": "message_029_01",
     "case": "same_day",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": null
   },
   {
@@ -278,7 +278,7 @@
   {
     "messageId": "message_031_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -314,7 +314,7 @@
   {
     "messageId": "message_036_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -338,7 +338,7 @@
   {
     "messageId": "message_040_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -350,7 +350,7 @@
   {
     "messageId": "message_042_01",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": null
   },
   {
@@ -404,7 +404,7 @@
   {
     "messageId": "message_051_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -434,7 +434,7 @@
   {
     "messageId": "message_056_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -452,7 +452,7 @@
   {
     "messageId": "message_059_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": null
   },
   {
@@ -512,7 +512,7 @@
   {
     "messageId": "message_068_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -590,13 +590,13 @@
   {
     "messageId": "message_109_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "ankle_socks"
   },
   {
     "messageId": "message_109_02",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "ankle_socks"
   },
   {
@@ -656,7 +656,7 @@
   {
     "messageId": "message_118_01",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "down_jacket"
   },
   {
@@ -704,7 +704,7 @@
   {
     "messageId": "message_126_01",
     "case": "same_day",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "layer_duo"
   },
   {
@@ -734,7 +734,7 @@
   {
     "messageId": "message_131_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "long_thermal_top"
   },
   {
@@ -860,13 +860,13 @@
   {
     "messageId": "message_211_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_211_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -902,7 +902,7 @@
   {
     "messageId": "message_216_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "down_jacket"
   },
   {
@@ -944,13 +944,13 @@
   {
     "messageId": "message_222_01",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "fleece_jacket"
   },
   {
     "messageId": "message_222_02",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "fleece_jacket"
   },
   {
@@ -968,7 +968,7 @@
   {
     "messageId": "message_224_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "crew_socks"
   },
   {
@@ -1160,7 +1160,7 @@
   {
     "messageId": "message_249_01",
     "case": "same_day",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "knee_socks"
   },
   {
@@ -1184,7 +1184,7 @@
   {
     "messageId": "message_252_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1256,7 +1256,7 @@
   {
     "messageId": "message_262_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1310,7 +1310,7 @@
   {
     "messageId": "message_271_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1406,7 +1406,7 @@
   {
     "messageId": "message_286_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1430,7 +1430,7 @@
   {
     "messageId": "message_290_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1448,7 +1448,7 @@
   {
     "messageId": "message_293_01",
     "case": "same_day",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "head_to_toe"
   },
   {
@@ -1490,25 +1490,25 @@
   {
     "messageId": "message_297_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_298_01",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "ankle_socks"
   },
   {
     "messageId": "message_299_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "thermal_top"
   },
   {
     "messageId": "message_299_02",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "thermal_top"
   },
   {
@@ -1532,13 +1532,13 @@
   {
     "messageId": "message_303_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_303_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1550,7 +1550,7 @@
   {
     "messageId": "message_305_01",
     "case": "same_day",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "long_thermal_top"
   },
   {
@@ -1568,13 +1568,13 @@
   {
     "messageId": "message_308_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_309_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1592,13 +1592,13 @@
   {
     "messageId": "message_312_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_312_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1628,13 +1628,13 @@
   {
     "messageId": "message_316_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_316_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1688,7 +1688,7 @@
   {
     "messageId": "message_324_01",
     "case": "same_day",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "hand_warmers"
   },
   {
@@ -1742,7 +1742,7 @@
   {
     "messageId": "message_330_01",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "legs_warm_set"
   },
   {
@@ -1784,13 +1784,13 @@
   {
     "messageId": "message_336_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "fleece_leggings"
   },
   {
     "messageId": "message_336_02",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "fleece_leggings"
   },
   {
@@ -1844,7 +1844,7 @@
   {
     "messageId": "message_343_01",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "thermal_long_johns"
   },
   {
@@ -1862,13 +1862,13 @@
   {
     "messageId": "message_345_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_346_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1880,7 +1880,7 @@
   {
     "messageId": "message_348_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "neck_warmer"
   },
   {
@@ -1892,7 +1892,7 @@
   {
     "messageId": "message_350_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -1964,7 +1964,7 @@
   {
     "messageId": "message_361_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -2012,7 +2012,7 @@
   {
     "messageId": "message_367_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "touchscreen_gloves"
   },
   {
@@ -2030,13 +2030,13 @@
   {
     "messageId": "message_369_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_370_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "thermal_duo"
   },
   {
@@ -2084,7 +2084,7 @@
   {
     "messageId": "message_377_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -2180,7 +2180,7 @@
   {
     "messageId": "message_391_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -2198,7 +2198,7 @@
   {
     "messageId": "message_393_01",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "touchscreen_gloves"
   },
   {
@@ -2216,7 +2216,7 @@
   {
     "messageId": "message_396_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -2264,7 +2264,7 @@
   {
     "messageId": "message_401_01",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "thermal_turtleneck"
   },
   {
@@ -2330,13 +2330,13 @@
   {
     "messageId": "message_410_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_410_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -2354,7 +2354,7 @@
   {
     "messageId": "message_413_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "layer_duo"
   },
   {
@@ -2366,19 +2366,19 @@
   {
     "messageId": "message_415_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_416_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_416_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -2396,19 +2396,19 @@
   {
     "messageId": "message_418_01",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "knit_beanie"
   },
   {
     "messageId": "message_418_02",
     "case": "delivery",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "knit_beanie"
   },
   {
     "messageId": "message_418_03",
     "case": "pickup",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": "knit_beanie"
   },
   {
@@ -2420,13 +2420,13 @@
   {
     "messageId": "message_420_01",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
     "messageId": "message_420_02",
     "case": "colour",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {

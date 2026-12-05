@@ -18,7 +18,7 @@ for (const name of ['winter', selected, 'missing_pack_for_fixture_check']) {
 }
 const source = [
   "import type { Store, Product, Policy, Rules, Patch } from './domain.js';",
-  "import type { Message, Topic } from './enquiry.js';",
+  "import type { Message, CurrentTopic } from './enquiry.js';",
   "import type { ShopEvent } from './experiment.js';",
 ];
 
@@ -29,11 +29,19 @@ for (const [key, type] of Object.entries({
   assert.deepEqual(pack[key as keyof typeof pack], JSON.parse(literal));
   source.push('(' + literal + ') satisfies ' + type + ';');
 }
-const events = readFileSync(resolve(data, 'replay', selected, 'events.jsonl'), 'utf8').trimEnd();
-for (const event of events.split('\n')) source.push('(' + event + ') satisfies ShopEvent;');
-const labels = JSON.parse(readFileSync(resolve(data, '_truth', selected, 'labels.json'), 'utf8'));
+const replayPath = selected === 'winter' ? 'examples/winter/shop-events.json' : 'replay/' + selected + '/events.jsonl';
+const eventText = readFileSync(resolve(data, replayPath), 'utf8');
+if (selected === 'winter') {
+  source.push('(' + eventText + ') satisfies ShopEvent[];');
+} else {
+  for (const event of eventText.trimEnd().split('\n')) source.push('(' + event + ') satisfies ShopEvent;');
+}
+
+const labelFile = selected === 'winter' ? 'message-labels.json' : 'labels.json';
+const labels = JSON.parse(readFileSync(resolve(data, '_truth', selected, labelFile), 'utf8'));
+assert.deepEqual(labels.map((l: {messageId: string}) => l.messageId).sort(), pack.messages.map(m => m.id).sort());
 for (const topic of new Set(labels.map((l: {topic: string}) => l.topic))) {
-  source.push(JSON.stringify(topic) + ' satisfies Topic;');
+  source.push(JSON.stringify(topic) + ' satisfies CurrentTopic;');
 }
 
 for (const name of ['bundle-option.json', 'new-bundle.json']) {

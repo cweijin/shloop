@@ -121,7 +121,7 @@ def validate(root, pack_name="winter_demo"):
     for mid, label in labels.items():
         buyers[(label["productId"], label["topic"])].add(messages[mid]["customerId"])
     expected = {("thermal_top", "product_description_misleading"), ("head_to_toe", "product_name_misleading"),
-                ("thermal_duo", "bundle_swap"), ("thermal_long_johns", "bundle_offer")}
+                ("thermal_duo", "option_add"), ("thermal_long_johns", "bundle_offer")}
     triggered = {pair for pair, ids in buyers.items() if pair[1] != "none" and len(ids) >= 5}
     check(triggered == expected and all(len(buyers[k]) >= 6 for k in expected), "Seeded trigger coverage")
     repeat = [messages[k] for k, l in labels.items() if l["case"] == "pickup_repeat"]
