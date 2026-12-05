@@ -6,6 +6,7 @@ import { EventBusService } from '../common/event-bus.service.js';
 import { StoreApi, ShopEventStore, EVENTS, type Evaluation, type EventPayloads, type Experiment,
   type Arm, type Proposal, type StoreView } from '../contracts/index.js';
 import type { Arrival } from './assignments.js';
+import type { JudgingCounts } from './page-answers.service.js';
 import { EvaluationService } from './evaluation.service.js';
 import { ExperimentJournal, type LiveTest } from './experiment-journal.js';
 import { testKind } from './logic/kind.js';
@@ -234,10 +235,10 @@ export class AbtestService implements OnApplicationBootstrap {
 
   judgingFor(id: string) {
     if (this.find(id).experiment.status !== 'running') throw new ConflictException('Experiment is not running');
-    return { id, stop: (errorClass: string) => {
+    return { id, stop: (errorClass: string, judging: JudgingCounts) => {
       const current = this.journal.tests.get(id)!.experiment;
       if (current.status !== 'running') return;
-      const stopped = { ...current, status: 'held' as const, finishedAt: new Date().toISOString(), decision: null,
+      const stopped = { ...current, status: 'held' as const, finishedAt: new Date().toISOString(), decision: null, judging,
         modelFailure: { status: 'model_failed', stage: 'page_judgment', errorClass } };
       this.release(id, stopped);
       this.startReady();

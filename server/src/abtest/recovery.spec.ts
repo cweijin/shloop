@@ -220,12 +220,24 @@ it('stops a failed page judgment, durably releases the buyer to its successor an
   const decide = vi.spyOn(app.get(AnalyticsApi), 'decide');
   const decisions = vi.fn();
   app.get(EventEmitter2).on(EVENTS.experimentDecided, decisions);
-  const json = vi.fn().mockRejectedValue(new Error('private model input'));
+  let requested!: () => void, reject!: (error: Error) => void;
+  const started = new Promise<void>(resolve => { requested = resolve; });
+  const waiting = new Promise<never>((_, fail) => { reject = fail; });
+  const json = vi.fn().mockResolvedValueOnce({ answered: true, quote: 'Machine wash' })
+    .mockImplementationOnce(() => { requested(); return waiting; });
   Object.assign(app.get(LlmService), { enabled: true, agentRoutes: true, mode: 'required', json });
-  await api().post('/experiments/page-answers')
-    .send({ experimentId: first.id, name: 'Thermal Crew Top', description: '', need: 'care' }).expect(503);
+  const page = { experimentId: first.id, name: 'Thermal Crew Top', description: 'Machine wash cold.', need: 'care' };
+  await api().post('/experiments/page-answers').send(page).expect(200);
+  const failure = api().post('/experiments/page-answers').send({ ...page, description: '' }).expect(503).then(r => r.body);
+  await started;
+  await finishLook(first, 1, 'both');
+  expect(decide).toHaveBeenCalledOnce();
+  decide.mockClear();
+  reject(new Error('private model input'));
+  expect(await failure).toMatchObject({ status: 'model_failed', errorClass: 'provider_error' });
   const failed = (await api().get('/experiments/' + first.id).expect(200)).body;
-  expect(failed).toMatchObject({ status: 'model_failed', decision: null, judging: { astra: 0, keywords: 0, failures: 1 },
+  expect(failed).toMatchObject({ status: 'model_failed', decision: null, judging: { astra: 1, keywords: 0, failures: 1 },
+    evaluations: [{ look: 1, final: false }],
     modelFailure: { status: 'model_failed', stage: 'page_judgment', errorClass: 'provider_error' } });
   expect((await trial(next.id)).status).toBe('running');
   abtest.onEvents({ count: 1, experimentIds: [first.id] });
@@ -233,11 +245,11 @@ it('stops a failed page judgment, durably releases the buyer to its successor an
   await app.close();
 
   await boot(instance => { instance.get(EventEmitter2).on(EVENTS.experimentDecided, decisions); });
-  expect(await trial(first.id)).toMatchObject({ id: first.id, status: 'model_failed', modelFailure: failed.modelFailure,
-    decision: null, finishedAt: failed.finishedAt });
+  expect(await trial(first.id)).toEqual(failed);
+  await api().get('/experiments/' + first.id + '/page-answers').expect(200, { astra: 1, generic: 0, keyword: 0, failed: 1 });
   expect((await history())[0].lesson).toBeUndefined();
   expect(await assign('previous_buyer', 'thermal_top')).toMatchObject({ experimentId: next.id });
   expect(app.get(StoreApi).versions()).toHaveLength(0);
   expect(decisions).not.toHaveBeenCalled();
-  expect(json).toHaveBeenCalledTimes(1);
+  expect(json).toHaveBeenCalledTimes(2);
 });

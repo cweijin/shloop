@@ -7,8 +7,9 @@ type Mode = 'off' | 'auto' | 'required';
 type Model = Pick<LlmService, 'enabled' | 'agentRoutes' | 'json'> & { readonly mode?: Mode };
 interface Evidence { answered: boolean; quote: string | null }
 export interface PageAnswer extends Evidence { by: 'codex_astra' | 'keywords'; engine: 'astra' | 'keyword' }
-export interface JudgingTrial { id: string; stop(errorClass: string): void }
+export interface JudgingTrial { id: string; stop(errorClass: string, judging: JudgingCounts): void }
 export interface JudgingCounts { astra: number; keywords: number; failures: number }
+type TrialScope = { id: string; judging?: JudgingCounts };
 const emptyJudging = (): JudgingCounts => ({ astra: 0, keywords: 0, failures: 0 });
 const errorClasses = new Set(['timeout', 'invalid_response', 'unavailable', 'authentication', 'rate_limit', 'provider_error']);
 const schema = {
@@ -35,12 +36,15 @@ export class PageAnswersService {
   private readonly counts = new Map<string, JudgingCounts>();
   constructor(@Inject(LlmService) private readonly llm: Model) {}
 
-  judging(id: string): JudgingCounts { return { ...(this.counts.get(id) ?? emptyJudging()) }; }
-  experiment(trial: Experiment & { modelFailure?: { status: 'model_failed'; stage: 'page_judgment'; errorClass: string } }) {
-    return { ...trial, status: trial.modelFailure?.status ?? trial.status, judging: this.judging(trial.id) };
+  judging(trial: string | TrialScope): JudgingCounts {
+    const { id, judging } = typeof trial === 'string' ? { id: trial, judging: undefined } : trial;
+    return { ...(judging ?? this.counts.get(id) ?? emptyJudging()) };
   }
-  totals(id: string) {
-    const { astra, keywords, failures } = this.judging(id);
+  experiment(trial: Experiment & TrialScope & { modelFailure?: { status: 'model_failed'; stage: 'page_judgment'; errorClass: string } }) {
+    return { ...trial, status: trial.modelFailure?.status ?? trial.status, judging: this.judging(trial) };
+  }
+  totals(trial: string | TrialScope) {
+    const { astra, keywords, failures } = this.judging(trial);
     return { astra, generic: 0, keyword: keywords, failed: failures };
   }
 
@@ -63,7 +67,7 @@ export class PageAnswersService {
     }
     if (typeof trial !== 'object' || !trial) return result;
     return result.catch(error => {
-      if (error instanceof PageJudgmentFailure) trial.stop(error.errorClass);
+      if (error instanceof PageJudgmentFailure) trial.stop(error.errorClass, this.judging(trial.id));
       throw error;
     });
   }
