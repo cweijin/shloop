@@ -106,9 +106,14 @@ it('replays questions, validation and the recorded A/B test across dashboard pag
     await act(() => vi.dynamicImportSettled());
     expect((await trigger()).count).toBe(5);
     expect(screen.getByText('Threshold reached')).toBeDefined();
+    const status = within(screen.getByRole('status'));
+    expect(status.getByRole('link', { name: 'View buyer questions' }).getAttribute('href')).toBe(
+      '/enquiries/B02?topic=bundle_swap',
+    );
 
     await act(() => vi.advanceTimersByTimeAsync(3200));
     expect((await api.suggestions()).find(row => row.proposal.id === 'legs-socks')?.verdict).toBeUndefined();
+    expect(status.getByRole('link', { name: 'View shop events' }).getAttribute('href')).toBe('/events');
     await act(() => vi.advanceTimersByTimeAsync(1600));
     expect((await api.suggestions()).find(row => row.proposal.id === 'legs-socks')?.verdict?.status).toBe('pass');
     await act(() => vi.advanceTimersByTimeAsync(1600));

@@ -24,9 +24,10 @@ async function sendShoppers(startedAt: string) {
     for (const [i, buyers] of cohorts.entries()) {
       if (i) await delay(1500);
       const { stdout } = await runFile(process.execPath, [
-        '--import', 'tsx', 'scripts/simulate.ts', '--product', 'thermal_top', '--mix', 'unsure_buyer=1',
+        '--import', 'tsx', 'scripts/simulate.ts', '--api', process.env.SHLOOP_SIMULATION_API!,
+        '--product', 'thermal_top', '--mix', 'unsure_buyer=1',
         '--buyers', String(buyers), '--twins', '--seed', String(seed + i),
-      ], { cwd: resolve(process.cwd(), '../server'), timeout: 120_000 });
+      ], { cwd: resolve(process.cwd(), '../server'), timeout: 120_000, killSignal: 'SIGKILL' });
       const result: { visits: number; asks: number } = JSON.parse(stdout);
       visits += result.visits;
       asks += result.asks;
@@ -36,9 +37,13 @@ async function sendShoppers(startedAt: string) {
         detail: visits + ' shopper visits · ' + asks + ' questions recorded',
       };
     }
-  } catch {
-    host.shloopSimulation = { phase: 'failed', detail:
-      'Shopper traffic stopped. Check that the API is running with the winter catalog and the simulator is installed.' };
+  } catch (error) {
+    const timedOut = error instanceof Error && 'signal' in error && error.signal === 'SIGKILL';
+    host.shloopSimulation = {
+      phase: 'failed',
+      detail: timedOut ? 'A shopper cohort exceeded its two-minute deadline. You can start a new run.'
+        : 'Shopper traffic stopped. Check that the API is running with the winter catalog and the simulator is installed.',
+    };
   }
 }
 

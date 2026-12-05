@@ -292,7 +292,11 @@ export default function AgenticLoop() {
     .filter(item => item.group?.id === topic || item.proposal?.triggerId === topic)
     .sort((a, b) => (b.proposal?.createdAt ?? '').localeCompare(a.proposal?.createdAt ?? '')) : undefined;
   const startedAt = run?.phase === 'complete' ? run.startedAt : undefined;
-  const decision = demoLoops?.find(item => startedAt && item.test?.decision && (item.test.startedAt ?? '') >= startedAt);
+  const decision = demoLoops?.find(({ test }) =>
+    startedAt && test?.decision && test.finishedAt && Date.parse(test.finishedAt) >= Date.parse(startedAt),
+  );
+  const replayQuestions = source === 'demo' && run?.phase === 'running' && !demoLoops?.[0]?.proposal
+    ? demoLoops?.[0]?.group : undefined;
   const loop = chosen ?? decision ?? demoLoops?.[0] ?? data?.loops[0];
   useEffect(() => {
     if (successor) setSelection({ id: successor.id, step: selection?.step });
@@ -326,7 +330,9 @@ export default function AgenticLoop() {
           <strong>{run.phase === 'failed' ? 'Simulation interrupted' : source === 'demo' ? 'Demo replay'
             : run.phase === 'complete' ? 'Traffic complete' : 'Live simulation'}</strong>
           <span>{run.detail}</span>
-          <Link href="/events">View shop events</Link>
+          {replayQuestions ? (
+            <Link href={questionUrl(replayQuestions.productId, replayQuestions.topic)}>View buyer questions</Link>
+          ) : <Link href="/events">View shop events</Link>}
         </div>
       )}
       {!data && !error && <Loading />}
