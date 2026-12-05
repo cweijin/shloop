@@ -2,8 +2,29 @@ import { accessSync, constants, statSync } from 'node:fs';
 import { delimiter, isAbsolute, join } from 'node:path';
 
 export const decisionsModel = 'gpt-6-luna';
-export const astraModel = 'gpt-6.2-astra';
 export const decisionsTimeoutMs = 30_000;
+const efforts = ['minimal', 'low', 'medium', 'high', 'xhigh'] as const;
+export type AstraEffort = typeof efforts[number];
+
+export function astraModel(): string {
+  return process.env.SHLOOP_ASTRA_MODEL?.trim() || 'gpt-6.2-astra';
+}
+
+function parseEffort(value: string, name: string): AstraEffort {
+  const effort = efforts.find(level => level === value);
+  if (!effort) throw new Error(`${name} must be one of ${efforts.join(', ')}`);
+  return effort;
+}
+
+export function configuredEffort(name: 'SHLOOP_ASTRA_EFFORT' | 'SHLOOP_ASTRA_JUDGE_EFFORT'): AstraEffort | undefined {
+  const value = process.env[name];
+  return value === undefined ? undefined : parseEffort(value, name);
+}
+
+export function astraEffort(override?: string): AstraEffort {
+  if (override !== undefined) return parseEffort(override, 'Astra effort');
+  return configuredEffort('SHLOOP_ASTRA_EFFORT') ?? 'xhigh';
+}
 
 export function engineMode(): 'off' | 'auto' | 'required' {
   const mode = process.env.SHLOOP_MODEL_MODE ?? process.env.SHLOOP_LLM_MODE ?? 'auto';

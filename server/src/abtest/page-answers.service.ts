@@ -1,5 +1,6 @@
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { LlmService } from '../common/llm.service.js';
+import { configuredEffort } from '../common/engine-config.js';
 import type { Experiment } from '../contracts/index.js';
 import { keywordAnswer, keywordQuote, question, type NeedId } from './logic/simulation/needs.js';
 
@@ -32,6 +33,7 @@ function safeClass(error: unknown): string {
 
 @Injectable()
 export class PageAnswersService {
+  private readonly effort = configuredEffort('SHLOOP_ASTRA_JUDGE_EFFORT');
   private readonly cache = new Map<string, Promise<PageAnswer>>();
   private readonly counts = new Map<string, JudgingCounts>();
   constructor(@Inject(LlmService) private readonly llm: Model) {}
@@ -81,7 +83,7 @@ export class PageAnswersService {
         : r.quote === null);
       try {
         if (!this.llm.agentRoutes) throw Object.assign(new Error('Astra unavailable'), { errorClass: 'unavailable' });
-        const options = { route: 'codex' as const, schema, validate };
+        const options = { route: 'codex' as const, schema, validate, ...(this.effort && { effort: this.effort }) };
         const input = JSON.stringify({ name, description, question: question(need, name, 0.99) });
         const result = await this.llm.json<Evidence>(instructions, input, options);
         if (!validate(result)) throw Object.assign(new Error('Unsupported page evidence'), { errorClass: 'invalid_response' });

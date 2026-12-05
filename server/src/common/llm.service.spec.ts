@@ -11,7 +11,8 @@ const payload = (productId: string | null, catalog = [{ id: 'top', name: 'Crew t
 const fetcher = vi.fn<typeof fetch>();
 beforeEach(() => {
   vi.stubEnv('SHLOOP_MODEL_MODE', 'auto');
-  for (const name of ['SHLOOP_LLM_MODE', 'SHLOOP_ASTRA_TIMEOUT_MS', 'SHLOOP_CODEX_TIMEOUT_MS']) vi.stubEnv(name, undefined);
+  for (const name of ['SHLOOP_LLM_MODE', 'SHLOOP_ASTRA_TIMEOUT_MS', 'SHLOOP_CODEX_TIMEOUT_MS',
+    'SHLOOP_ASTRA_MODEL', 'SHLOOP_ASTRA_EFFORT']) vi.stubEnv(name, undefined);
   for (const name of ['OPENAI_API_KEY', 'OPENAI_BASE_URL', 'LLM_API_KEY', 'LLM_BASE_URL', 'LLM_MODEL']) vi.stubEnv(name, '');
   fetcher.mockReset();
   fetcher.mockRejectedValue(new Error('Unexpected request'));
@@ -145,6 +146,26 @@ it('rejects unsupported modes, missing hosted keys and a broken CLI at startup w
   expect(fetcher).not.toHaveBeenCalled();
 });
 
+it('rejects an unknown default effort at startup before calling either provider', async () => {
+  vi.stubEnv('SHLOOP_ASTRA_EFFORT', 'typo');
+  await expect(new LlmService().onModuleInit()).rejects.toThrow('SHLOOP_ASTRA_EFFORT');
+  expect(codex).not.toHaveBeenCalled();
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('accepts a string from the environment as a per-call override and rejects invalid overrides before dispatch', async () => {
+  vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
+  vi.stubEnv('TEST_PAGE_EFFORT', 'low');
+  const model = new LlmService();
+  codex.mockResolvedValue({ index: 1 });
+  await model.json('judge', '{}', { route: 'codex', schema, effort: process.env.TEST_PAGE_EFFORT });
+  expect(codex.mock.calls[0][6]).toBe('low');
+  await model.json('plan', '{}', { route: 'codex', schema });
+  expect(codex.mock.calls[1]).toHaveLength(6);
+  await expect(model.json('judge', '{}', { route: 'codex', schema, effort: '' })).rejects.toThrow('Astra effort');
+  expect(codex).toHaveBeenCalledTimes(2);
+});
+
 it('validates output within the retry budget and keeps physical attempt counts and latency per route', async () => {
   vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
   vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
@@ -200,6 +221,7 @@ it('keeps provider diagnostics sanitized and counts both failed transports in th
 
 it('runs both real-route preflight adapters and exposes the version and provider-reported token counts', async () => {
   vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  vi.stubEnv('SHLOOP_ASTRA_MODEL', 'fixture-astra');
   vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
   const model = new LlmService();
   await model.onModuleInit();
@@ -207,7 +229,9 @@ it('runs both real-route preflight adapters and exposes the version and provider
     usage: { input_tokens: 14, output_tokens: 3, input_tokens_details: { cached_tokens: 4 } } }));
   codex.mockResolvedValueOnce({ ok: true });
   expect(await model.preflight()).toMatchObject({ mode:'required', decisions:{ok:true,model:'gpt-6-luna'},
-    astra:{ok:true,model:'gpt-6.2-astra',cliVersion:'1.2.3'} });
+    astra:{ok:true,model:'fixture-astra',cliVersion:'1.2.3'} });
+  expect(model.diagnostics().routes.codex.model).toBe('fixture-astra');
+  expect(model.counters().astra.model).toBe('fixture-astra');
   expect(codexVersion).toHaveBeenCalledTimes(1);
   expect(model.counters().decisions).toMatchObject({ calls:1, successes:1, retries:0,
     usage:{inputTokens:14,cachedInputTokens:4,outputTokens:3,reportedCalls:1} });

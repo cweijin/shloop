@@ -2,12 +2,13 @@ import { Injectable, type OnModuleInit } from '@nestjs/common';
 import OpenAI from 'openai';
 import { codexVersion, runCodexJson } from './codex-harness.js';
 import { classifyWithDecisions } from './decision-tagger.js';
-import { astraModel, astraTimeoutMs, codexAvailable, decisionsModel, decisionsTimeoutMs, engineMode } from './engine-config.js';
+import { astraEffort, astraModel, astraTimeoutMs, codexAvailable, decisionsModel, decisionsTimeoutMs, engineMode } from './engine-config.js';
 import { EngineFailure, EngineRunner } from './engine-runner.js';
 
 export interface LlmOptions<T = unknown> {
   route: 'decisions' | 'codex';
   schema?: Record<string, unknown>;
+  effort?: string;
   validate?: (value: T) => boolean | void;
 }
 
@@ -36,6 +37,7 @@ export class LlmService implements OnModuleInit {
   private readonly routes = { generic: new EngineRunner(), decisions: new EngineRunner(), codex: new EngineRunner() };
 
   async onModuleInit() {
+    astraEffort();
     if (this.mode !== 'required') return;
     if (!this.hosted) throw new Error('Required model mode needs OPENAI_API_KEY');
     try { this.cliVersion = await codexVersion(); }
@@ -45,11 +47,11 @@ export class LlmService implements OnModuleInit {
   diagnostics() {
     return { preflight: { mode: this.mode, keyAvailable: Boolean(this.hostedKey), codexAvailable: !!this.cliVersion || codexAvailable(),
       decisionsTimeoutMs, astraTimeoutMs: this.timeoutMs }, routes: { decisions: this.routes.decisions.report(decisionsModel),
-      codex: this.routes.codex.report(astraModel), generic: this.routes.generic.report(this.client ? this.genericModel ?? null : null) } };
+      codex: this.routes.codex.report(astraModel()), generic: this.routes.generic.report(this.client ? this.genericModel ?? null : null) } };
   }
 
   counters() {
-    return { decisions: this.routes.decisions.counters(decisionsModel), astra: this.routes.codex.counters(astraModel) };
+    return { decisions: this.routes.decisions.counters(decisionsModel), astra: this.routes.codex.counters(astraModel()) };
   }
 
   private async complete(system: string, user: string, json: boolean) {
@@ -102,13 +104,14 @@ export class LlmService implements OnModuleInit {
     }
     const schema = options.schema;
     if (!schema) throw new EngineFailure('invalid_input', 'A Codex route requires an output schema');
+    const override = options.effort === undefined ? [] as const : [astraEffort(options.effort)] as const;
     return this.routes.codex.run(() => runCodexJson<T>(this.hostedKey, system, user, schema, this.timeoutMs,
-      usage => this.routes.codex.recordUsage(usage)), true, options.validate);
+      usage => this.routes.codex.recordUsage(usage), ...override), true, options.validate);
   }
 
   async preflight() {
     const probe = async (engine: 'decisions' | 'astra') => {
-      const model = engine === 'decisions' ? decisionsModel : astraModel;
+      const model = engine === 'decisions' ? decisionsModel : astraModel();
       if (!this.hosted) return { ok: false, latencyMs: 0, model };
       const start = performance.now();
       let ok = false;

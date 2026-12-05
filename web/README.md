@@ -1,5 +1,19 @@
 # Shloop merchant dashboard
 
+## Record a hosted Agentic Loop run
+
+Start `SHLOOP_PACK=winter_demo npm run demo` from the repository root with a local `OPENAI_API_KEY` and Codex on PATH. Configure the recording settings below in the server environment before starting. The launcher prints the **Agentic Loop** URL once the dashboard is connected. After the public questions finish importing, choose **Start simulation**. On a second device, use `npm run demo -- --host <local-IP>` and open the printed address.
+
+| Setting | Default | Recording |
+| --- | --- | --- |
+| `SHLOOP_ASTRA_MODEL` | `gpt-6.2-astra` | `gpt-6.2-sol` for Codex calls |
+| `SHLOOP_ASTRA_EFFORT` | `xhigh` | `high` |
+| `SHLOOP_ASTRA_JUDGE_EFFORT` | Inherits the global effort | `low` for page judgments |
+| `SHLOOP_MEASURE_GATE` | Enabled | `off` to start without seeded baseline visits |
+| `SHLOOP_PLAN_TOP` | `0` (unlimited) | `6` largest groups by distinct real buyers |
+
+## Development setup
+
 Run these commands from the repository root. With nvm, run `nvm install` first to select the Node 22 release specified in `.nvmrc`.
 
 ```sh

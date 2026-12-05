@@ -1,9 +1,10 @@
+import { astraModel, decisionsModel } from '../common/engine-config.js';
+export { astraModel, decisionsModel };
+
 export type ModelMode = 'off' | 'auto' | 'required';
 export type Stage = 'tagging' | 'planning' | 'seller_rules' | 'lesson';
 export interface EngineReceipt { by: string; model: string | null; latencyMs: number }
 export interface ModelFailure extends EngineReceipt { status: 'model_failed'; errorClass: string; stage: Stage }
-export const decisionsModel = 'gpt-6-luna';
-export const astraModel = 'gpt-6.2-astra';
 
 export function modeOf(model: { mode?: ModelMode }): ModelMode {
   return model.mode ?? (process.env.SHLOOP_MODEL_MODE as ModelMode | undefined) ?? 'auto';
@@ -22,7 +23,7 @@ export function modelError(stage: Stage, start: number, error: unknown): StageEr
   const errorClass = ['timeout','invalid_response','unavailable','authentication','rate_limit','provider_error'].includes(String(kind))
     ? String(kind) : 'provider_error';
   const tagging = stage === 'tagging';
-  return new StageError({ ...receipt(tagging ? 'openai_decisions' : 'codex_astra', start, tagging ? decisionsModel : astraModel),
+  return new StageError({ ...receipt(tagging ? 'openai_decisions' : 'codex_astra', start, tagging ? decisionsModel : astraModel()),
     stage, status: 'model_failed', errorClass });
 }
 

@@ -68,4 +68,14 @@ Before enrolling a trial the agent counts completed unassigned sessions on the t
 
 ## Hosted models
 
-Set `OPENAI_API_KEY` in the server environment and put the Codex CLI on PATH. The shared hosted router sends tagging to OpenAI Decisions (`gpt-6-luna`) and uses Codex with `gpt-6.2-astra` and xhigh reasoning for planning, written seller rules and the final lesson. The agent stores which route answered. All prompts ship as TypeScript. Numeric prices, candidate eligibility and the final release decision stay grounded in catalog rules and measured trial results.
+Set `OPENAI_API_KEY` in the server environment and put the Codex CLI on PATH. OpenAI Decisions (`gpt-6-luna`) tags buyer messages. Codex handles planning, written seller rules, simulated page judgments and lessons with the configured model. The agent stores which route answered. All prompts ship as TypeScript.
+
+| Setting | Default when unset | Recommended for the hosted winter_demo recording |
+| --- | --- | --- |
+| `SHLOOP_ASTRA_MODEL` | `gpt-6.2-astra` | `gpt-6.2-sol` |
+| `SHLOOP_ASTRA_EFFORT` | `xhigh` | `high` for planning, seller checks and lessons |
+| `SHLOOP_ASTRA_JUDGE_EFFORT` | Inherits `SHLOOP_ASTRA_EFFORT` | `low` for shopper page judgments |
+| `SHLOOP_MEASURE_GATE` | Enabled | `off` to bypass the pre-test forecast and the launcher's baseline seeding |
+| `SHLOOP_PLAN_TOP` | `0` (unlimited) | `6` largest groups by distinct real buyers |
+
+With the gate enabled, a fresh store can wait for completed baseline sessions. With the gate off, grounded proposals can enter A/B testing before any visits. Actual shopper traffic, seller validation and the final evaluator decision still determine publication.

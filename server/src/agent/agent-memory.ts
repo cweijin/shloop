@@ -21,6 +21,8 @@ export interface BlockedIssue {
   coveredFacts: string[];
   catalogSignature: string;
   measurement?: Measurement;
+  retries?: number;
+  nextRetryAt?: string;
 }
 
 export interface Lesson {
@@ -68,6 +70,7 @@ type Change =
   | { type: 'blocked'; state: BlockedIssue }
   | { type: 'catalog_baseline'; trigger: Trigger; signature: string }
   | { type: 'reopened'; trigger: Trigger }
+  | { type: 'retry_started'; trigger: Trigger }
   | { type: 'attempt'; row: Attempt }
   | { type: 'started'; id: string; experimentId: string }
   | { type: 'evaluated'; id: string; experimentId: string; evaluation: Evaluation }
@@ -75,6 +78,8 @@ type Change =
   | { type: 'outcome'; id: string; lesson: Lesson };
 
 const keyOf = (trigger: Trigger) => issueKey(trigger.productId, trigger.topic);
+const isTransient = (state: BlockedIssue) => state.status === 'model_failed' &&
+  (state.failure?.errorClass === 'timeout' || state.failure?.errorClass === 'invalid_response');
 const conversationOf = (m: Message) => JSON.stringify([m.customerId, m.enquiryId, m.experimentId ?? null, m.arm ?? null, isRealBuyer(m)]);
 const newArm = (): ArmResiduals => ({ count: 0, factCounts: Object.create(null), samples: [] });
 
@@ -92,6 +97,9 @@ export class AgentMemory {
   private readonly experiments = new Map<string, string>();
   private readonly residuals = new Map<string, Residuals>();
   private readonly real = new Map<string, { ids: Set<string>; customers: Set<string> }>();
+  private readonly retryCounts = new Map<string, number>();
+  private readonly waitingRetries = new Map<string, BlockedIssue>();
+  private readonly unfinishedRetries = new Map<string, BlockedIssue>();
   private readonly file: string;
 
   constructor(storeId: string, private readonly threshold: number, stateDir = process.env.SHLOOP_STATE_DIR ?? resolve(import.meta.dirname, '../../../state')) {
@@ -105,6 +113,12 @@ export class AgentMemory {
     for (const line of bytes.subarray(0, end).toString('utf8').split('\n')) {
       if (line) this.restore(line);
     }
+    // A retry claimed before a process exit still consumes its slot. Start a fresh cooldown.
+    for (const state of [...this.unfinishedRetries.values()]) this.record({ type: 'blocked', state });
+    // Older journals recorded the error class but had no timestamp or retry budget.
+    for (const state of this.blocked.values()) {
+      if (isTransient(state) && state.retries === undefined) this.record({ type: 'blocked', state: { ...state, retries: 0 } });
+    }
   }
 
   record(change: Change) {
@@ -113,6 +127,11 @@ export class AgentMemory {
       if (!observations.length) return;
       change = { type: 'messages', observations };
     } else if (!this.accepts(change)) return;
+    if (change.type === 'blocked' && change.state.status === 'model_failed') {
+      const retries = this.retryCounts.get(change.state.trigger.id) ?? 0;
+      const nextRetryAt = isTransient(change.state) && retries < 3 ? new Date(Date.now() + 60_000).toISOString() : undefined;
+      change = { type: 'blocked', state: { ...change.state, retries, nextRetryAt } };
+    }
     if (change.type === 'attempt' && !change.row.proposal.patches.length) throw new Error('An attempt requires a proposed change');
     // The evaluator mutates its experiment between looks. The journal and in-memory history must share the same snapshot.
     const line = JSON.stringify(change);
@@ -159,12 +178,19 @@ export class AgentMemory {
   }
 
   private accepts(change: Exclude<Change, { type: 'messages' }>): boolean {
-    if (change.type === 'blocked') return this.ready.get(keyOf(change.state.trigger))?.id === change.state.trigger.id;
+    if (change.type === 'blocked') {
+      const key = keyOf(change.state.trigger);
+      const old = this.blocked.get(key);
+      return this.ready.get(key)?.id === change.state.trigger.id || (!!old && isTransient(old) &&
+        old.trigger.id === change.state.trigger.id && old.retries === undefined && change.state.retries === 0);
+    }
     if (change.type === 'catalog_baseline') {
       const state = this.blocked.get(keyOf(change.trigger));
       return state?.trigger.id === change.trigger.id && state.catalogSignature === '' && !!change.signature;
     }
     if (change.type === 'reopened') return this.blocked.get(keyOf(change.trigger))?.trigger.id === change.trigger.id;
+    if (change.type === 'retry_started') return this.waitingRetries.has(change.trigger.id) &&
+      this.ready.get(keyOf(change.trigger))?.id === change.trigger.id;
     if (change.type === 'attempt') return !this.attempts.has(change.row.proposal.id);
     const row = this.attempts.get(change.id);
     if (!row) throw new Error('Unknown attempt in agent memory');
@@ -195,7 +221,12 @@ export class AgentMemory {
 
   reconsider(signatureFor: (trigger: Trigger) => string, baselineChanged?: (state: BlockedIssue) => boolean) {
     for (const state of [...this.blocked.values()]) {
-      if (state.status === 'model_failed') continue;
+      if (state.status === 'model_failed') {
+        if (isTransient(state) && state.nextRetryAt && Date.now() >= Date.parse(state.nextRetryAt)) {
+          this.record({ type: 'reopened', trigger: state.trigger });
+        }
+        continue;
+      }
       const signature = state.status === 'exhausted' ? signatureFor(state.trigger) : undefined;
       if (signature && !state.catalogSignature) {
         this.record({ type: 'catalog_baseline', trigger: state.trigger, signature });
@@ -319,12 +350,24 @@ export class AgentMemory {
     }
     if (change.type === 'blocked') {
       const state = { ...change.state, trigger: this.realTrigger(change.state.trigger) };
+      this.waitingRetries.delete(state.trigger.id);
+      this.unfinishedRetries.delete(state.trigger.id);
+      if (state.retries !== undefined) this.retryCounts.set(state.trigger.id, state.retries);
       this.ready.delete(keyOf(state.trigger));
       if (state.trigger.customers) this.blocked.set(keyOf(state.trigger), state);
       return;
     }
     if (change.type === 'reopened') {
+      const previous = this.blocked.get(keyOf(change.trigger));
+      if (previous && isTransient(previous)) this.waitingRetries.set(change.trigger.id, previous);
       this.reopen(change.trigger);
+      return;
+    }
+    if (change.type === 'retry_started') {
+      const previous = this.waitingRetries.get(change.trigger.id)!;
+      this.retryCounts.set(change.trigger.id, (previous.retries ?? 0) + 1);
+      this.unfinishedRetries.set(change.trigger.id, previous);
+      this.waitingRetries.delete(change.trigger.id);
       return;
     }
     if (change.type === 'catalog_baseline') {
@@ -335,6 +378,8 @@ export class AgentMemory {
       const row = change.row;
       const { trigger, id } = row.proposal;
       const key = keyOf(trigger);
+      this.waitingRetries.delete(trigger.id);
+      this.unfinishedRetries.delete(trigger.id);
       this.ready.delete(key);
       this.attempts.set(id, row);
       const rows = this.history(trigger);
