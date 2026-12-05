@@ -16,7 +16,7 @@
   },
   {
     "messageId": "message_04",
-    "topic": "bundle_swap",
+    "topic": "option_add",
     "productId": "thermal_duo"
   },
   {
@@ -26,7 +26,7 @@
   },
   {
     "messageId": "message_06",
-    "topic": "policy_misleading",
+    "topic": "none",
     "productId": null
   },
   {

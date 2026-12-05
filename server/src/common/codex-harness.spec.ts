@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runCodexJson } from './codex-harness.js';
+import { codexVersion, runCodexJson } from './codex-harness.js';
+import { astraTimeoutMs } from './engine-config.js';
 
 const schema = { type: 'object', properties: { index: { type: 'integer' } }, required: ['index'], additionalProperties: false };
 const key = 'test-credential';
@@ -60,8 +61,14 @@ describe(runCodexJson.name, () => {
     await expect(runCodexJson(key, 'decide', 'input', schema)).rejects.toThrow(expected);
   });
 
-  it('terminates a stalled CLI and removes its directories', async () => {
-    await binary(`const fs = require('node:fs'); fs.writeFileSync(${JSON.stringify(marker)}, require('node:path').dirname(process.cwd())); setInterval(() => {}, 60000);`);
+  it('terminates a stalled CLI process group and removes its directories', async () => {
+    vi.stubEnv('SHLOOP_CODEX_TIMEOUT_MS', '1100');
+    await binary(`
+      // A surviving descendant would keep stdout open after its parent is killed.
+      require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 60000)'], { stdio: ['ignore', 1, 2] });
+      require('node:fs').writeFileSync(${JSON.stringify(marker)}, require('node:path').dirname(process.cwd()));
+      setInterval(() => {}, 60000);
+    `);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const done = expect(runCodexJson(key, 'decide', 'input', schema)).rejects.toThrow('Codex request timed out');
     let cwd: string | undefined;
@@ -70,9 +77,39 @@ describe(runCodexJson.name, () => {
       catch { await sleep(10); }
     }
     expect(cwd).toBeTruthy();
-    await vi.advanceTimersByTimeAsync(180000);
+    await vi.advanceTimersByTimeAsync(1100);
     await done;
     await expect(access(cwd!)).rejects.toThrow();
+  });
+
+  it('reads a validated version and sanitizes unexpected CLI output', async () => {
+    await binary("if (process.argv[2] !== '--version' || process.env.OPENAI_API_KEY) process.exit(1); console.log('codex-cli 0.174.0');");
+    expect(await codexVersion()).toBe('0.174.0');
+    await binary("console.log('private unexpected CLI output');");
+    await expect(codexVersion()).rejects.toThrow('Codex CLI version could not be verified');
+  });
+
+  it('reads the final schema answer separately from usage events and checks timeout bounds', async () => {
+    await binary(`
+      const args = process.argv.slice(2);
+      if (!args.includes('--json')) process.exit(1);
+      require('node:fs').writeFileSync(args[args.indexOf('--output-last-message')+1], JSON.stringify({ index: 3 }));
+      console.log(JSON.stringify({ type: 'turn.completed', usage: {input_tokens: 70, cached_input_tokens: 25, output_tokens: 8} }));
+    `);
+    const meter = vi.fn();
+    await expect(runCodexJson(key, 'plan', 'input', schema, undefined, meter)).resolves.toEqual({ index: 3 });
+    expect(meter).toHaveBeenCalledWith({inputTokens:70, cachedInputTokens:25, outputTokens:8});
+    vi.stubEnv('SHLOOP_CODEX_TIMEOUT_MS', undefined);
+    vi.stubEnv('SHLOOP_ASTRA_TIMEOUT_MS', undefined);
+    expect(astraTimeoutMs()).toBe(45000);
+    vi.stubEnv('SHLOOP_ASTRA_TIMEOUT_MS', '800');
+    expect(astraTimeoutMs()).toBe(800);
+    vi.stubEnv('SHLOOP_CODEX_TIMEOUT_MS', '1200');
+    expect(astraTimeoutMs()).toBe(1200);
+    for (const value of ['-1', '0', 'bad', '1.5', '2147483648']) {
+      vi.stubEnv('SHLOOP_CODEX_TIMEOUT_MS', value);
+      expect(astraTimeoutMs).toThrow('SHLOOP_CODEX_TIMEOUT_MS');
+    }
   });
 
   it('reports missing configuration or CLI without child diagnostics', async () => {

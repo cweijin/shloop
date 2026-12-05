@@ -122,7 +122,7 @@ def validate_pack(root, entry, months):
     by_sku = {p["facts"]["sku"]: p["id"] for p in products.values()}
     triggered = {pair for pair, buyers in trigger_buyers.items() if pair[1] != "none" and len(buyers) >= 5}
     intended = {(by_sku[sku], TOPICS[case]) for case, sku in TARGET_SKU.items()}
-    check(intended <= triggered, f"{pack} recurring product requests")
+    check(intended == triggered, f"{pack} recurring product requests")
     keys = {"message": set(messages), "enquiry": set(enquiries), "customer": customers, "session": set(sessions),
             "event": set(events), "buyer text": {normalize(m["text"]) for m in messages.values()},
             "question families": {normalize(f["buyer"]) for file in ("families.tsv", "follow-ups.tsv")

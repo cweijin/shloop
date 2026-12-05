@@ -1,15 +1,16 @@
 import type { Diagnosis, Message, Product, Trigger } from '../../contracts/index.js';
+import { isRealBuyer } from '../buyer-source.js';
 import { matchingFacetKeys, rankedBuyerFacets, type BuyerFacet, type FacetQuote } from './grounding.js';
 
 export interface BuyerDiagnosis extends Diagnosis { evidence: FacetQuote[]; facets: BuyerFacet[] }
 
-export function diagnoseFromTemplate(trigger: Trigger, messages: Message[], product: Product | undefined,
-  testMessages: readonly Message[] = [], additionalBuyers: readonly Message[] = []): BuyerDiagnosis {
+export function collectEvidence(trigger: Trigger, messages: Message[], product: Product | undefined,
+  testMessages: readonly Message[] = [], additionalBuyers: readonly Message[] = []): FacetQuote[] {
   const byId = new Map(messages.map(message => [message.id, message]));
   const seen = new Set<string>();
   const evidence: FacetQuote[] = [];
   function add(message: Message | undefined, source: 'buyer' | 'test') {
-    if (!message?.text.trim() || seen.has(message.id) || (source === 'buyer' && (message.experimentId || message.arm))) return;
+    if (!message?.text.trim() || seen.has(message.id) || (source === 'buyer' && !isRealBuyer(message))) return;
     seen.add(message.id);
     evidence.push({ messageId: message.id, customerId: message.customerId, productId: message.productId, quote: message.text,
       source, ...(source === 'test' && message.arm ? { arm: message.arm } : {}) });
@@ -20,7 +21,6 @@ export function diagnoseFromTemplate(trigger: Trigger, messages: Message[], prod
       if (message.productId === product.id && matchingFacetKeys(product, message.text).length) add(message, 'buyer');
     }
   }
-  const facets = product ? rankedBuyerFacets(product, evidence) : [];
   const samples = new Set<string>();
   for (const m of testMessages) {
     if (samples.size >= 5) break;
@@ -30,6 +30,13 @@ export function diagnoseFromTemplate(trigger: Trigger, messages: Message[], prod
     samples.add(key);
     add(m, 'test');
   }
+  return evidence;
+}
+
+export function diagnoseFromTemplate(trigger: Trigger, messages: Message[], product: Product | undefined,
+  testMessages: readonly Message[] = [], additionalBuyers: readonly Message[] = []): BuyerDiagnosis {
+  const evidence = collectEvidence(trigger, messages, product, testMessages, additionalBuyers);
+  const facets = product ? rankedBuyerFacets(product, evidence) : [];
   const subject = product?.name ?? trigger.productId ?? 'the store';
   const cause = {
     product_description_misleading: facets.length

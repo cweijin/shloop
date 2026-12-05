@@ -15,10 +15,15 @@ TRUTH = ROOT / "_truth/winter_demo"
 PACK_NAMES = ("winter_demo", "winter_expanded")
 TOPICS = {
     "warmth": "product_description_misleading", "contents": "product_name_misleading",
-    "colour": "bundle_swap", "offer": "bundle_offer", "delivery": "policy_misleading",
-    "pickup_repeat": "policy_misleading", "pickup": "policy_misleading",
-    "same_day": "policy_misleading", "missing": "none", "ordinary": "none",
+    "colour": "option_add", "offer": "bundle_offer", "delivery": "none",
+    "pickup_repeat": "none", "pickup": "none",
+    "same_day": "none", "missing": "none", "ordinary": "none",
 }
+
+
+def label_filename(pack_name):
+    # The starter and demo publish the per-message key under the same name.
+    return "message-labels.json" if pack_name in {"winter", "winter_demo"} else "labels.json"
 
 
 def timestamp(date):
@@ -156,7 +161,7 @@ def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""
             shutil.copyfile(PACK / filename, pack_out / filename)
     write_json(pack_out / "messages.json", sorted(messages, key=lambda m: (m["at"], m["id"])))
     write_json(replay_out / "enquiries.json", sorted(enquiries, key=lambda e: e["id"]))
-    write_json(truth_out / "labels.json", sorted(labels, key=lambda label: label["messageId"]))
+    write_json(truth_out / label_filename(pack_name), sorted(labels, key=lambda label: label["messageId"]))
     with (replay_out / "events.jsonl").open("w", encoding="utf-8") as out:
         for event in sorted(events, key=lambda e: (e["at"], e["id"])):
             out.write(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n")

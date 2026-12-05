@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from build_winter_demo import PACK_NAMES, ROOT, build
+from build_winter_demo import PACK_NAMES, ROOT, TOPICS, build, label_filename
 from replay_winter_bundle import run as replay_bundle
 from replay_winter_offer import run as replay_offer
 
@@ -33,7 +33,7 @@ def check_expansion(root, messages, enquiries, labels, events):
     for path, field, expanded in [
             ("packs/winter_demo/messages.json", "id", messages),
             ("replay/winter_demo/enquiries.json", "id", enquiries),
-            ("_truth/winter_demo/labels.json", "messageId", labels),
+            ("_truth/winter_demo/message-labels.json", "messageId", labels),
             ("replay/winter_demo/events.jsonl", "id", events)]:
         raw = (root / path).read_text()
         rows = [json.loads(line) for line in raw.splitlines()] if path.endswith(".jsonl") else json.loads(raw)
@@ -68,11 +68,12 @@ def validate(root, pack_name="winter_demo"):
             total = sum(products[i["productId"]]["price"] * i["quantity"] for i in items)
             check(100 * p["price"] >= total * (100 - rules["maxBundleDiscountPct"]), f"Bundle discount for {p['id']}")
     messages = index(json.loads((pack / "messages.json").read_text()), "id")
-    labels = index(json.loads((truth / "labels.json").read_text()), "messageId")
+    labels = index(json.loads((truth / label_filename(pack_name)).read_text()), "messageId")
     enquiries = index(json.loads((replay / "enquiries.json").read_text()), "id")
     events = index([json.loads(line) for line in (replay / "events.jsonl").read_text().splitlines()], "id")
     if expanded:
         check_expansion(root, messages, enquiries, labels, events)
+    check(all(row["topic"] == TOPICS[row["case"]] for row in labels.values()), "Expected topic for each authored case")
     chronological(messages.values(), "Messages")
     chronological(events.values(), "Events")
     check(set(labels) == set(messages), "Labels must cover each message once")
@@ -121,7 +122,7 @@ def validate(root, pack_name="winter_demo"):
     for mid, label in labels.items():
         buyers[(label["productId"], label["topic"])].add(messages[mid]["customerId"])
     expected = {("thermal_top", "product_description_misleading"), ("head_to_toe", "product_name_misleading"),
-                ("thermal_duo", "bundle_swap"), ("thermal_long_johns", "bundle_offer")}
+                ("thermal_duo", "option_add"), ("thermal_long_johns", "bundle_offer")}
     triggered = {pair for pair, ids in buyers.items() if pair[1] != "none" and len(ids) >= 5}
     check(triggered == expected and all(len(buyers[k]) >= 6 for k in expected), "Seeded trigger coverage")
     repeat = [messages[k] for k, l in labels.items() if l["case"] == "pickup_repeat"]
