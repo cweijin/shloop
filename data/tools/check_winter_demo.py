@@ -2,7 +2,7 @@
 import argparse
 import json
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -60,6 +60,12 @@ def validate(root):
         expected_value = products[pid]["price"] if event["type"] == "buy" else 0
         check(event["value"] == expected_value, f"Wrong event value in {event['id']}")
         sessions[event["sessionId"]].append(event)
+    malaysia = timezone(timedelta(hours=8))
+    visit_days = Counter(datetime.fromisoformat(rows[0]["at"].replace("Z", "+00:00")).astimezone(malaysia).date()
+                         for rows in sessions.values())
+    check(set(visit_days) == {date(2026, 11, day) for day in range(1, 31)}, "Visits on all 30 November dates")
+    check(sum(n for day, n in visit_days.items() if day.day <= 15) == 480 and len(sessions) == 992,
+          "Visit counts by generation window")
     for sid, rows in sessions.items():
         kinds = [r["type"] for r in rows]
         check(kinds[0] == "view" and kinds[-1] in ("buy", "leave"), f"Incomplete session {sid}")
@@ -95,7 +101,7 @@ def validate(root):
     repeat = [messages[k] for k, l in labels.items() if l["case"] == "pickup_repeat"]
     check(len(repeat) == 5 and len({m["customerId"] for m in repeat}) == 1, "Repeated-buyer control")
     missing = [l for l in labels.values() if l["case"] == "missing"]
-    check(len(missing) == 4 and all(l["topic"] == "none" and l["productId"] is None for l in missing),
+    check(len(missing) == 9 and all(l["topic"] == "none" and l["productId"] is None for l in missing),
           "Missing-item demand control")
     offer = [messages[mid] for mid, label in labels.items()
              if (label["productId"], label["topic"]) == ("thermal_long_johns", "bundle_offer")]

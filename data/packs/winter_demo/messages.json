@@ -1,5 +1,357 @@
 [
   {
+    "id": "message_123_01",
+    "enquiryId": "enquiry_123",
+    "customerId": "buyer_123",
+    "productId": "layer_duo",
+    "text": "Which of the two tops in Layer Duo is the brushed one?",
+    "at": "2026-11-01T07:03:57Z"
+  },
+  {
+    "id": "message_107_01",
+    "enquiryId": "enquiry_107",
+    "customerId": "buyer_107",
+    "productId": null,
+    "text": "Do you sell ear muffs that go behind the head? I already have a hat.",
+    "at": "2026-11-01T08:49:33Z"
+  },
+  {
+    "id": "message_126_01",
+    "enquiryId": "enquiry_126",
+    "customerId": "buyer_126",
+    "productId": "layer_duo",
+    "text": "I can see a same-day courier option. Does it cover any address around KL if I order at lunch?",
+    "at": "2026-11-01T09:24:06Z"
+  },
+  {
+    "id": "message_122_01",
+    "enquiryId": "enquiry_122",
+    "customerId": "buyer_122",
+    "productId": null,
+    "text": "Any thermal insoles I could put inside shoes I already own?",
+    "at": "2026-11-01T11:25:25Z"
+  },
+  {
+    "id": "message_110_01",
+    "enquiryId": "enquiry_110",
+    "customerId": "buyer_110",
+    "productId": "long_thermal_top",
+    "text": "Baju thermal panjang ni sampai pinggul?",
+    "at": "2026-11-02T04:13:34Z"
+  },
+  {
+    "id": "message_134_01",
+    "enquiryId": "enquiry_134",
+    "customerId": "buyer_134",
+    "productId": "thermal_long_johns",
+    "text": "Are these full-length or three-quarter thermal bottoms?",
+    "at": "2026-11-02T04:57:48Z"
+  },
+  {
+    "id": "message_116_01",
+    "enquiryId": "enquiry_116",
+    "customerId": "buyer_116",
+    "productId": null,
+    "text": "Do you have waterproof covers for a backpack?",
+    "at": "2026-11-02T06:56:28Z"
+  },
+  {
+    "id": "message_140_01",
+    "enquiryId": "enquiry_140",
+    "customerId": "buyer_140",
+    "productId": "thermal_top",
+    "text": "What fibres are in the crew top? I’m making a packing list.",
+    "at": "2026-11-02T08:17:43Z"
+  },
+  {
+    "id": "message_140_02",
+    "enquiryId": "enquiry_140",
+    "customerId": "buyer_140",
+    "productId": "thermal_top",
+    "text": "Should I use a cold wash when I get home?",
+    "at": "2026-11-02T08:20:27Z"
+  },
+  {
+    "id": "message_136_01",
+    "enquiryId": "enquiry_136",
+    "customerId": "buyer_136",
+    "productId": "ankle_socks",
+    "text": "These ankle socks look shorter than the crew ones. Where does each finish?",
+    "at": "2026-11-03T03:16:59Z"
+  },
+  {
+    "id": "message_130_01",
+    "enquiryId": "enquiry_130",
+    "customerId": "buyer_130",
+    "productId": "neck_warmer",
+    "text": "Can I just buy the neck warmer on its own?",
+    "at": "2026-11-04T01:41:22Z"
+  },
+  {
+    "id": "message_117_01",
+    "enquiryId": "enquiry_117",
+    "customerId": "buyer_117",
+    "productId": "thermal_turtleneck",
+    "text": "For one turtleneck, what colours can I choose?",
+    "at": "2026-11-04T01:48:48Z"
+  },
+  {
+    "id": "message_117_02",
+    "enquiryId": "enquiry_117",
+    "customerId": "buyer_117",
+    "productId": "thermal_turtleneck",
+    "text": "And is one top RM55?",
+    "at": "2026-11-04T01:51:07Z"
+  },
+  {
+    "id": "message_108_01",
+    "enquiryId": "enquiry_108",
+    "customerId": "buyer_108",
+    "productId": "down_jacket",
+    "text": "Is the little packing pouch included with the down jacket?",
+    "at": "2026-11-04T05:11:38Z"
+  },
+  {
+    "id": "message_120_01",
+    "enquiryId": "enquiry_120",
+    "customerId": "buyer_120",
+    "productId": "thermal_top",
+    "text": "Can I air dry the crew top after washing it at home?",
+    "at": "2026-11-04T10:49:36Z"
+  },
+  {
+    "id": "message_102_01",
+    "enquiryId": "enquiry_102",
+    "customerId": "buyer_102",
+    "productId": "touchscreen_gloves",
+    "text": "Which glove fingers can I use on a phone screen?",
+    "at": "2026-11-04T12:59:51Z"
+  },
+  {
+    "id": "message_102_02",
+    "enquiryId": "enquiry_102",
+    "customerId": "buyer_102",
+    "productId": "touchscreen_gloves",
+    "text": "Good to know. How much for the gloves?",
+    "at": "2026-11-04T13:02:13Z"
+  },
+  {
+    "id": "message_132_01",
+    "enquiryId": "enquiry_132",
+    "customerId": "buyer_132",
+    "productId": "fleece_leggings",
+    "text": "Nak tanya harga sehelai fleece leggings sahaja berapa?",
+    "at": "2026-11-06T05:04:11Z"
+  },
+  {
+    "id": "message_119_01",
+    "enquiryId": "enquiry_119",
+    "customerId": "buyer_119",
+    "productId": "hand_warmers",
+    "text": "Kalau saya ambil satu pek hand warmer, setiap pasang dibungkus sendiri ke?",
+    "at": "2026-11-06T08:12:54Z"
+  },
+  {
+    "id": "message_138_01",
+    "enquiryId": "enquiry_138",
+    "customerId": "buyer_138",
+    "productId": "knee_socks",
+    "text": "Stoking bawah lutut tu harga sepasang RM20?",
+    "at": "2026-11-06T10:10:11Z"
+  },
+  {
+    "id": "message_109_01",
+    "enquiryId": "enquiry_109",
+    "customerId": "buyer_109",
+    "productId": "ankle_socks",
+    "text": "I’m ordering ankle socks for Kuching. Is the two-to-four-day delivery estimate for Sarawak too?",
+    "at": "2026-11-06T11:44:20Z"
+  },
+  {
+    "id": "message_109_02",
+    "enquiryId": "enquiry_109",
+    "customerId": "buyer_109",
+    "productId": "ankle_socks",
+    "text": "So I count working days after the parcel leaves you?",
+    "at": "2026-11-06T11:46:45Z"
+  },
+  {
+    "id": "message_124_01",
+    "enquiryId": "enquiry_124",
+    "customerId": "buyer_124",
+    "productId": "touchscreen_gloves",
+    "text": "Saya guna telefon dengan ibu jari. Sarung tangan ni boleh guna bahagian tu?",
+    "at": "2026-11-07T05:44:24Z"
+  },
+  {
+    "id": "message_103_01",
+    "enquiryId": "enquiry_103",
+    "customerId": "buyer_103",
+    "productId": "neck_warmer",
+    "text": "Neck warmer ni kain fleece ke?",
+    "at": "2026-11-07T07:01:51Z"
+  },
+  {
+    "id": "message_127_01",
+    "enquiryId": "enquiry_127",
+    "customerId": "buyer_127",
+    "productId": "knee_socks",
+    "text": "One pair for me and one for my sister. Is that RM40 for the knee-highs?",
+    "at": "2026-11-07T08:14:00Z"
+  },
+  {
+    "id": "message_113_01",
+    "enquiryId": "enquiry_113",
+    "customerId": "buyer_113",
+    "productId": "ankle_socks",
+    "text": "I need two pairs of ankle socks. How many pairs are in the RM15 listing?",
+    "at": "2026-11-07T10:15:13Z"
+  },
+  {
+    "id": "message_139_01",
+    "enquiryId": "enquiry_139",
+    "customerId": "buyer_139",
+    "productId": null,
+    "text": "Do you carry a scarf long enough to wrap around twice? The neck warmer is a different shape.",
+    "at": "2026-11-07T10:31:16Z"
+  },
+  {
+    "id": "message_129_01",
+    "enquiryId": "enquiry_129",
+    "customerId": "buyer_129",
+    "productId": null,
+    "text": "I’m after a rain poncho that fits over my pack. Do you stock one?",
+    "at": "2026-11-08T03:07:41Z"
+  },
+  {
+    "id": "message_135_01",
+    "enquiryId": "enquiry_135",
+    "customerId": "buyer_135",
+    "productId": "thermal_turtleneck",
+    "text": "Is the fabric brushed inside on the Thermal Turtleneck?",
+    "at": "2026-11-08T03:51:32Z"
+  },
+  {
+    "id": "message_121_01",
+    "enquiryId": "enquiry_121",
+    "customerId": "buyer_121",
+    "productId": "crew_socks",
+    "text": "Is RM17 the price of one pair of crew socks or a pack of two?",
+    "at": "2026-11-08T12:03:57Z"
+  },
+  {
+    "id": "message_104_01",
+    "enquiryId": "enquiry_104",
+    "customerId": "buyer_104",
+    "productId": "hand_warmers",
+    "text": "Does the warmer pack have ten individual warmers or ten pairs?",
+    "at": "2026-11-09T06:09:59Z"
+  },
+  {
+    "id": "message_101_01",
+    "enquiryId": "enquiry_101",
+    "customerId": "buyer_101",
+    "productId": "knit_beanie",
+    "text": "I’m getting the beanie as a gift. Do I need their head measurement to pick a size?",
+    "at": "2026-11-09T10:17:48Z"
+  },
+  {
+    "id": "message_106_01",
+    "enquiryId": "enquiry_106",
+    "customerId": "buyer_106",
+    "productId": "fleece_jacket",
+    "text": "Can the fleece jacket go in the washing machine?",
+    "at": "2026-11-09T10:19:46Z"
+  },
+  {
+    "id": "message_118_01",
+    "enquiryId": "enquiry_118",
+    "customerId": "buyer_118",
+    "productId": "down_jacket",
+    "text": "The jacket page lets me choose pickup. Can I come at 10 in the morning?",
+    "at": "2026-11-10T08:24:20Z"
+  },
+  {
+    "id": "message_115_01",
+    "enquiryId": "enquiry_115",
+    "customerId": "buyer_115",
+    "productId": "knee_socks",
+    "text": "Do the knee-high socks finish above the knee?",
+    "at": "2026-11-10T10:18:44Z"
+  },
+  {
+    "id": "message_114_01",
+    "enquiryId": "enquiry_114",
+    "customerId": "buyer_114",
+    "productId": "thermal_long_johns",
+    "text": "Is there a fly on the men’s long johns?",
+    "at": "2026-11-11T02:20:25Z"
+  },
+  {
+    "id": "message_128_01",
+    "enquiryId": "enquiry_128",
+    "customerId": "buyer_128",
+    "productId": "fleece_jacket",
+    "text": "Is this fleece meant to go under my outer jacket?",
+    "at": "2026-11-11T03:24:23Z"
+  },
+  {
+    "id": "message_133_01",
+    "enquiryId": "enquiry_133",
+    "customerId": "buyer_133",
+    "productId": "down_jacket",
+    "text": "Which jacket is sold as the outer layer, the fleece or the down jacket?",
+    "at": "2026-11-11T04:46:47Z"
+  },
+  {
+    "id": "message_112_01",
+    "enquiryId": "enquiry_112",
+    "customerId": "buyer_112",
+    "productId": "legs_warm_set",
+    "text": "Remind me which socks come with the Legs Warm Set.",
+    "at": "2026-11-11T07:19:18Z"
+  },
+  {
+    "id": "message_137_01",
+    "enquiryId": "enquiry_137",
+    "customerId": "buyer_137",
+    "productId": "hand_warmers",
+    "text": "I’m sharing a warmer pack with a friend. Can we split it without unwrapping all the pairs?",
+    "at": "2026-11-12T06:19:55Z"
+  },
+  {
+    "id": "message_111_01",
+    "enquiryId": "enquiry_111",
+    "customerId": "buyer_111",
+    "productId": "fleece_leggings",
+    "text": "Do the leggings cover the feet as well as the ankles?",
+    "at": "2026-11-13T07:13:23Z"
+  },
+  {
+    "id": "message_131_01",
+    "enquiryId": "enquiry_131",
+    "customerId": "buyer_131",
+    "productId": "long_thermal_top",
+    "text": "I’m in Ipoh. For this top does the delivery window start the day I place the order?",
+    "at": "2026-11-13T12:16:30Z"
+  },
+  {
+    "id": "message_125_01",
+    "enquiryId": "enquiry_125",
+    "customerId": "buyer_125",
+    "productId": "knit_beanie",
+    "text": "I need two beanies, same size. What's the total at the listed price?",
+    "at": "2026-11-14T02:01:09Z"
+  },
+  {
+    "id": "message_105_01",
+    "enquiryId": "enquiry_105",
+    "customerId": "buyer_105",
+    "productId": "crew_socks",
+    "text": "How high up my leg do the crew socks reach?",
+    "at": "2026-11-14T07:34:37Z"
+  },
+  {
     "id": "message_009_01",
     "enquiryId": "enquiry_009",
     "customerId": "buyer_009",
