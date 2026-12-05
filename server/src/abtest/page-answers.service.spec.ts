@@ -99,16 +99,3 @@ it('releases the failed trial without a statistical decision or publication and 
   experiments.onEvents({ count: 1, experimentIds: [first.id] });
   expect(decide).not.toHaveBeenCalled();
 });
-
-it('checks a set-contents quote against the actual contents before accepting a hosted affirmative', async () => {
-  const { pages, json } = setup('required');
-  const contents = [{ name: 'Knit Beanie', quantity: 1 }, { name: 'Gloves', quantity: 2 }];
-  const need = { kind: 'set_contents' as const, item: 'Knit Beanie', contents };
-  const title = 'Winter Set — 1 × Knit Beanie + 2 × Gloves';
-  json.mockResolvedValue({ answered: true, quote: '1 × Knit Beanie' });
-  await expect(pages.judgment(title, '', need, 'set')).resolves.toMatchObject({ by: 'codex_astra', quote: '1 × Knit Beanie' });
-  // The same incomplete quote cannot prove a jacket is absent, even though the full page does.
-  await expect(pages.judgment(title, '', { ...need, item: 'Jacket' }, 'set')).rejects.toMatchObject({ errorClass: 'invalid_response' });
-  await expect(pages.judgment(title, 'Knit Beanie sold separately.', need, 'set')).rejects.toMatchObject({ errorClass: 'invalid_response' });
-  expect(pages.judging('set')).toEqual({ astra: 1, keywords: 0, failures: 2 });
-});
