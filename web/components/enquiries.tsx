@@ -177,7 +177,7 @@ export function Enquiries() {
   const evidence = useResource(api.buyerQuestions),
     store = useResource(api.store);
   const [expanded, setExpanded] = useState(false);
-  const groups = evidence.data?.groups || [],
+  const groups = evidence.data?.groups.filter((g) => g.topic !== 'policy_misleading') ?? [],
     products = store.data?.products || [];
   const categories = [
     {
@@ -194,11 +194,6 @@ export function Enquiries() {
       title: 'Single items to bundle',
       desc: 'Bundle requests for products currently sold on their own.',
       match: ['bundle_offer'],
-    },
-    {
-      title: 'Store policies',
-      desc: 'Delivery, returns and other policy questions.',
-      match: ['policy_misleading'],
     },
     { title: 'Demand gaps', desc: 'Items buyers asked for that you don’t sell.', match: ['demand_gap'] },
   ];

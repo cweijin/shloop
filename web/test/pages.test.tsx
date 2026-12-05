@@ -35,7 +35,7 @@ describe('merchant dashboard with demo data', () => {
   it.each([
     ['Business overview', <Overview />, 'RM18,868.00'],
     ['Products', <Products />, 'Fleece-lined Leggings'],
-    ['Buyer questions', <Enquiries />, 'Store-wide questions'],
+    ['Buyer questions', <Enquiries />, 'Demand gaps'],
     ['AI suggestions', <Suggestions />, 'Validated changes'],
     ['Shop events', <Events />, 'Latest events'],
     ['All buyer questions', <AllQuestions />, '115 questions'],
@@ -67,8 +67,10 @@ describe('merchant dashboard with demo data', () => {
   });
 
   it('links the category index to every individual question and filters by question text', async () => {
-    const { unmount } = render(<Enquiries />);
+    const { container, unmount } = render(<Enquiries />);
     await screen.findByText('Ski pants');
+    expect(screen.queryByRole('heading', { name: 'Store policies' })).toBeNull();
+    expect(container.querySelector('a[href*="topic=policy_misleading"]')).toBeNull();
     expect(screen.getByRole('link', { name: 'View all questions →' }).getAttribute('href')).toBe(
       '/enquiries/all',
     );
