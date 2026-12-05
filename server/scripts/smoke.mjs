@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { environment, root, startServer, traffic } from './smoke/processes.mjs';
-import { engineEvidence } from './smoke/engines.mjs';
+import { engineEvidence, hostedCostRates } from './smoke/engines.mjs';
 
 const { values } = parseArgs({ options: {
   pack: { type: 'string', multiple: true }, hosted: { type: 'boolean' },
@@ -19,8 +19,8 @@ By default each command runs winter_train and winter_test in separate temporary 
 --keep saves state and the JSON report in the displayed directory. --stress increases each
 seeded cohort and submits up to eight conversation batches concurrently. Hosted runs require
 the configured Decisions and Astra engines. Their diagnostics expose attempts, timing and
-models. Set SMOKE_DECISIONS_USD_PER_ATTEMPT and SMOKE_ASTRA_USD_PER_ATTEMPT to supply
-estimated unit costs. The report distinguishes estimates from invoiced usage.`);
+models. Before a hosted run, set SMOKE_DECISIONS_USD_PER_ATTEMPT and SMOKE_ASTRA_USD_PER_ATTEMPT
+to your estimated unit costs. The report distinguishes estimates from invoiced usage.`);
   process.exit(0);
 }
 const packs = values.pack || ['winter_train', 'winter_test'];
@@ -50,6 +50,7 @@ for (const pack of packs) {
   }
 
   try {
+    const rates = values.hosted ? await check('hosted cost estimate inputs', () => hostedCostRates(env)) : undefined;
     await check('boot isolated built API', async () => { server = await startServer(env); });
     const catalog = await api('/store');
     const products = JSON.parse(await readFile(join(root, 'data/packs', pack, 'products.json'), 'utf8'));
@@ -109,13 +110,13 @@ for (const pack of packs) {
       assert.ok(feed.every(row => ids.has(row.message.id)), 'unrecognized turn in buyer feed');
       return { buyerTurns: feed.length };
     }).catch(() => {});
-    let testedProducts;
+    let testedView;
     const trial = await check('validated proposal and A/B pages', async () => {
       const trial = (await api('/experiments')).find(x => x.status === 'running' && x.proposal.trigger.productId === 'thermal_top');
       assert.ok(trial, 'agent did not start a thermal top experiment');
       const [control, treatment] = await Promise.all(['A', 'B'].map(arm => api('/experiments/' + trial.id + '/store?arm=' + arm)));
       assert.notDeepEqual(treatment.products, control.products, 'A and B have identical products');
-      testedProducts = treatment.products;
+      testedView = treatment;
       return { id: trial.id, proposalId: trial.proposal.id, controlVersionId: trial.controlVersionId };
     });
     await check('paired shopper CLI and duplicate visits', async () => {
@@ -148,7 +149,8 @@ for (const pack of packs) {
     await check('published catalog and linked lesson', async () => {
       const published = versions.find(v => v.reason === 'experiment ' + trial.id + ' promoted');
       assert.ok(published && published.id === live.versionId, 'promotion is missing from the live catalog');
-      assert.deepEqual(live.products, testedProducts, 'published catalog differs from the tested treatment');
+      assert.deepEqual(live.products, testedView.products, 'published products differ from the tested treatment');
+      assert.deepEqual(live.policies, testedView.policies, 'published policies differ from the tested treatment');
       assert.ok(attempt?.lesson?.publishedVersionId === published.id && attempt.lesson.experimentId === trial.id, 'lesson does not resolve to the published version');
       assert.equal(attempt.lesson.decision.outcome, 'promote', 'lesson outcome differs from evaluator');
       assert.ok(attempt.lesson.takeaway && attempt.measurement, 'missing reviewed lesson or prediction');
@@ -156,7 +158,7 @@ for (const pack of packs) {
       return { versionId: live.versionId, proposalId: trial.proposalId, experimentId: verdict.id,
         baselineRate: attempt.measurement.baselineRate, predictedRate: attempt.measurement.predictedRate, measured: [verdict.primary.a, verdict.primary.b] };
     });
-    await check('engine counters and costs', () => engineEvidence(api, { hosted: values.hosted, trial, messages, history, preflight }))
+    await check('engine counters and costs', () => engineEvidence(api, { hosted: values.hosted, trial, messages, history, preflight, rates }))
       .catch(() => {});
     await check('restart same state directory', async () => {
       await server.stop();
