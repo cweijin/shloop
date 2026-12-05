@@ -1,4 +1,6 @@
 import type OpenAI from 'openai';
+import { decisionsModel } from './engine-config.js';
+import { EngineFailure } from './engine-runner.js';
 import { TOPICS, type Topic } from '../contracts/index.js';
 
 interface Turn { text: string; productId: string | null }
@@ -27,28 +29,28 @@ function isCatalogEntry(value: unknown): value is CatalogEntry {
 
 export async function classifyWithDecisions(client: OpenAI, instructions: string, user: string) {
   let input;
-  try { input = JSON.parse(user); } catch { throw new Error('Invalid Decisions input'); }
+  try { input = JSON.parse(user); } catch { throw new EngineFailure('invalid_input', 'Invalid Decisions input'); }
   if (!isTurn(input?.latest) || !Array.isArray(input.earlier) || !input.earlier.every(isTurn) ||
-      !Array.isArray(input.catalog) || !input.catalog.every(isCatalogEntry)) throw new Error('Invalid Decisions tag payload');
+      !Array.isArray(input.catalog) || !input.catalog.every(isCatalogEntry)) throw new EngineFailure('invalid_input', 'Invalid Decisions tag payload');
   const latest: Turn = input.latest;
   const earlier: Turn[] = input.earlier;
   const catalog: CatalogEntry[] = input.catalog;
   const ids = new Set(catalog.map(p => p.id));
-  if (ids.size !== catalog.length) throw new Error('Decisions requires unique catalog IDs');
+  if (ids.size !== catalog.length) throw new EngineFailure('invalid_input', 'Decisions requires unique catalog IDs');
   const explicit = catalog.find(p => p.id === latest.productId);
   const questions: OpenAI.DecisionCreateParams['questions'] = [{ type: 'choice', name: 'topic',
     instructions: 'Choose the single best topic for the latest buyer message.',
     choices: TOPICS.map(value => ({ value, description: meanings[value] })) }];
   if (!explicit && catalog.length) {
     // The API permits 2–255 distinct choices. Boolean false cannot collide with a string SKU.
-    if (catalog.length > 254) throw new Error('Catalog exceeds the Decisions product choice limit');
+    if (catalog.length > 254) throw new EngineFailure('invalid_input', 'Catalog exceeds the Decisions product choice limit');
     questions.push({ type: 'choice', name: 'product',
       instructions: 'Choose the product the buyer means. Use false for an unknown, ambiguous or store-wide product.',
       choices: [...catalog.map(p => ({ value: p.id, description: [p.name, p.sku].filter(Boolean).join(' / ') })),
         { value: false, description: 'Unknown or store-wide.' }] });
   }
   const boundedTurn = (m: Turn, limit: number) => ({ text: m.text.slice(0, limit), productId: m.productId });
-  const result = await client.decisions.create({ model: 'gpt-6-luna', questions,
+  const result = await client.decisions.create({ model: decisionsModel, questions,
     input: [{ role: 'developer', content: instructions }, { role: 'user', content: JSON.stringify({
       earlier: earlier.slice(-6).map(m => boundedTurn(m, 1500)),
       latest: boundedTurn(latest, 4000), ...(explicit && { product: { id: explicit.id, name: explicit.name, sku: explicit.sku } }),
@@ -57,14 +59,14 @@ export async function classifyWithDecisions(client: OpenAI, instructions: string
     const matches = result.answers.filter(a => a.name === name);
     const a = matches[0];
     if (matches.length !== 1 || a.type !== 'choice' || !Number.isFinite(a.confidence) || a.confidence < 0 || a.confidence > 1) {
-      throw new Error('Missing or invalid Decisions choice');
+      throw new EngineFailure('invalid_response', 'Missing or invalid Decisions choice');
     }
     return a;
   }
   const topicAnswer = answer('topic');
   const topic = TOPICS.find(t => t === topicAnswer.choice);
-  if (!topic) throw new Error('Unknown Decisions topic');
+  if (!topic) throw new EngineFailure('invalid_response', 'Unknown Decisions topic');
   const productId = explicit?.id ?? (questions.length === 2 ? answer('product').choice : false);
-  if (productId !== false && (typeof productId !== 'string' || !ids.has(productId))) throw new Error('Unknown Decisions product');
+  if (productId !== false && (typeof productId !== 'string' || !ids.has(productId))) throw new EngineFailure('invalid_response', 'Unknown Decisions product');
   return { topic, productId: productId === false ? null : productId, confidence: topicAnswer.confidence };
 }
