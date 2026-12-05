@@ -4,16 +4,17 @@ export function testTargets(patches: Patch[]): string[] {
   return [...new Set(patches.map(patch => patch.type === 'add_bundle' ? patch.payload.id : patch.productId ?? '*'))];
 }
 
-export function overlap(a: string[], b: string[]): boolean {
-  return a.includes('*') || b.includes('*') || a.some(id => b.includes(id));
+export function overlap(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  return a.has('*') || b.has('*') || [...a].some(id => b.has(id));
 }
 
-export function audience(targets: string[], ...views: StoreView[]): Set<string> {
-  const products = new Set(targets);
-  for (const p of views.flatMap(view => view.products)) {
-    if (targets.includes(p.id)) for (const item of p.bundle?.items ?? []) products.add(item.productId);
-  }
-  return products;
+export function audience(targets: string[], control: StoreView, patches: Patch[]): Set<string> {
+  // Include proposed bundles so scheduling can check their components before building arm B.
+  const items = [
+    ...control.products.filter(p => targets.includes(p.id)).flatMap(p => p.bundle?.items ?? []),
+    ...patches.flatMap(p => p.type === 'add_bundle' ? p.payload.items : []),
+  ];
+  return new Set([...targets, ...items.map(item => item.productId)]);
 }
 
 // A component page can generate a question about the tested offer in either arm,

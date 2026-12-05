@@ -16,7 +16,7 @@ function isArrival(value: unknown): value is Arrival {
 export class AbtestController {
   constructor(@Inject(AbtestService) private readonly abtest: AbtestService) {}
 
-  @Post('assign') assign(@Body() body: { sessionId?: string; buyers?: Arrival[] }, @Res() response: Response) {
+  @Post('assign') assign(@Body() body: { sessionId?: string; productId?: string; buyers?: Arrival[] }, @Res() response: Response) {
     if (body?.buyers !== undefined) {
       if (!Array.isArray(body.buyers) || !body.buyers.every(isArrival)) throw new BadRequestException('Invalid buyers');
       return response.json({ assignments: body.buyers.map(buyer => ({
@@ -24,7 +24,8 @@ export class AbtestController {
       })) });
     }
     if (typeof body?.sessionId !== 'string' || !body.sessionId.trim()) throw new BadRequestException('Expected a sessionId');
-    response.json(this.abtest.assign(body.sessionId));
+    if (typeof body.productId !== 'string' || !body.productId.trim()) throw new BadRequestException('Expected a productId');
+    response.json(this.abtest.assign({ buyerId: body.sessionId, productId: body.productId }));
   }
   @Get() list() { return this.abtest.list(); }
   @Get(':id') get(@Param('id') id: string) { return this.abtest.get(id); }

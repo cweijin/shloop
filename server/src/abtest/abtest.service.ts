@@ -60,26 +60,31 @@ export class AbtestService {
     return experiment;
   }
 
-  private refresh(test: LiveTest) {
-    const A = this.store.snapshot();
+  private scopeFor(test: LiveTest) {
+    const control = this.store.snapshot();
+    return { control, products: audience(test.targets, control, test.experiment.proposal.patches) };
+  }
+
+  private refresh(test: LiveTest, { control, products } = this.scopeFor(test)) {
     const B = this.store.preview(test.experiment.proposal.patches);
-    test.views = { A, B };
-    test.experiment.controlVersionId = A.versionId;
-    this.audiences.set(test.experiment.id, audience(test.targets, A, B));
+    test.views = { A: control, B };
+    test.experiment.controlVersionId = control.versionId;
+    this.audiences.set(test.experiment.id, products);
   }
 
   @OnEvent(EVENTS.versionCreated)
   onVersion() {
     for (const id of this.audiences.keys()) {
       const test = this.tests.get(id)!;
-      if (test.experiment.status === 'running') this.refresh(test);
+      if (test.experiment.status !== 'running') continue;
+      try { this.refresh(test); } catch (error) { Logger.error(error, AbtestService.name); }
     }
   }
 
   private startIfFree(test: LiveTest) {
-    const busy = [...this.audiences.keys()].some(id => overlap(test.targets, this.tests.get(id)!.targets));
-    if (busy) return;
-    this.refresh(test);
+    const scope = this.scopeFor(test);
+    if ([...this.audiences.values()].some(active => overlap(scope.products, active))) return;
+    this.refresh(test, scope);
     test.experiment.status = 'running';
     test.experiment.startedAt = new Date().toISOString();
     this.bus.emit(EVENTS.experimentStarted, { experiment: test.experiment });
@@ -109,8 +114,8 @@ export class AbtestService {
     }
   }
 
-  assign(arrival: string | Arrival) {
-    return this.assignments.assign(typeof arrival === 'string' ? { buyerId: arrival } : arrival, this.audiences);
+  assign(arrival: Arrival) {
+    return this.assignments.assign(arrival, this.audiences);
   }
 
   list() { return [...this.tests.values()].map(test => test.experiment); }
