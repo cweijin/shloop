@@ -23,7 +23,7 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
   if (!series.length)
     return (
       <section className="panel chart">
-        <h2>Revenue by day</h2>
+        <h3>Revenue by day</h3>
         <Empty>Daily revenue hasn’t been reported yet.</Empty>
       </section>
     );
@@ -71,13 +71,14 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
   return (
     <section className="panel chart">
       <div className="section-head">
-        <h2>Revenue by day</h2>
+        <h3>Revenue by day</h3>
         {point && selected !== null && (
           <span className="chart-value" aria-live="polite">
             {date(series[selected].date)} · {rm(series[selected].value)}
           </span>
         )}
       </div>
+      <p className="section-caption">Last 30 days</p>
       <svg
         ref={canvas}
         viewBox={'0 0 ' + W + ' ' + H}

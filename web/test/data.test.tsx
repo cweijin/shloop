@@ -38,6 +38,25 @@ describe('merchant data', () => {
     expect(overview.dailyRevenue?.at(-1)).toEqual({ date: '2026-12-05', value: 15.35 });
   });
 
+  it('sums monthly sales in sen across the year boundary and labels partial months', () => {
+    const buy = { ...fixtures.events[0], type: 'buy' as const };
+    const now = Date.parse('2027-01-03T04:00:00Z');
+    const overview = overviewFromEvents([
+      { ...buy, value: 11.55, at: '2026-11-05T08:00:00Z' },
+      { ...buy, value: 1.2, at: '2026-12-31T15:59:00Z' },
+      { ...buy, value: 2.1, at: '2026-12-31T16:00:00Z' },
+      { ...buy, value: 0.2, at: '2027-01-03T03:00:00Z' },
+      { ...buy, value: 20, at: '2027-01-04T02:00:00Z' },
+    ], now);
+    expect(overview.monthlySales).toEqual([
+      { start: '2026-11-05', end: '2026-11-30', value: 11.55 },
+      { start: '2026-12-01', end: '2026-12-31', value: 1.2 },
+      { start: '2027-01-01', end: '2027-01-03', value: 2.3 },
+    ]);
+    expect(overview.revenue).toBe(3.5);
+    expect(overviewFromEvents([], now).monthlySales).toEqual([]);
+  });
+
   it('reads the Nest contracts for stores, topics and experiments', () => {
     expect(storeView(fixtures.view).products[0].base_price).toBe(fixtures.view.products[0].price);
     expect(topicView(fixtures.topics.at(-1)!)).toMatchObject({ productId: 'store', count: 1 });

@@ -22,16 +22,20 @@ export function overviewFromEvents(events: ShopEvent[], now = Date.now()): Overv
   const prior = malaysiaDay(now - 59 * dayMs);
   const current: ShopEvent[] = [];
   const previous: ShopEvent[] = [];
-  const days = new Map(Array.from({ length: 30 }, (_, i) => [malaysiaDay(now - (29 - i) * dayMs), 0]));
+  const days = new Map(Array.from({ length: 60 }, (_, i) => [malaysiaDay(now - (59 - i) * dayMs), 0]));
   for (const event of events) {
     const date = malaysiaDay(Date.parse(event.at));
     if (date > today || date < prior) continue;
-    if (date < start) {
-      previous.push(event);
-      continue;
-    }
-    current.push(event);
+    (date < start ? previous : current).push(event);
     if (event.type === 'buy') days.set(date, days.get(date)! + Math.round(event.value * 100));
+  }
+  const months = new Map<string, { start: string; end: string; sen: number }>();
+  for (const [date, sen] of days) {
+    const key = date.slice(0, 7);
+    const month = months.get(key) ?? { start: date, end: date, sen: 0 };
+    month.end = date;
+    month.sen += sen;
+    months.set(key, month);
   }
   const totals = summarize(current);
   const before = summarize(previous);
@@ -44,6 +48,14 @@ export function overviewFromEvents(events: ShopEvent[], now = Date.now()): Overv
   return {
     ...totals,
     changes,
-    dailyRevenue: current.length ? Array.from(days, ([date, sen]) => ({ date, value: sen / 100 })) : [],
+    dailyRevenue: current.length
+      ? Array.from(days)
+          .slice(-30)
+          .map(([date, sen]) => ({ date, value: sen / 100 }))
+      : [],
+    monthlySales:
+      current.length || previous.length
+        ? Array.from(months.values(), ({ start, end, sen }) => ({ start, end, value: sen / 100 }))
+        : [],
   };
 }

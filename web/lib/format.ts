@@ -50,3 +50,17 @@ export function suggestionLabel(suggestion: Suggestion, test?: Experiment) {
   if (suggestion.proposal.topic === 'demand_gap') return 'Buyer request';
   return suggestion.verdict?.status === 'pass' ? 'Validated · awaiting test' : 'Awaiting validation';
 }
+
+export function suggestionTitle(p: Proposal) {
+  if (p.title) return p.title;
+  if (p.change && p.change.length <= 100) return p.change;
+  const patch = p.patches[0];
+  if (!patch) return p.topic === 'demand_gap' ? 'Review a buyer request' : p.hypothesis;
+  switch (patch.type) {
+    case 'add_bundle': return 'Offer ' + String(patch.payload.name ?? 'a new bundle');
+    case 'add_option_group': return 'Add a choice of ' + String(patch.payload.label ?? patch.payload.name ?? 'options');
+    case 'add_faq': return 'Add a frequently asked question';
+    case 'update_content': return patch.payload.field === 'name' || patch.payload.title
+      ? 'Clarify the product name' : 'Clarify the product description';
+  }
+}

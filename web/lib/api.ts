@@ -11,6 +11,7 @@ import {
   storeView,
   topicView,
 } from './contract-views';
+import { questionGroups, type Observation } from './buyer-questions';
 import { overviewFromEvents } from './overview-events';
 import type { Experiment, ShopEvent, StoreVersion, Suggestion } from './types';
 
@@ -107,6 +108,16 @@ export const api = {
     isDemo()
       ? (await demo()).readTopics()
       : (await request<Contract.TopicCount[]>('agent/topics')).map(topicView),
+  buyerQuestions: async () => {
+    if (isDemo()) return { groups: (await demo()).readTopics(), examplesOnly: false };
+    try {
+      const rows = await request<Observation[]>('agent/questions');
+      return { groups: questionGroups(rows), examplesOnly: false };
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 404)) throw error;
+      return { groups: await api.topics(), examplesOnly: true };
+    }
+  },
   suggestions: async (): Promise<Suggestion[]> => {
     if (isDemo()) return (await demo()).readSuggestions();
     const rows = await request<{ proposal: Contract.Proposal; verdict: Contract.Verdict }[]>('agent/proposals');

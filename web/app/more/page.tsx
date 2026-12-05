@@ -1,5 +1,5 @@
-import { More } from '@/components/enquiries';
-export const metadata = { title: 'More' };
-export default function Page() {
-  return <More />;
+import { redirect } from 'next/navigation';
+
+export default function More() {
+  redirect('/enquiries');
 }
