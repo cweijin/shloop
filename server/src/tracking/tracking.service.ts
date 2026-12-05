@@ -1,0 +1,47 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { EventBusService } from '../common/event-bus.service.js';
+import { EVENTS, ShopEventStore, type ShopEvent, type ShopEventInput, type ShopEventType } from '../contracts/index.js';
+import { askToMessage } from './logic/ask-to-message.js';
+import { parseEvent } from './logic/parse-event.js';
+
+@Injectable()
+export class TrackingService implements ShopEventStore {
+  private readonly file = resolve(import.meta.dirname, '../../../state/shop-events.jsonl');
+  private readonly events: ShopEvent[] = existsSync(this.file)
+    ? readFileSync(this.file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)) : [];
+
+  constructor(@Inject(EventBusService) private readonly bus: EventBusService) {}
+
+  append(inputs: ShopEventInput[]) {
+    const accepted: ShopEvent[] = [];
+    const rejected: { index: number; error: string }[] = [];
+    inputs.forEach((input, index) => {
+      const parsed = parseEvent(input);
+      if ('error' in parsed) rejected.push({ index, error: parsed.error });
+      else accepted.push({ ...parsed.ok, id: 'event_' + randomUUID().replaceAll('-', '_'),
+        at: parsed.ok.at ?? new Date().toISOString() });
+    });
+    if (accepted.length) {
+      mkdirSync(dirname(this.file), { recursive: true });
+      appendFileSync(this.file, accepted.map(event => JSON.stringify(event) + '\n').join(''));
+      this.events.push(...accepted);
+      for (const event of accepted) {
+        if (event.type !== 'ask') continue;
+        const message = askToMessage(event);
+        if (message) this.bus.emit(EVENTS.questionAsked, { message });
+      }
+      const ids = accepted.map(event => event.experimentId).filter(id => id !== null);
+      this.bus.emit(EVENTS.eventsAppended, { count: accepted.length, experimentIds: [...new Set(ids)] });
+    }
+    return { accepted, rejected };
+  }
+
+  list(filter: { experimentId?: string; type?: ShopEventType; limit?: number } = {}) {
+    const matches = this.events.filter(e => (!filter.experimentId || e.experimentId === filter.experimentId)
+      && (!filter.type || e.type === filter.type));
+    return filter.limit === undefined ? matches : matches.slice(0, filter.limit);
+  }
+}

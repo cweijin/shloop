@@ -1,0 +1,12 @@
+{
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "tsConfigPath": "tsconfig.build.json",
+    "assets": [
+      {
+        "include": "contracts/fixtures/*.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+name: Task (flow)
+description: One area, one owner, one PR. Agents can pick it up with $flow-work.
+labels: ["task", "status:ready"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What to change and why. Name the files or functions to start from and link the docs. An agent works from this alone.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: Things a test or command can check, one per line.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow
+      description: Keep these four lines. Area is a comma-separated list of globs. Use "none" if there are no dependencies.
+      value: |
+        Epic: #
+        Area:
+        Depends-on: none
+        Verify: npm run verify
+    validations:
+      required: true

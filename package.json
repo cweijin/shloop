@@ -1,0 +1,22 @@
+{
+  "name": "shloop",
+  "private": true,
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run start:dev -w server & npm run dev -w web",
+    "dev:server": "npm run start:dev -w server",
+    "dev:web": "npm run dev -w web",
+    "dev:web:fixtures": "NEXT_PUBLIC_FIXTURES=1 npm run dev -w web",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "test": "npm run test -w server && npm run test -w web",
+    "verify": "npm run typecheck && npm run test",
+    "simulate": "npm run simulate -w server --",
+    "ideas": "node .agents/ideas/ideas.mjs"
+  }
+}

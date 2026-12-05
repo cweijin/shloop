@@ -1,0 +1,48 @@
+{
+  "proposal": {
+    "id": "proposal_warmth",
+    "trigger": {
+      "id": "trigger_warmth",
+      "productId": "thermal_top",
+      "topic": "product_description_misleading",
+      "customers": 5,
+      "messageIds": [
+        "message_1",
+        "message_2",
+        "message_3",
+        "message_4",
+        "message_5"
+      ]
+    },
+    "diagnosis": {
+      "id": "diagnosis_warmth",
+      "triggerId": "trigger_warmth",
+      "rootCause": "The thermal top description omits its warmth information.",
+      "evidence": [
+        {
+          "messageId": "message_1",
+          "quote": "Is the thermal top warm enough for Japan in January?"
+        }
+      ]
+    },
+    "hypothesis": "Including the catalog warmth fact will reduce questions.",
+    "patches": [
+      {
+        "id": "patch_warmth",
+        "type": "update_content",
+        "productId": "thermal_top",
+        "payload": {
+          "field": "description",
+          "value": "A base layer for travel. Brushed lining for layering in cold weather."
+        }
+      }
+    ],
+    "attempt": 1,
+    "createdAt": "2026-12-01T09:10:00.000Z"
+  },
+  "verdict": {
+    "proposalId": "proposal_warmth",
+    "status": "pass",
+    "violations": []
+  }
+}

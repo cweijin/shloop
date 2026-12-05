@@ -1,0 +1,30 @@
+[
+  {
+    "productId": "thermal_top",
+    "topic": "product_description_misleading",
+    "customers": 5,
+    "examples": [
+      "Is the thermal top warm enough for Japan in January?",
+      "Would this be warm for a January visit to Japan?",
+      "Can I wear this layer in Japan in January?",
+      "How warm is this for Japan in January?",
+      "I'm visiting Japan in January. Is this warm enough?"
+    ]
+  },
+  {
+    "productId": "bundle_starter",
+    "topic": "bundle_swap",
+    "customers": 1,
+    "examples": [
+      "Can I swap the socks in this bundle?"
+    ]
+  },
+  {
+    "productId": null,
+    "topic": "policy_misleading",
+    "customers": 1,
+    "examples": [
+      "What is the return policy?"
+    ]
+  }
+]

@@ -1,0 +1,82 @@
+{
+  "versionId": "v0",
+  "store": {
+    "id": "kabus",
+    "name": "Kabus Travel Wear",
+    "city": "Kuala Lumpur",
+    "currency": "MYR"
+  },
+  "products": [
+    {
+      "id": "thermal_top",
+      "name": "Thermal Top",
+      "price": 80,
+      "description": "A base layer for travel.",
+      "facts": {
+        "warmth": "Brushed lining for layering in cold weather.",
+        "material": "Cotton blend"
+      },
+      "category": "clothing",
+      "options": [],
+      "faq": []
+    },
+    {
+      "id": "fleece_leggings",
+      "name": "Fleece Leggings",
+      "price": 100,
+      "description": "Fleece-lined travel leggings.",
+      "facts": {
+        "material": "Fleece"
+      },
+      "category": "clothing",
+      "options": [],
+      "faq": []
+    },
+    {
+      "id": "wool_socks",
+      "name": "Wool Socks",
+      "price": 20,
+      "description": "Wool-blend socks.",
+      "facts": {
+        "material": "Wool blend"
+      },
+      "category": "clothing",
+      "options": [],
+      "faq": []
+    },
+    {
+      "id": "bundle_starter",
+      "name": "Winter Starter Bundle",
+      "price": 90,
+      "description": "A thermal top with wool socks.",
+      "facts": {},
+      "category": "bundle",
+      "options": [],
+      "faq": [],
+      "bundle": {
+        "items": [
+          {
+            "productId": "thermal_top",
+            "quantity": 1
+          },
+          {
+            "productId": "wool_socks",
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  ],
+  "policies": [
+    {
+      "id": "delivery",
+      "title": "Delivery",
+      "text": "Delivery times appear at checkout."
+    },
+    {
+      "id": "returns",
+      "title": "Returns",
+      "text": "Contact the store before returning an item."
+    }
+  ]
+}
