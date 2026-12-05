@@ -17,7 +17,7 @@ thread	sku	case	buyer	seller
 10	W01	warmth	Nak pakai crew ni kat luar masa winter. Kena tambah jaket lagi ke?	Ya. Ini lapisan asas ringan. Tambah mid layer dan jaket bila cuaca sejuk.
 11	B01	colour	Can I change just the second top colour without changing the RM89 price?	Yes, navy for the second top is the same price.
 11	B01	colour	Keep first one charcoal ya, that's the one for my brother.	Yes, the first top stays charcoal.
-12	W09	offer	Any set price if I take the beanie and the neck warmer together?	That combination is sold at the two listed prices. A new set price needs approval.
+12	W09	offer	Any set price if I take the beanie and the neck warmer together?	There is no set price on the page today. The beanie is RM29 and the neck warmer is RM25.
 13	W01	warmth	Buying for an office trip. Is this top the warm brushed one or the light one?	The crew is Light. The Warm brushed one is the turtleneck.
 13	W01	warmth	So for the walk from the station, still bring my other layers?	Yes, bring a mid layer and jacket for cold outdoor stretches.
 14	B04	contents	Head to toe tu termasuk jaket sekali? Nak beli satu set terus.	Jaket dijual berasingan. Dalam set ada turtleneck, legging, beanie, sarung tangan, stoking dan neck warmer.
@@ -49,7 +49,7 @@ thread	sku	case	buyer	seller
 32	W01	warmth	Is the crew meant for active walking or is it your thickest thermal?	It is the light base layer for active days.
 32	W01	warmth	Deciding whether to pack a mid layer as well.	Bring the mid layer and a jacket for cold weather.
 33	B04	contents	Buying a present. If she opens the Head-to-Toe bag will she find a winter jacket inside?	No jacket inside. You get the turtleneck, leggings, beanie, gloves, crew socks and neck warmer.
-34	W11	offer	If I buy two neck warmers and a beanie boleh bundle price?	That combination uses the listed prices. A new bundle price needs approval.
+34	W11	offer	If I buy two neck warmers and a beanie boleh bundle price?	Right now those three pieces come to RM79 at the listed prices.
 35	-	missing	Looking for ski goggles as well. Which page are they on?	We do not sell ski goggles.
 36	B01	colour	I want the Warm tops as a set but not two charcoal. Is one navy allowed?	Yes, one navy top is allowed as the second piece.
 37	W01	warmth	Does the crew top need anything over it when it's cold? The description just mentions packing.	It is a light base layer. For the cold, add a mid layer and an outer jacket.

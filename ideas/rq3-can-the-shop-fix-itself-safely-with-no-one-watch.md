@@ -11,7 +11,7 @@ created: 2026-12-05
 updated: 2026-12-05
 ---
 
-**In technical terms:** deterministic validation against rules.json, a model merchant-rules check that can only block, prices only from the catalog, merchant approval for bundles and policies, guardrail metrics on every A/B decision.
+**In technical terms:** deterministic validation against rules.json, a model merchant-rules check that can only block, prices only from the catalog, automatic testing for validated bundles and policy clarifications, guardrail metrics on every A/B decision.
 
 ## Question
 
