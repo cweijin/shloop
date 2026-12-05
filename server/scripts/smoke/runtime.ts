@@ -5,6 +5,7 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
+import { environment } from './processes.mjs';
 
 export type Mode = 'off' | 'required';
 export class CheckFailed extends Error { }
@@ -37,8 +38,7 @@ export class TestServer {
     const child = spawn(process.execPath, ['server/dist/main.js'], {
       cwd: this.root, stdio: ['ignore', 'pipe', 'pipe'],
       env: {
-        ...process.env, NO_COLOR: '1', PORT: String(this.port), SHLOOP_PACK: this.pack, SHLOOP_MODEL_MODE: this.mode,
-        SHLOOP_STATE_DIR: this.state, SHLOOP_THRESHOLD: '5', SHLOOP_BUYERS_PER_ARM: '100'
+        ...environment(this.pack, this.state, this.mode === 'required'), NO_COLOR: '1', PORT: String(this.port)
       }
     });
     this.child = child;

@@ -17,7 +17,8 @@ async function availablePort() {
 
 // Explicit empty values also keep a developer's .env from enabling models in offline runs.
 export function environment(pack, state, hosted) {
-  const env = { ...process.env, SHLOOP_PACK: pack, SHLOOP_STATE_DIR: state, SHLOOP_MODEL_MODE: hosted ? 'required' : 'off',
+  const mode = hosted ? 'required' : 'off';
+  const env = { ...process.env, SHLOOP_PACK: pack, SHLOOP_STATE_DIR: state, SHLOOP_MODEL_MODE: mode, SHLOOP_LLM_MODE: mode,
     SHLOOP_THRESHOLD: '5', SHLOOP_BUYERS_PER_ARM: '100', LLM_API_KEY: '' };
   if (!hosted) Object.assign(env, { OPENAI_API_KEY: '', CODEX_API_KEY: '' });
   return env;
@@ -63,16 +64,17 @@ export async function startServer(env) {
   }
 }
 
-export async function traffic(server, env, { buyers, seed, twins = false }) {
-  const args = ['--import', 'tsx', 'server/scripts/simulate.ts', '--api', server.origin, '--product', 'thermal_top',
-    '--mix', 'unsure_buyer=1', '--buyers', String(buyers), '--seed', String(seed), '--batch', '25'];
+export async function traffic(server, env, { buyers, seed, twins = false, aimed = true, batch = 25 }) {
+  const args = ['--import', 'tsx', 'server/scripts/simulate.ts', '--api', server.origin,
+    '--buyers', String(buyers), '--seed', String(seed), '--batch', String(batch)];
+  if (aimed) args.push('--product', 'thermal_top', '--mix', 'unsure_buyer=1');
   if (twins) args.push('--twins');
   const child = spawn(process.execPath, args, { cwd: root, env, stdio: ['ignore', 'pipe', 'ignore'] });
   const output = [];
   child.stdout.on('data', data => output.push(data));
   const timer = setTimeout(() => child.kill('SIGKILL'), 600_000).unref();
   try {
-    const [code] = await once(child, 'exit');
+    const [code] = await once(child, 'close');
     if (code !== 0) throw new Error('Shopper CLI exited without completing its cohort');
     return JSON.parse(Buffer.concat(output).toString().trim());
   } finally { clearTimeout(timer); }

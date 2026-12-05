@@ -7,9 +7,8 @@ import type {
   Evaluation, Experiment, Message, Product, Proposal, Rules, ShopEventInput, Store, StoreVersion,
   StoreView, TagResult, Trigger, Verdict
 } from '../src/contracts/index.js';
-import { sendTraffic } from './simulation/runner.js';
-import { ShopClient } from './simulation/shop-client.js';
-import { estimatedCost, type Counters } from './smoke/metrics.js';
+import { environment, traffic as shopperCli } from './smoke/processes.mjs';
+import { estimatedCost, validUsage, type Counters } from './smoke/metrics.js';
 import { check, CheckFailed, finishReport, freePort, TestServer } from './smoke/runtime.js';
 
 type Engine = { by: string; model: string | null; latencyMs: number };
@@ -61,7 +60,7 @@ async function run() {
   const mode = values.hosted ? 'required' : 'off';
   const state = await mkdtemp(join(tmpdir(), 'shloop-smoke-'));
   const server = new TestServer(root, state, await freePort(), pack, mode);
-  const client = new ShopClient(server.api);
+  const shopperEnv = environment(pack, state, !!values.hosted);
   const start = Date.now();
   const results: Stage[] = [];
   let counters: Counters | undefined;
@@ -119,9 +118,8 @@ async function run() {
       after = page[page.length - 1].message.id;
     }
   }
-  const traffic = (seed: number, buyers: number, aimed: boolean, twins: boolean) => sendTraffic(client, {
-    seed, buyers, batch: 100, twins, ...(aimed && { product: focus, mix: { unsure_buyer: 1 } })
-  }, undefined, mode === 'required');
+  const traffic = (seed: number, buyers: number, aimed: boolean, twins: boolean) =>
+    shopperCli({ origin: server.api }, shopperEnv, { seed, buyers, aimed, twins, batch: 100 });
   try {
     const messages = await jsonFile<Message[]>(join(dir, 'messages.json'));
     const ids = new Set(messages.map(m => m.id));
@@ -337,7 +335,7 @@ async function run() {
         counters = await server.json<Counters>('/system/models/counters');
         check(totals.mode === 'required' && totals.fallbacks === 0 && totals.failures === 0 && totals.pending === 0, 'A failed or fallback agent stage was recorded');
         check(counters.decisions.model === luna && counters.astra.model === astra && [counters.decisions, counters.astra].every(r =>
-          [r.calls, r.successes, r.failures, r.retries].every(n => Number.isInteger(n) && n >= 0) && r.successes > 1 && r.failures <= r.retries &&
+          [r.calls, r.successes, r.failures, r.retries].every(n => Number.isInteger(n) && n >= 0) && r.successes > 1 && r.failures === r.retries && validUsage(r) &&
           r.calls === r.successes + r.failures &&
           latency(r.p50Ms) && latency(r.p95Ms)), 'Hosted route counters do not prove real model work after preflight');
         check(counters.decisions.successes === ids.size + 1, 'Decisions successes differ from the preflight plus one per buyer message');
@@ -347,7 +345,9 @@ async function run() {
     counters ??= await server.json<Counters>('/system/models/counters');
     await stage('S20', async () => {
       check(server.errorLines === 0, 'ERROR lines seen in server logs');
-      if (mode === 'off') check(counters?.astra.calls === 0 && counters.decisions.calls === 0, 'Offline mode made model calls');
+      if (mode === 'off') check(counters && [counters.astra, counters.decisions].every(r =>
+        r.calls === 0 && r.successes === 0 && r.failures === 0 && r.retries === 0 &&
+        validUsage(r) && r.usage!.inputTokens === 0 && r.usage!.outputTokens === 0), 'Offline run recorded model activity or lacks counters');
       return 'Zero ERROR lines' + (mode === 'off' ? ', zero model calls' : '');
     });
     await stage('S21', async () => {
@@ -379,7 +379,10 @@ async function run() {
     for (const id of requested) if (!results.some(r => r.id === id)) print({ id, status: 'FAIL', elapsedMs: 0, detail: 'Blocked by an earlier failure' });
     const wallMs = Date.now() - start;
     const cost = estimatedCost(counters);
-    for (const [route, r] of Object.entries(counters ?? {})) console.log(route + ': ' + r.calls + ' calls, ' + r.retries + ' retries, p50 ' + r.p50Ms + ' ms, p95 ' + r.p95Ms + ' ms');
+    for (const [route, r] of Object.entries(counters ?? {})) {
+      console.log(route + ': ' + r.calls + ' attempts, ' + r.failures + ' failed attempts, ' + r.retries +
+        ' retries, p50 ' + r.p50Ms + ' ms, p95 ' + r.p95Ms + ' ms');
+    }
     console.log('Estimated model cost: ' + cost); console.log('Wall time: ' + wallMs + ' ms');
     await finishReport(state, !!values.keep, { pack, mode, stress: !!values.stress, wallMs, cost, models, counters, receipt, stages: results });
   }

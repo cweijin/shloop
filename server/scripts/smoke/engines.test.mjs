@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { environment } from './processes.mjs';
 import { engineEvidence, hostedCostRates } from './engines.mjs';
 
 function fixture() {
@@ -52,5 +53,23 @@ test('cost preflight requires an explicit finite nonnegative rate for each hoste
     for (const invalid of [undefined, ' ', '-1', 'Infinity', 'unknown']) {
       assert.throws(() => hostedCostRates({ ...valid, [key]: invalid }));
     }
+  }
+});
+
+test('the requested smoke mode wins over inherited mode selectors', () => {
+  const names = ['SHLOOP_MODEL_MODE', 'SHLOOP_LLM_MODE'];
+  const original = names.map(name => process.env[name]);
+  try {
+    for (const hosted of [true, false]) {
+      for (const name of names) process.env[name] = hosted ? 'off' : 'required';
+      const env = environment('winter', 'unused', hosted);
+      assert.ok(names.every(name => env[name] === (hosted ? 'required' : 'off')));
+      if (!hosted) assert.equal(env.OPENAI_API_KEY, '');
+    }
+  } finally {
+    names.forEach((name, i) => {
+      if (original[i] === undefined) delete process.env[name];
+      else process.env[name] = original[i];
+    });
   }
 });

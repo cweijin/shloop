@@ -4,6 +4,13 @@ export interface RouteStats {
 }
 export interface Counters { decisions: RouteStats; astra: RouteStats }
 
+export function validUsage(stats: RouteStats) {
+  const u = stats.usage;
+  return !!u && [u.inputTokens, u.cachedInputTokens, u.outputTokens, u.reportedCalls]
+    .every(n => Number.isSafeInteger(n) && n >= 0) &&
+    u.cachedInputTokens <= u.inputTokens && u.reportedCalls <= stats.calls;
+}
+
 export function estimatedCost(counters: Counters | undefined) {
   if (!counters) return 'unavailable (route counters missing)';
   let usd = 0;
