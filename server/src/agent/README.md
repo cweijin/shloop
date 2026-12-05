@@ -32,14 +32,6 @@ curl -sS 'http://localhost:3000/api/agent/history?productId=thermal_long_johns&t
 
 The agent journal stores one file per store under `SHLOOP_STATE_DIR/agent/`. It restores tags, counts, proposals, recorded looks and lessons. It deduplicates replayed events. An outstanding trial waits for its final shared event after a restart. The agent never infers a terminal decision from an intermediate look or starts a replacement experiment on boot.
 
-## Evidence and trial eligibility
-
-Only buyer demand opens an issue. Assigned test questions stay with the owning experiment, grouped by arm and catalog fact. The shared simulator’s identifiable unassigned visits supply a baseline without opening issues. A retry retains the original buyer evidence and at most five labelled test samples. A description starts with one edit covering the catalog facts buyers asked about, ordered by distinct buyers. A size selector supplies no sizing claim.
-
-Before enrolling a trial the agent counts completed unassigned sessions on the target pages. For clarity it multiplies the observed question rate by the share of evidence questions the candidate leaves unanswered. For conversion it estimates how many remaining nonbuyers could buy if their requested option or basket became available. These are predicted rates. The shared evaluator decides using observed A/B results.
-
-`GET /api/agent/issues` shows issues parked before enrollment. A `not_measurable` entry includes baseline counts, predicted rates, planned shoppers per arm and the two-proportion z score. A trial needs |z| ≥ 2.24 at twice the configured per-arm target. An `exhausted` entry retains the covered facts and waits for a new grounded buyer need or a changed catalog entry. Pending edits to the same product field wait for the active trial's final decision, then read the current page.
-
 ## Winter demo regression
 
 With the full 133-message winter pack and the model disabled, the tagger finds four groups at or above five distinct buyers.
@@ -52,3 +44,16 @@ With the full 133-message winter pack and the model disabled, the tagger finds f
 | Thermal Long Johns | New bundle offer | 7 |
 
 Use `GET /api/agent/tags` for individual classifications and `GET /api/agent/history` for proposals, validation, recorded looks and final lessons. Run `npm run test -w server -- src/agent` to exercise this path against the shared services.
+
+## Evidence and trial eligibility
+
+Only buyer demand opens an issue. Assigned test questions stay with the owning experiment, grouped by arm and catalog fact. The shared simulator’s identifiable unassigned visits supply a baseline without opening issues. A retry retains the original buyer evidence and at most five labelled test samples. A description starts with one edit covering the catalog facts buyers asked about, ordered by distinct buyers. A size selector supplies no sizing claim.
+
+Before enrolling a trial the agent counts completed unassigned sessions on the target pages. For clarity it multiplies the observed question rate by the share of evidence questions the candidate leaves unanswered. For conversion it estimates how many remaining nonbuyers could buy if their requested option or basket became available. These are predicted rates. The shared evaluator decides using observed A/B results.
+
+`GET /api/agent/issues` shows issues parked before enrollment. A `not_measurable` entry includes baseline counts, predicted rates, planned shoppers per arm and the two-proportion z score. A trial needs |z| ≥ 2.24 at twice the configured per-arm target. An `exhausted` entry retains the covered facts and waits for a new grounded buyer need or a changed catalog entry. Pending edits to the same product field wait for the active trial's final decision, then read the current page.
+
+
+## Hosted models
+
+Set `OPENAI_API_KEY` in the server environment and put the Codex CLI on PATH. The shared hosted router sends tagging to OpenAI Decisions (`gpt-6-luna`) and uses Codex with `gpt-6.2-astra` and xhigh reasoning for planning, written seller rules and the final lesson. The agent stores which route answered. All prompts ship as TypeScript. Numeric prices, candidate eligibility and the final release decision stay grounded in catalog rules and measured trial results.

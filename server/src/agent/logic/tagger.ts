@@ -71,8 +71,11 @@ export function tagByKeywords(message: Message, products: Product[]): TagResult[
   return [keywordTag(message, messageProduct(message, products))];
 }
 
-export type AgentModel = Pick<LlmService, 'enabled' | 'json'>;
-export type ClassifiedTag = TagResult & { by: 'llm' | 'keywords' | 'keywords_after_error' };
+export interface AgentModel extends Pick<LlmService, 'enabled'> {
+  readonly agentRoutes?: boolean;
+  json<T>(system: string, input: string, options?: { route: 'decisions' | 'codex'; schema?: Record<string, unknown> }): Promise<T>;
+}
+export type ClassifiedTag = TagResult & { by: 'llm' | 'openai_decisions' | 'keywords' | 'keywords_after_error' };
 
 export async function tagMessage(message: Message, context: Message[], products: Product[], model: AgentModel): Promise<ClassifiedTag[]> {
   if (model.enabled) {
@@ -80,7 +83,7 @@ export async function tagMessage(message: Message, context: Message[], products:
       const turn = (m: Message) => ({ text: m.text, productId: m.productId });
       const answer = await model.json<{ topic?: unknown; productId?: unknown; confidence?: unknown } | null>(
         taggingPrompt, JSON.stringify({ earlier: context.map(turn), latest: turn(message),
-          catalog: products.map(p => ({ id: p.id, name: p.name, sku: p.facts.sku })) }));
+          catalog: products.map(p => ({ id: p.id, name: p.name, sku: p.facts.sku })) }), model.agentRoutes ? { route: 'decisions' } : undefined);
       const topic = TOPICS.find(t => t === answer?.topic);
       const id = answer?.productId;
       const confidence = answer?.confidence;
@@ -88,7 +91,7 @@ export async function tagMessage(message: Message, context: Message[], products:
       const explicit = products.find(p => p.id === message.productId);
       if (topic && validProduct && (!explicit || explicit.id === id) &&
           typeof confidence === 'number' && Number.isFinite(confidence) && confidence >= 0 && confidence <= 1) {
-        return [{ messageId: message.id, customerId: message.customerId, topic, productId: id, confidence, by: 'llm' }];
+        return [{ messageId: message.id, customerId: message.customerId, topic, productId: id, confidence, by: model.agentRoutes ? 'openai_decisions' : 'llm' }];
       }
     } catch {
       // Preserve intake during model outages. The stored tag records which path succeeded.

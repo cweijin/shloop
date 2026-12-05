@@ -9,8 +9,8 @@ import { diagnoseFromTemplate } from './logic/diagnose.js';
 import { matchingDetails, unverifiedSellerNotes } from './logic/grounding.js';
 import { groundedCandidates, proposeFromTemplate } from './logic/propose.js';
 import { baseline, forecast, measureProposal } from './logic/measurability.js';
-import { plannerPrompt, sellerPrompt, lessonPrompt } from './prompts/planning.js';
-import { tagMessage } from './logic/tagger.js';
+import { plannerPrompt, plannerSchema, sellerPrompt, sellerSchema, lessonPrompt, lessonSchema } from './prompts/planning.js';
+import { tagMessage, type AgentModel } from './logic/tagger.js';
 import { validateProposal } from './logic/validate.js';
 
 @Injectable()
@@ -24,7 +24,7 @@ export class AgentService implements OnApplicationBootstrap {
   constructor(@Inject(StoreApi) private readonly store: StoreApi,
     @Inject(EventBusService) private readonly bus: EventBusService,
     @Inject(ShopEventStore) private readonly tracking: ShopEventStore,
-    @Inject(LlmService) private readonly model: LlmService,
+    @Inject(LlmService) private readonly model: AgentModel,
     @Inject(EventEmitterReadinessWatcher) private readonly listeners: EventEmitterReadinessWatcher) {
     this.memory = new AgentMemory(store.snapshot().store.id, Number(process.env.SHLOOP_THRESHOLD || 5));
   }
@@ -144,12 +144,12 @@ export class AgentService implements OnApplicationBootstrap {
     let index = 0;
     let hypothesis: string | undefined;
     let planner: Attempt['planner'] = 'catalog';
-    if (this.model.enabled && candidates.length > 1) {
+    if (this.model.enabled) {
       try {
         const choice = await this.model.json<{ index: number; rootCause: string; hypothesis: string }>(
           plannerPrompt,
           JSON.stringify({ evidence: diagnosis.evidence, page, candidates, rules, previous: history.slice(-8).map(row => ({
-            hypothesis: row.proposal.hypothesis, evaluations: row.evaluations, verdict: row.verdict, lesson: row.lesson })) }));
+            hypothesis: row.proposal.hypothesis, evaluations: row.evaluations, verdict: row.verdict, lesson: row.lesson })) }), this.model.agentRoutes ? { route: 'codex', schema: plannerSchema } : undefined);
         if (!Number.isInteger(choice.index) || !candidates[choice.index] || typeof choice.rootCause !== 'string' ||
             !choice.rootCause.trim() || typeof choice.hypothesis !== 'string' || !choice.hypothesis.trim()) throw new Error('Invalid plan');
         // Preserve buyer-ranked description coverage and visible changes ahead of FAQs.
@@ -157,7 +157,7 @@ export class AgentService implements OnApplicationBootstrap {
         if (trigger.topic !== 'product_description_misleading' && rank(choice.index) === rank(0)) index = choice.index;
         diagnosis.rootCause += ' ' + choice.rootCause.trim().slice(0, 400);
         hypothesis = choice.hypothesis.trim().slice(0, 700);
-        planner = 'model';
+        planner = this.model.agentRoutes ? 'codex_astra' : 'model';
       } catch { planner = 'catalog_after_error'; }
     }
     const proposal = proposeFromTemplate(diagnosis, trigger, view, history.length + 1, rules, previous, index);
@@ -165,7 +165,7 @@ export class AgentService implements OnApplicationBootstrap {
     if (proposal.patches.some(p => p.type === 'update_content' && [...this.memory.active.values()]
       .some(row => row.proposal.patches.some(other => other.type === 'update_content' &&
         other.productId === p.productId && other.payload.field === p.payload.field)))) return;
-    const verdict = await this.check(proposal, view, rules);
+    const { verdict, by: rulesCheckedBy } = await this.check(proposal, view, rules);
     if (view.versionId !== this.store.snapshot().versionId) {
       return; // The queued version event will plan against the updated page.
     }
@@ -177,21 +177,37 @@ export class AgentService implements OnApplicationBootstrap {
         reason: measurement.sessions ? 'Predicted change is below the two-look detection threshold.' : measurement.hypothesis } });
       return;
     }
-    this.memory.record({ type: 'attempt', row: { proposal, verdict, baseVersion: view.versionId, planner, measurement } });
+    this.memory.record({ type: 'attempt', row: { proposal, verdict, baseVersion: view.versionId, planner, rulesCheckedBy, measurement } });
     this.bus.emit(verdict.status === 'pass' ? EVENTS.proposalValidated : EVENTS.proposalRejected, { proposal, verdict });
   }
 
-  private async check(proposal: Proposal, view: ReturnType<StoreApi['snapshot']>, rules: Rules): Promise<Verdict> {
-    const instructions = unverifiedSellerNotes(rules);
-    if (instructions.length && this.model.enabled && proposal.patches.length) {
+  private async check(proposal: Proposal, view: StoreView, rules: Rules):
+    Promise<{ verdict: Verdict; by: NonNullable<Attempt['rulesCheckedBy']> }> {
+    const unknown = unverifiedSellerNotes(rules);
+    const instructions = this.model.agentRoutes
+      ? [...new Set((rules.merchantNotes ?? '').split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean))] : unknown;
+    if (instructions.length && this.model.enabled) {
       try {
         const reply = await this.model.json<{ assessments: { instruction: string; allowed: boolean }[] }>(
-          sellerPrompt,
-          JSON.stringify({ instructions, patches: proposal.patches }));
-        if (Array.isArray(reply?.assessments)) return validateProposal(proposal, view, rules, reply.assessments);
-      } catch { this.log.warn('Written seller instructions could not be verified'); }
+          sellerPrompt, JSON.stringify({ instructions, patches: proposal.patches, catalog: view.products, rules }),
+          this.model.agentRoutes ? { route: 'codex', schema: sellerSchema } : undefined);
+        if (!Array.isArray(reply?.assessments)) throw new Error('Missing seller assessments');
+        const verdict = validateProposal(proposal, view, rules, reply.assessments);
+        for (const note of instructions) {
+          const matches = reply.assessments.filter(a => a?.instruction === note);
+          if (matches.length !== 1 || matches[0].allowed !== true) {
+            verdict.status = 'fail';
+            const violation = 'Seller rule did not pass: ' + note;
+            if (!verdict.violations.includes(violation)) verdict.violations.push(violation);
+          }
+        }
+        return { verdict, by: this.model.agentRoutes ? 'codex_astra' : 'model' };
+      } catch {
+        this.log.warn('Written seller instructions could not be verified by the model');
+        return { verdict: validateProposal(proposal, view, rules), by: 'catalog_after_error' };
+      }
     }
-    return validateProposal(proposal, view, rules);
+    return { verdict: validateProposal(proposal, view, rules), by: 'catalog' };
   }
 
   topics() { return this.memory.counter.counts(); }
@@ -259,16 +275,16 @@ export class AgentService implements OnApplicationBootstrap {
   private async review(row: Attempt) {
     const lesson = row.lesson!;
     let takeaway = lesson.decision.reasons.join(' ');
-    let by: 'model' | 'metrics' | 'metrics_after_error' = 'metrics';
+    let by: NonNullable<NonNullable<Attempt['lesson']>['reviewedBy']> = 'metrics';
     if (this.model.enabled) {
       try {
         const result = await this.model.json<{ takeaway: string }>(
           lessonPrompt,
           JSON.stringify({ diagnosis: row.proposal.diagnosis, hypothesis: row.proposal.hypothesis,
-            patches: row.proposal.patches, evaluations: row.evaluations, lesson }));
+            patches: row.proposal.patches, evaluations: row.evaluations, lesson }), this.model.agentRoutes ? { route: 'codex', schema: lessonSchema } : undefined);
         if (typeof result?.takeaway !== 'string' || !result.takeaway.trim()) throw new Error('Empty trial review');
         takeaway = result.takeaway.trim().slice(0, 1200);
-        by = 'model';
+        by = this.model.agentRoutes ? 'codex_astra' : 'model';
       } catch { by = 'metrics_after_error'; }
     }
     this.memory.record({ type: 'review', id: row.proposal.id, takeaway, by });

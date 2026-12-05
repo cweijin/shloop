@@ -223,17 +223,21 @@ describe('agent journal', () => {
     expect(records.filter(t => t === 'reopened')).toHaveLength(1);
   });
 
-  it('keeps not_measurable visible and reopens only when the baseline predicate changes', () => {
+  it('keeps not_measurable visible until a baseline or buyer evidence change warrants a new forecast', () => {
     observe('first', undefined, ['care']);
     const [trigger] = [...memory.ready.values()];
     memory.record({ type: 'blocked', state: { trigger, status: 'not_measurable', reason: 'No observed baseline.',
       coveredFacts: ['care'], catalogSignature: 'initial' } });
-    observe('material', undefined, ['material']);
-    memory.reconsider(() => 'new_catalog', () => false);
+    observe('test_only', 'A', ['material']);
+    memory.reconsider(() => 'initial', () => false);
     memory = open();
-    expect([...memory.blocked.values()][0].trigger.messageIds).toEqual(['first', 'material']);
+    expect([...memory.blocked.values()][0].trigger.messageIds).toEqual(['first']);
     expect(memory.ready.size).toBe(0);
     memory.reconsider(() => 'new_catalog', state => state.status === 'not_measurable');
+    expect([...open().ready.values()][0]).toMatchObject({ id: trigger.id, messageIds: ['first'] });
+    memory.record({ type: 'blocked', state: { trigger, status: 'not_measurable', reason: 'Low coverage.',
+      coveredFacts: ['care'], catalogSignature: 'initial' } });
+    observe('material', undefined, ['material']);
     expect([...open().ready.values()][0]).toMatchObject({ id: trigger.id, messageIds: ['first', 'material'] });
   });
 
