@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { fixtures } from '@contracts/fixture-data';
 import AgenticLoop from '../components/agentic-loop';
 import LoopHistory from '../components/loop-history';
+import { api } from '../lib/api';
 
 afterEach(() => {
   cleanup();
@@ -95,11 +96,13 @@ it('uses Malaysia month boundaries and keeps years distinct when the current mon
     ['/api/agent/proposals', attempts], ['/api/experiments', []], ['/api/store', fixtures.view],
   ]);
   vi.stubGlobal('fetch', async (url: string) => {
+    if (url === '/api/agent/history') return new Response(null, { status: 404 });
     if (!endpoints.has(url)) throw new Error('Unexpected request ' + url);
     return Response.json(endpoints.get(url));
   });
   render(<LoopHistory />);
   const filter = await screen.findByRole('combobox', { name: 'Month' });
+  expect(screen.getByText(/current session only/)).toBeDefined();
   expect(screen.getByText('No loop attempts were recorded in February 2027.')).toBeDefined();
   expect(within(filter).getAllByRole('option').map((option) => option.textContent)).toEqual([
     'February 2027', 'January 2027', 'December 2026', 'January 2026',
@@ -109,4 +112,39 @@ it('uses Malaysia month boundaries and keeps years distinct when the current mon
   expect(screen.getByRole('listitem').querySelector('time')?.dateTime).toBe('2026-12-31T16:00:00Z');
   fireEvent.change(filter, { target: { value: 'January 2026' } });
   expect(screen.getByRole('listitem').querySelector('time')?.dateTime).toBe('2025-12-31T17:00:00Z');
+});
+
+it('keeps saved outcomes and pending attempts in their month when the live experiments are gone', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FIXTURES', '0');
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-01-02T12:00:00Z'));
+  const proposal = { ...fixtures.proposal.proposal, createdAt: '2026-12-01T02:00:00Z' };
+  const saved = {
+    proposal, verdict: fixtures.proposal.verdict, baseVersion: 'v0', experimentId: 'exp_saved',
+    lesson: {
+      at: '2026-12-02T02:00:00Z',
+      experimentId: 'exp_saved', decision: { outcome: 'hold', reasons: ['The two versions performed similarly.'] },
+      comparison: fixtures.comparison, controlVersionId: 'v1', target: 20, finished: { A: 20, B: 20 },
+    },
+  };
+  const pending = {
+    ...saved, proposal: { ...proposal, id: 'next_attempt' }, experimentId: 'exp_pending', lesson: undefined,
+  };
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (url === '/api/agent/history') return Response.json([saved, pending]);
+    if (url === '/api/experiments') return Response.json([]);
+    if (url === '/api/store') return Response.json(fixtures.view);
+    if (url === '/api/experiments/exp_saved') return new Response(null, { status: 404 });
+    throw new Error('Unexpected request ' + url);
+  });
+  render(<LoopHistory />);
+  fireEvent.click(await screen.findByRole('button', { name: 'View December 2026' }));
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  expect(screen.getByText('Awaiting recorded outcome')).toBeDefined();
+  fireEvent.click(screen.getByText('No clear winner'));
+  expect(screen.getByText('The two versions performed similarly.')).toBeDefined();
+  expect(screen.getByRole('link', { name: 'View A/B test' }).getAttribute('href')).toBe('/experiments/exp_saved');
+  await expect(api.experiment('exp_saved')).resolves.toMatchObject({
+    id: 'exp_saved', status: 'held', decision: saved.lesson.decision,
+    controlVersionId: 'v1', targetPerArm: 20, result: { metric: fixtures.comparison.metric },
+  });
 });

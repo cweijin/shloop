@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { recordedAttempts, loopProgress, type LoopAttempt } from '@/lib/agentic-loop';
+import { loopProgress } from '@/lib/agentic-loop';
+import type { HistoryAttempt } from '@/lib/saved-loop-history';
 import { api } from '@/lib/api';
 import { experimentStatus } from '@/lib/experiment-status';
 import { date, productName } from '@/lib/format';
@@ -18,26 +19,25 @@ const monthName = new Intl.DateTimeFormat('en-GB', {
 });
 
 async function loadHistory() {
-  const [suggestions, tests, store] = await Promise.all([api.suggestions(), api.experiments(), api.store()]);
-  // Historical attempts use their recorded buyer counts and evidence. Today's topic totals can change.
-  const attempts = recordedAttempts(suggestions, tests)
-    .filter(({ proposal }) => Number.isFinite(Date.parse(proposal.createdAt)));
+  const [history, store] = await Promise.all([api.loopHistory(), api.store()]);
+  const attempts = history.attempts.filter(({ proposal }) => Number.isFinite(Date.parse(proposal.createdAt)));
   attempts.sort((a, b) => Date.parse(b.proposal.createdAt) - Date.parse(a.proposal.createdAt));
-  const months = new Map<string, LoopAttempt[]>();
+  const months = new Map<string, HistoryAttempt[]>();
   for (const attempt of attempts) {
     const month = monthName.format(Date.parse(attempt.proposal.createdAt));
     const entries = months.get(month);
     if (entries) entries.push(attempt);
     else months.set(month, [attempt]);
   }
-  return { months, products: store.products };
+  return { months, products: store.products, sessionOnly: history.sessionOnly };
 }
 
-function AttemptRow({ attempt, product }: { attempt: LoopAttempt; product: string }) {
+function AttemptRow({ attempt, product }: { attempt: HistoryAttempt; product: string }) {
   const { proposal, verdict, test } = attempt;
   const blocked = verdict?.status === 'fail';
   const tone = blocked ? 'red' : test ? experimentStatus(test.status).tone : 'neutral';
-  const outcome = test?.status === 'promoted' ? 'Change promoted' : loopProgress(attempt).label;
+  const outcome = attempt.awaitingRecordedOutcome ? 'Awaiting recorded outcome'
+    : test?.status === 'promoted' ? 'Change promoted' : loopProgress(attempt).label;
   const summary = proposal.change || proposal.hypothesis;
   const diagnosis = proposal.rootCause || proposal.hypothesis;
   const approvalRequired = verdict?.status === 'needs_approval';
@@ -86,6 +86,7 @@ export default function LoopHistory() {
       </nav>
       <Heading title="Loop history">Browse attempts by the month they were proposed, in Malaysia time.</Heading>
       <Notice errors={[error]} />
+      {data?.sessionOnly && <p className="notice">This server keeps loop history for its current session only.</p>}
       {!data && !error && <Loading />}
       {data && (
         <section className={'panel ' + styles.history} aria-label="Recorded loops">

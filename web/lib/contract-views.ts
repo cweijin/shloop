@@ -78,12 +78,16 @@ function armView(row: Contract.ArmMetrics): ArmMetrics {
   return { ...row, asks: row.askers };
 }
 
-export function experimentView(row: Contract.Experiment): Experiment {
-  const result: Comparison | null = row.comparison && {
-    ...row.comparison,
-    a: armView(row.comparison.a),
-    b: armView(row.comparison.b),
+export function comparisonView(comparison: Contract.Comparison | null): Comparison | null {
+  return comparison && {
+    ...comparison,
+    a: armView(comparison.a),
+    b: armView(comparison.b),
   };
+}
+
+export function experimentView(row: Contract.Experiment): Experiment {
+  const result = comparisonView(row.comparison);
   return {
     ...row,
     result,
