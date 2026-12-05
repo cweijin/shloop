@@ -1402,5 +1402,237 @@
         "at": "2026-11-24T10:59:51Z"
       }
     ]
+  },
+  {
+    "id": "enquiry_061",
+    "customerId": "buyer_061",
+    "sessionId": "buyer_061",
+    "productId": "thermal_long_johns",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "I need one pair of thermal long johns and two pairs of crew socks. Can I get a set price for those three?",
+        "at": "2026-11-30T07:03:25Z",
+        "messageId": "message_061_01",
+        "eventId": "event_buyer_061_03"
+      },
+      {
+        "role": "seller",
+        "text": "One pair of long johns is RM49 and each pair of crew socks is RM17. The separate total is RM83.",
+        "at": "2026-11-30T07:05:05Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_062",
+    "customerId": "buyer_062",
+    "sessionId": "buyer_062",
+    "productId": "thermal_long_johns",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "One pair of these long johns plus two pairs of the crew socks for a ski weekend. Is that sold as a set?",
+        "at": "2026-11-30T12:22:38Z",
+        "messageId": "message_062_01",
+        "eventId": "event_buyer_062_03"
+      },
+      {
+        "role": "seller",
+        "text": "You can add the long johns and the crew socks individually.",
+        "at": "2026-11-30T12:23:46Z"
+      },
+      {
+        "role": "buyer",
+        "text": "Just the one bottom and both pairs of crew socks. Is there a single listing for all of them?",
+        "at": "2026-11-30T12:25:23Z",
+        "messageId": "message_062_02",
+        "eventId": "event_buyer_062_04"
+      },
+      {
+        "role": "seller",
+        "text": "Those quantities are available on the individual listings.",
+        "at": "2026-11-30T12:26:09Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_063",
+    "customerId": "buyer_063",
+    "sessionId": "buyer_063",
+    "productId": "thermal_long_johns",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "Kalau beli satu thermal long johns dengan dua pasang crew socks, ada harga set tak?",
+        "at": "2026-11-30T01:44:07Z",
+        "messageId": "message_063_01",
+        "eventId": "event_buyer_063_03"
+      },
+      {
+        "role": "seller",
+        "text": "Harga sekarang RM49 untuk long johns dan RM17 sepasang untuk crew socks.",
+        "at": "2026-11-30T01:44:38Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_064",
+    "customerId": "buyer_064",
+    "sessionId": "buyer_064",
+    "productId": "thermal_long_johns",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "Can I get a deal on the long johns with two pairs of crew socks for my trip? Not looking for fleece leggings.",
+        "at": "2026-11-30T11:49:42Z",
+        "messageId": "message_064_01",
+        "eventId": "event_buyer_064_03"
+      },
+      {
+        "role": "seller",
+        "text": "The long johns and crew socks are sold separately at their listed prices.",
+        "at": "2026-11-30T11:50:46Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_065",
+    "customerId": "buyer_063",
+    "sessionId": "visit_065",
+    "productId": "thermal_long_johns",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "Ada pakej satu long johns dan dua pasang stoking crew? Saya masih cari yang itu.",
+        "at": "2026-11-30T06:31:59Z",
+        "messageId": "message_065_01",
+        "eventId": "event_visit_065_03"
+      },
+      {
+        "role": "seller",
+        "text": "Buat masa ini satu long johns dan dua pasang stoking crew berjumlah RM83.",
+        "at": "2026-11-30T06:33:35Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_066",
+    "customerId": "buyer_066",
+    "sessionId": "buyer_066",
+    "productId": "thermal_long_johns",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "Trying to keep a gift under RM70. Is there a set with one pair of thermal long johns and two pairs of crew socks?",
+        "at": "2026-11-30T10:59:29Z",
+        "messageId": "message_066_01",
+        "eventId": "event_buyer_066_03"
+      },
+      {
+        "role": "seller",
+        "text": "The three items currently total RM83 when bought individually.",
+        "at": "2026-11-30T11:00:54Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_067",
+    "customerId": "buyer_067",
+    "sessionId": "buyer_067",
+    "productId": "thermal_long_johns",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "Do you sell the long johns with two changes of crew socks in one pack?",
+        "at": "2026-11-30T01:54:17Z",
+        "messageId": "message_067_01",
+        "eventId": "event_buyer_067_03"
+      },
+      {
+        "role": "seller",
+        "text": "You can buy one pair of long johns and two pairs of crew socks from their separate listings.",
+        "at": "2026-11-30T01:55:47Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_068",
+    "customerId": "buyer_068",
+    "sessionId": "buyer_068",
+    "productId": "thermal_duo",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "For the Thermal Duo, can I swap one charcoal top for navy and keep the other charcoal?",
+        "at": "2026-11-30T05:49:17Z",
+        "messageId": "message_068_01",
+        "eventId": "event_buyer_068_03"
+      },
+      {
+        "role": "seller",
+        "text": "Yes. The first top stays charcoal and the second can be navy for the same price.",
+        "at": "2026-11-30T05:50:42Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_069",
+    "customerId": "buyer_069",
+    "sessionId": "buyer_069",
+    "productId": null,
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "Do you have a balaclava with a face opening? I need that shape rather than a beanie.",
+        "at": "2026-11-30T02:59:26Z",
+        "messageId": "message_069_01",
+        "eventId": "event_buyer_069_02"
+      },
+      {
+        "role": "seller",
+        "text": "We carry a knit beanie and a fleece neck warmer. We do not carry a balaclava.",
+        "at": "2026-11-30T03:01:00Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_070",
+    "customerId": "buyer_070",
+    "sessionId": "buyer_070",
+    "productId": "thermal_long_johns",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "Are the thermal long johns RM49 per pair?",
+        "at": "2026-11-30T10:22:01Z",
+        "messageId": "message_070_01",
+        "eventId": "event_buyer_070_03"
+      },
+      {
+        "role": "seller",
+        "text": "Yes, one pair of thermal long johns is RM49.",
+        "at": "2026-11-30T10:22:31Z"
+      }
+    ]
+  },
+  {
+    "id": "enquiry_071",
+    "customerId": "buyer_071",
+    "sessionId": "buyer_071",
+    "productId": "thermal_long_johns",
+    "turns": [
+      {
+        "role": "buyer",
+        "text": "Two pairs of mid-calf crew socks would get me through the weekend. Can I buy those together with one pair of long johns as a set?",
+        "at": "2026-11-30T09:21:39Z",
+        "messageId": "message_071_01",
+        "eventId": "event_buyer_071_03"
+      },
+      {
+        "role": "seller",
+        "text": "At the moment those are separate items. Each pair of crew socks is RM17.",
+        "at": "2026-11-30T09:22:41Z"
+      }
+    ]
   }
 ]

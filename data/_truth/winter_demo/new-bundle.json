@@ -1,0 +1,17 @@
+[
+  {
+    "id": "test_long_johns_crew_set",
+    "type": "add_bundle",
+    "productId": null,
+    "payload": {
+      "id": "b05",
+      "name": "Men’s Thermal Long Johns and Crew Socks Set",
+      "description": "One pair of thermal long johns and two pairs of crew socks.",
+      "items": [
+        {"productId": "thermal_long_johns", "quantity": 1},
+        {"productId": "crew_socks", "quantity": 2}
+      ],
+      "price": 66.40
+    }
+  }
+]

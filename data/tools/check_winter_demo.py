@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from build_winter_demo import ROOT, build
 from replay_winter_bundle import run as replay_bundle
+from replay_winter_offer import run as replay_offer
 
 
 def check(condition, message):
@@ -88,19 +89,33 @@ def validate(root):
     for mid, label in labels.items():
         buyers[(label["productId"], label["topic"])].add(messages[mid]["customerId"])
     expected = {("thermal_top", "product_description_misleading"), ("head_to_toe", "product_name_misleading"),
-                ("thermal_duo", "bundle_swap")}
+                ("thermal_duo", "bundle_swap"), ("thermal_long_johns", "bundle_offer")}
     triggered = {pair for pair, ids in buyers.items() if pair[1] != "none" and len(ids) >= 5}
     check(triggered == expected and all(len(buyers[k]) >= 6 for k in expected), "Seeded trigger coverage")
     repeat = [messages[k] for k, l in labels.items() if l["case"] == "pickup_repeat"]
     check(len(repeat) == 5 and len({m["customerId"] for m in repeat}) == 1, "Repeated-buyer control")
     missing = [l for l in labels.values() if l["case"] == "missing"]
-    check(len(missing) == 3 and all(l["topic"] == "none" and l["productId"] is None for l in missing),
+    check(len(missing) == 4 and all(l["topic"] == "none" and l["productId"] is None for l in missing),
           "Missing-item demand control")
+    offer = [messages[mid] for mid, label in labels.items()
+             if (label["productId"], label["topic"]) == ("thermal_long_johns", "bundle_offer")]
+    check((len(offer), len({m["enquiryId"] for m in offer}), len({m["customerId"] for m in offer})) == (9, 8, 7),
+          "New-bundle evidence must count distinct buyers across enquiries and follow-ups")
+    returning = {enquiries[m["enquiryId"]]["sessionId"] for m in offer if m["customerId"] == "buyer_063"}
+    check(len(returning) == 2, "Expected a returning buyer in two visits")
     heldout = json.loads((truth / "heldout.json").read_text())
-    index(heldout["editorialTasks"] + heldout["bundleTasks"], "id")
+    offer_tasks = json.loads((truth / "offer-tasks.json").read_text())
+    all_tasks = heldout["editorialTasks"] + heldout["bundleTasks"] + offer_tasks
+    index(all_tasks, "id")
+    offer_results = replay_offer(json.loads((truth / "new-bundle.json").read_text()), root)
+    expected_buys = {"baseline": {"test_11", "test_14", "test_15"},
+                     "candidate": {"test_11", "test_12", "test_14", "test_15", "test_16"}}
+    for arm, rows in offer_results.items():
+        check({r["taskId"] for r in rows if r["bought"]} == expected_buys[arm], f"Exact-basket budgets for {arm}")
+    check(replay_offer([], root)["candidate"] == offer_results["baseline"], "Unchanged offer comparison")
     check(all(task["productId"] in products for task in heldout["editorialTasks"]), "Held-out product link")
     check(all(task["goal"] not in {m["text"] for m in messages.values()}
-              for task in heldout["editorialTasks"] + heldout["bundleTasks"]), "Held-out goal repeated verbatim")
+              for task in all_tasks), "Held-out goal repeated verbatim")
     return {"products": len(products), "enquiries": len(enquiries), "messages": len(messages),
             "sessions": len(sessions), "events": len(events), "revenueMyr": sum(e["value"] for e in events.values()),
             "eventCounts": dict(Counter(e["type"] for e in events.values())),

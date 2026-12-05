@@ -5,6 +5,7 @@ import json
 import random
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
+from itertools import chain
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,36 +27,43 @@ def write_json(path, records):
     path.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def dialogues(filename):
+    threads = defaultdict(list)
+    with (TRUTH / filename).open(encoding="utf-8", newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            threads[row["thread"]].append(row)
+    return threads
+
+
+def visits(rng, threads, start, days, count):
+    # 09:00 to 21:00 MYT. Generate the earlier window first so its existing
+    # visit order, timestamps and RNG draws survive the addition of later days.
+    starts = sorted(start + timedelta(days=rng.randrange(days), seconds=rng.randrange(12 * 3600))
+                    for _ in range(count))
+    slots = list(threads) + [None] * (count - len(threads))
+    rng.shuffle(slots)
+    for thread, now in zip(slots, starts):
+        yield thread, threads[thread] if thread else [], now
+
+
 def build(seed, output_root):
     rng = random.Random(seed)
     products = json.loads((PACK / "products.json").read_text())
     by_sku = {p["facts"]["sku"]: p for p in products}
-    by_thread = defaultdict(list)
-    with (TRUTH / "dialogues.tsv").open(encoding="utf-8", newline="") as source:
-        for row in csv.DictReader(source, delimiter="\t"):
-            by_thread[row["thread"]].append(row)
-
-    # Local shop traffic between 09:00 and 21:00 MYT, over two weeks.
-    session_count = 480
     start = datetime(2026, 11, 16, 1, tzinfo=timezone.utc)
-    starts = sorted(start + timedelta(days=rng.randrange(14), seconds=rng.randrange(12 * 3600))
-                    for _ in range(session_count))
-    # Authored thread IDs stay stable. Seed the visit order and session timings.
-    thread_ids = list(by_thread)
-    visits = thread_ids + [None] * (session_count - len(thread_ids))
-    rng.shuffle(visits)
+    baseline = visits(rng, dialogues("dialogues.tsv"), start, 14, 480)
+    follow_on = visits(rng, dialogues("bundle-demand.tsv"), start + timedelta(days=14), 1, 32)
     messages, events, enquiries, labels = [], [], [], []
-    for visit, (thread, now) in enumerate(zip(visits, starts), 1):
-        turns = by_thread[thread] if thread else []
+    for visit, (thread, turns, now) in enumerate(chain(baseline, follow_on), 1):
         if turns:
             sku = turns[0]["sku"]
             product = None if sku == "-" else by_sku[sku]
-            customer = f"buyer_{int(thread):03}"
+            customer = turns[0].get("customer") or f"buyer_{int(thread):03}"
         else:
             product = rng.choice(products)
             customer = f"visitor_{visit:03}"
         product_id = product["id"] if product else None
-        session = customer  # Tracking turns a live ask's sessionId into its customerId.
+        session = f"visit_{int(thread):03}" if turns and turns[0].get("customer") else customer
         event_index = 0
 
         def emit(kind, text=None, reason=None):

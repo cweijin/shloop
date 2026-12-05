@@ -614,5 +614,101 @@
     "productId": "head_to_toe",
     "text": "When you call this Head-to-Toe do you mean it also has the coat for outside?",
     "at": "2026-11-29T11:57:41Z"
+  },
+  {
+    "id": "message_063_01",
+    "enquiryId": "enquiry_063",
+    "customerId": "buyer_063",
+    "productId": "thermal_long_johns",
+    "text": "Kalau beli satu thermal long johns dengan dua pasang crew socks, ada harga set tak?",
+    "at": "2026-11-30T01:44:07Z"
+  },
+  {
+    "id": "message_067_01",
+    "enquiryId": "enquiry_067",
+    "customerId": "buyer_067",
+    "productId": "thermal_long_johns",
+    "text": "Do you sell the long johns with two changes of crew socks in one pack?",
+    "at": "2026-11-30T01:54:17Z"
+  },
+  {
+    "id": "message_069_01",
+    "enquiryId": "enquiry_069",
+    "customerId": "buyer_069",
+    "productId": null,
+    "text": "Do you have a balaclava with a face opening? I need that shape rather than a beanie.",
+    "at": "2026-11-30T02:59:26Z"
+  },
+  {
+    "id": "message_068_01",
+    "enquiryId": "enquiry_068",
+    "customerId": "buyer_068",
+    "productId": "thermal_duo",
+    "text": "For the Thermal Duo, can I swap one charcoal top for navy and keep the other charcoal?",
+    "at": "2026-11-30T05:49:17Z"
+  },
+  {
+    "id": "message_065_01",
+    "enquiryId": "enquiry_065",
+    "customerId": "buyer_063",
+    "productId": "thermal_long_johns",
+    "text": "Ada pakej satu long johns dan dua pasang stoking crew? Saya masih cari yang itu.",
+    "at": "2026-11-30T06:31:59Z"
+  },
+  {
+    "id": "message_061_01",
+    "enquiryId": "enquiry_061",
+    "customerId": "buyer_061",
+    "productId": "thermal_long_johns",
+    "text": "I need one pair of thermal long johns and two pairs of crew socks. Can I get a set price for those three?",
+    "at": "2026-11-30T07:03:25Z"
+  },
+  {
+    "id": "message_071_01",
+    "enquiryId": "enquiry_071",
+    "customerId": "buyer_071",
+    "productId": "thermal_long_johns",
+    "text": "Two pairs of mid-calf crew socks would get me through the weekend. Can I buy those together with one pair of long johns as a set?",
+    "at": "2026-11-30T09:21:39Z"
+  },
+  {
+    "id": "message_070_01",
+    "enquiryId": "enquiry_070",
+    "customerId": "buyer_070",
+    "productId": "thermal_long_johns",
+    "text": "Are the thermal long johns RM49 per pair?",
+    "at": "2026-11-30T10:22:01Z"
+  },
+  {
+    "id": "message_066_01",
+    "enquiryId": "enquiry_066",
+    "customerId": "buyer_066",
+    "productId": "thermal_long_johns",
+    "text": "Trying to keep a gift under RM70. Is there a set with one pair of thermal long johns and two pairs of crew socks?",
+    "at": "2026-11-30T10:59:29Z"
+  },
+  {
+    "id": "message_064_01",
+    "enquiryId": "enquiry_064",
+    "customerId": "buyer_064",
+    "productId": "thermal_long_johns",
+    "text": "Can I get a deal on the long johns with two pairs of crew socks for my trip? Not looking for fleece leggings.",
+    "at": "2026-11-30T11:49:42Z"
+  },
+  {
+    "id": "message_062_01",
+    "enquiryId": "enquiry_062",
+    "customerId": "buyer_062",
+    "productId": "thermal_long_johns",
+    "text": "One pair of these long johns plus two pairs of the crew socks for a ski weekend. Is that sold as a set?",
+    "at": "2026-11-30T12:22:38Z"
+  },
+  {
+    "id": "message_062_02",
+    "enquiryId": "enquiry_062",
+    "customerId": "buyer_062",
+    "productId": "thermal_long_johns",
+    "text": "Just the one bottom and both pairs of crew socks. Is there a single listing for all of them?",
+    "at": "2026-11-30T12:25:23Z"
   }
 ]
