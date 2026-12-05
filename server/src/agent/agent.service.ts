@@ -12,6 +12,7 @@ import { baseline, forecast, measureProposal } from './logic/measurability.js';
 import { plannerPrompt, plannerSchema, sellerPrompt, sellerSchema, lessonPrompt, lessonSchema } from './prompts/planning.js';
 import { tagMessage, type AgentModel } from './logic/tagger.js';
 import { validateProposal } from './logic/validate.js';
+import type { QuestionSource } from './question-feed.js';
 
 @Injectable()
 export class AgentService implements OnApplicationBootstrap {
@@ -214,6 +215,7 @@ export class AgentService implements OnApplicationBootstrap {
   }
 
   topics() { return this.memory.counter.counts(); }
+  questions(source: QuestionSource, limit: number, after?: string) { return this.memory.questions.page(source, limit, after); }
   proposals() { return [...this.memory.attempts.values()].map(({ proposal, verdict }) => ({ proposal, verdict })); }
   history(productId?: string, topic?: string) {
     return [...this.memory.attempts.values()].filter(({ proposal: { trigger } }) =>

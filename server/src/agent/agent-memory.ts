@@ -1,5 +1,6 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { QuestionFeed } from './question-feed.js';
 import type { Arm, Comparison, Decision, Evaluation, Message, Proposal, TagResult, Trigger, Verdict } from '../contracts/index.js';
 import { issueKey, TriggerCounter } from './logic/trigger.js';
 import type { Measurement } from './logic/measurability.js';
@@ -74,6 +75,7 @@ const conversationOf = (m: Message) => JSON.stringify([m.customerId, m.enquiryId
 const newArm = (): ArmResiduals => ({ count: 0, factCounts: Object.create(null), samples: [] });
 
 export class AgentMemory {
+  readonly questions = new QuestionFeed();
   readonly counter: TriggerCounter;
   readonly attempts = new Map<string, Attempt>();
   readonly active = new Map<string, Attempt>();
@@ -304,7 +306,10 @@ export class AgentMemory {
 
   private apply(change: Change) {
     if (change.type === 'messages') {
-      for (const item of change.observations) this.observe(item);
+      for (const item of change.observations) {
+        this.questions.append(item);
+        this.observe(item);
+      }
       return;
     }
     if (change.type === 'blocked') {

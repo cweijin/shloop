@@ -32,6 +32,18 @@ curl -sS 'http://localhost:3000/api/agent/history?productId=thermal_long_johns&t
 
 The agent journal stores one file per store under `SHLOOP_STATE_DIR/agent/`. It restores tags, counts, proposals, recorded looks and lessons. It deduplicates replayed events. An outstanding trial waits for its final shared event after a restart. The agent never infers a terminal decision from an intermediate look or starts a replacement experiment on boot.
 
+## Read buyer and test questions
+
+`GET /api/agent/questions` returns an array of `{ message: Message, tags: TagResult[] }` in journal order. Each message ID appears once. Reads use the saved classifications, including after a restart.
+
+| Query parameter | Behavior |
+| --- | --- |
+| `source` | Defaults to `all`. Use `buyers` for messages without an experiment ID and `tests` for messages with one. |
+| `limit` | A positive decimal integer up to 1000. Defaults to 200. |
+| `after` | A saved message ID. The page begins after that message’s position in the whole journal, even when the cursor belongs to another source. |
+
+For the next page, pass the last returned `message.id` as `after`. An empty page is `[]`. Invalid values, unknown message IDs, repeated parameters and unsupported parameters return HTTP 400.
+
 ## Winter demo regression
 
 With the full 133-message winter pack and the model disabled, the tagger finds four groups at or above five distinct buyers.
