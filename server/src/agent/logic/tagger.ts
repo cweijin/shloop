@@ -1,10 +1,11 @@
 import { invalidResponse, modeOf, modelError, type ModelMode } from '../engines.js';
 import { taggingPrompt } from '../prompts/tagging.js';
 import type { LlmService } from '../../common/llm.service.js';
-import { TOPICS, type Message, type Product, type TagResult, type Topic } from '../../contracts/index.js';
+import { CURRENT_TOPICS, TOPICS, type CurrentTopic, type Message, type Product, type TagResult, type Topic } from '../../contracts/index.js';
 import { careTerms } from './grounding.js';
 
 const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const modelTopics = new Set<Topic | CurrentTopic>([...TOPICS, ...CURRENT_TOPICS]);
 
 function messageProduct(message: Message, products: Product[]): Product | undefined {
   const explicit = products.find(p => p.id === message.productId);
@@ -87,10 +88,10 @@ export async function tagMessage(message: Message, context: Message[], products:
     try {
       if (required && !model.agentRoutes) throw Object.assign(new Error('Decisions unavailable'), { errorClass: 'unavailable' });
       const turn = (m: Message) => ({ text: m.text, productId: m.productId });
-      type Answer = { topic: Topic; productId: string | null; confidence: number };
+      type Answer = { topic: Topic | CurrentTopic; productId: string | null; confidence: number };
       const explicit = products.find(p => p.id === message.productId);
       const validate = (v: Answer) => {
-        if (!v || !TOPICS.includes(v.topic) ||
+        if (!v || !modelTopics.has(v.topic) ||
             !(v.productId === null || products.some(p => p.id === v.productId)) || (explicit && explicit.id !== v.productId) ||
             !Number.isFinite(v.confidence) || v.confidence < 0 || v.confidence > 1) invalidResponse();
       };
@@ -98,7 +99,9 @@ export async function tagMessage(message: Message, context: Message[], products:
         catalog: products.map(p => ({ id: p.id, name: p.name, sku: p.facts.sku })) }),
       model.agentRoutes ? { route: 'decisions', ...(required && { validate }) } : undefined);
       validate(answer);
-      return [{ messageId: message.id, customerId: message.customerId, topic: answer.topic, productId: answer.productId,
+      // The option planner consumes the older topic until #71 migrates its triggers.
+      const topic = answer.topic === 'option_add' ? 'bundle_swap' : answer.topic;
+      return [{ messageId: message.id, customerId: message.customerId, topic, productId: answer.productId,
         confidence: answer.confidence, by: model.agentRoutes ? 'openai_decisions' : 'llm' }];
     } catch (error) {
       if (required) throw modelError('tagging', start, error);

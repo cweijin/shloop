@@ -35,6 +35,21 @@ it('uses the shared JSON client with conversation and catalog context and owns t
     catalog: expect.arrayContaining([expect.objectContaining({ id: 'thermal_top', name: 'Thermal Crew Top' })]) });
 });
 
+it.each([
+  ['Can I choose the socks in the Thermal Duo?', 'thermal_duo', 'option_add', 'bundle_swap'],
+  ['How long does delivery take?', null, 'none', 'none'],
+] as const)('accepts the Decisions answer for "%s" in required mode', async (text, productId, topic, expected) => {
+  const answer = { topic, productId, confidence: 0.9 };
+  const json = vi.fn().mockResolvedValue(answer);
+  const tags = await tagMessage({ ...input(text), productId }, [], pack.products, { enabled: true, agentRoutes: true, mode: 'required', json });
+  expect(tags).toEqual([{ messageId: pack.messages[0].id, customerId: pack.messages[0].customerId,
+    topic: expected, productId, confidence: 0.9, by: 'openai_decisions' }]);
+  const options = json.mock.calls[0][2];
+  expect(options.route).toBe('decisions');
+  expect(() => options.validate(answer)).not.toThrow();
+  expect(() => options.validate({ ...answer, topic: topic + ' ' })).toThrow();
+});
+
 it('falls back on an outage or an invalid topic, product, confidence, or product override', async () => {
   const m = { ...input('Is it warm?'), productId: 'thermal_top' };
   const valid = { topic: 'bundle_swap', productId: 'thermal_top', confidence: 0.9 };
