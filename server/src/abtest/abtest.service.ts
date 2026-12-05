@@ -8,9 +8,12 @@ import { Assignments, type Arrival } from './assignments.js';
 import { EvaluationService } from './evaluation.service.js';
 import { testKind } from './logic/kind.js';
 import { audience, overlap, testedPagesChanged, testTargets } from './logic/targets.js';
+import type { JudgingTrial } from './page-answers.service.js';
 
 interface LiveTest {
   experiment: Experiment;
+  judging: JudgingTrial['judging'];
+  modelFailure?: { status: 'model_failed'; stage: 'page_judgment'; errorClass: string };
   targets: string[];
   rule: DecisionRule;
   views?: Record<Arm, StoreView>;
@@ -52,7 +55,7 @@ export class AbtestService {
       controlVersionId: this.store.snapshot().versionId, target, finished: { A: 0, B: 0 },
       status: 'queued', startedAt: new Date().toISOString(), finishedAt: null,
       comparison: null, decision: null, evaluations: [] };
-    const test = { experiment, targets: testTargets(proposal.patches), rule };
+    const test: LiveTest = { experiment, targets: testTargets(proposal.patches), rule, judging: { astra: 0, keywords: 0, failures: 0 } };
     this.tests.set(id, test);
     try { this.startIfFree(test); }
     catch (error) {
@@ -134,7 +137,7 @@ export class AbtestService {
     this.reconcileActiveTests();
     for (const id of experimentIds) {
       const test = this.tests.get(id);
-      if (test?.experiment.status !== 'running') continue;
+      if (test?.experiment.status !== 'running' || test.modelFailure) continue;
       try {
         const events = this.events.list({ experimentId: id });
         this.evaluation.check(test.experiment, events, test.targets, test.rule, this.audiences.get(id)!);
@@ -157,7 +160,7 @@ export class AbtestService {
 
   list() {
     this.reconcileActiveTests();
-    return [...this.tests.values()].map(test => test.experiment);
+    return [...this.tests.values()].map(test => this.snapshot(test));
   }
   private find(id: string) {
     this.reconcileActiveTests();
@@ -165,7 +168,23 @@ export class AbtestService {
     if (!test) throw new NotFoundException('Unknown experiment');
     return test;
   }
-  get(id: string) { return this.find(id).experiment; }
+  private snapshot(test: LiveTest) {
+    return { ...test.experiment, judging: { ...test.judging },
+      ...(test.modelFailure && { status: test.modelFailure.status, modelFailure: test.modelFailure }) };
+  }
+  get(id: string) { return this.snapshot(this.find(id)); }
+
+  judgingFor(id: string): JudgingTrial {
+    const test = this.find(id);
+    if (test.modelFailure || test.experiment.status !== 'running') throw new ConflictException('Experiment is not running');
+    return { id, judging: test.judging, stop: errorClass => {
+      if (test.modelFailure || test.experiment.finishedAt) return;
+      test.modelFailure = { status: 'model_failed', stage: 'page_judgment', errorClass };
+      test.experiment.finishedAt = new Date().toISOString();
+      this.release(id);
+      this.startReady();
+    } };
+  }
 
   storeFor(id: string, arm: Arm) {
     const { views } = this.find(id);
