@@ -9,6 +9,7 @@ export class AgentController {
     if (!Array.isArray(messages)) throw new BadRequestException('Expected a message array');
     return this.agent.ingest(messages);
   }
+  @Get('issues') issues() { return this.agent.issues(); }
   @Get('topics') topics() { return this.agent.topics(); }
   @Get('proposals') proposals() { return this.agent.proposals(); }
   @Get('history') history(@Query('productId') productId?: string, @Query('topic') topic?: string) {
