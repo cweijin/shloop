@@ -1,5 +1,6 @@
 import type OpenAI from 'openai';
 import { TOPICS, type Topic } from '../contracts/index.js';
+import { hostedModels, HostedModelError, type TokenUsage } from './model-runtime.js';
 
 interface Turn { text: string; productId: string | null }
 interface CatalogEntry { id: string; name: string; sku?: string }
@@ -25,7 +26,7 @@ function isCatalogEntry(value: unknown): value is CatalogEntry {
     (!('sku' in value) || typeof value.sku === 'string');
 }
 
-export async function classifyWithDecisions(client: OpenAI, instructions: string, user: string) {
+export async function classifyWithDecisions(client: OpenAI, instructions: string, user: string, meter?: (usage: TokenUsage) => void) {
   let input;
   try { input = JSON.parse(user); } catch { throw new Error('Invalid Decisions input'); }
   if (!isTurn(input?.latest) || !Array.isArray(input.earlier) || !input.earlier.every(isTurn) ||
@@ -48,23 +49,26 @@ export async function classifyWithDecisions(client: OpenAI, instructions: string
         { value: false, description: 'Unknown or store-wide.' }] });
   }
   const boundedTurn = (m: Turn, limit: number) => ({ text: m.text.slice(0, limit), productId: m.productId });
-  const result = await client.decisions.create({ model: 'gpt-6-luna', questions,
+  const result = await client.decisions.create({ model: hostedModels.decisions, questions,
     input: [{ role: 'developer', content: instructions }, { role: 'user', content: JSON.stringify({
       earlier: earlier.slice(-6).map(m => boundedTurn(m, 1500)),
       latest: boundedTurn(latest, 4000), ...(explicit && { product: { id: explicit.id, name: explicit.name, sku: explicit.sku } }),
     }) }] });
+  if (result.usage) meter?.({ inputTokens: result.usage.input_tokens, outputTokens: result.usage.output_tokens,
+    cachedInputTokens: result.usage.input_tokens_details?.cached_tokens ?? 0 });
+  if (!Array.isArray(result.answers)) throw new HostedModelError('invalid_response');
   function answer(name: string) {
     const matches = result.answers.filter(a => a.name === name);
     const a = matches[0];
     if (matches.length !== 1 || a.type !== 'choice' || !Number.isFinite(a.confidence) || a.confidence < 0 || a.confidence > 1) {
-      throw new Error('Missing or invalid Decisions choice');
+      throw new HostedModelError('invalid_response');
     }
     return a;
   }
   const topicAnswer = answer('topic');
   const topic = TOPICS.find(t => t === topicAnswer.choice);
-  if (!topic) throw new Error('Unknown Decisions topic');
+  if (!topic) throw new HostedModelError('invalid_response');
   const productId = explicit?.id ?? (questions.length === 2 ? answer('product').choice : false);
-  if (productId !== false && (typeof productId !== 'string' || !ids.has(productId))) throw new Error('Unknown Decisions product');
+  if (productId !== false && (typeof productId !== 'string' || !ids.has(productId))) throw new HostedModelError('invalid_response');
   return { topic, productId: productId === false ? null : productId, confidence: topicAnswer.confidence };
 }
