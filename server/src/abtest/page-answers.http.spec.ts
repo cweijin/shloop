@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { expect, it, vi } from 'vitest';
 import { LlmService } from '../common/llm.service.js';
+import { EXPERIMENT_STATUSES, type ExperimentStatus } from '../contracts/experiment.js';
 import { AbtestController } from './abtest.controller.js';
 import { AbtestService } from './abtest.service.js';
 import { PageAnswersController } from './page-answers.controller.js';
@@ -43,6 +44,7 @@ it('exposes the answer and counts over HTTP and keeps provider failures out of t
     await api.get('/api/experiments/exp_2/page-answers').expect(200, { astra: 1, generic: 0, keyword: 0, failed: 0 });
     await api.get('/api/experiments/exp_1/page-answers').expect(200, { astra: 0, generic: 0, keyword: 0, failed: 1 });
     const trials = (await api.get('/api/experiments').expect(200)).body;
+    for (const trial of trials as { status: ExperimentStatus }[]) expect(EXPERIMENT_STATUSES).toContain(trial.status);
     expect(trials).toMatchObject([
       { id: 'exp_1', status: 'model_failed', judging: { astra: 0, keywords: 0, failures: 1 } },
       { id: 'exp_2', status: 'running', judging: { astra: 1, keywords: 0, failures: 0 } },

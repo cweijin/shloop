@@ -296,6 +296,23 @@ it('plans only the globally largest buyer groups, keeps ties stable and later ad
   expect(checks).toBe(4);
 });
 
+it('keeps baseline instructions out of a saved hypothesis when neither rate exists', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  vi.stubEnv('SHLOOP_MEASURE_GATE', 'on');
+  sellerVeto = true;
+  const productId = 'neck_warmer';
+  json.mockImplementation(async (system, input, options) => {
+    if (options?.route === 'decisions') return { topic: 'product_description_misleading', productId, confidence: 1 };
+    if ('index' in (options?.schema?.properties ?? {})) return { index: 0, rootCause: 'Missing fabric details.',
+      hypothesis: 'Showing fabric lowers the question rate.', facts: [{ key: 'material', messageIds: buyers.map(b => b.id) }] };
+    return respond(system, input, options);
+  });
+  await agent.ingest(buyers.map(b => ({ ...b, productId, text: 'What material is this?' })));
+  expect(agent.history()).toMatchObject([{ verdict: { status: 'fail' },
+    measurement: { sessions: 0, baselineRate: null, predictedRate: null },
+    proposal: { hypothesis: 'Showing fabric lowers the question rate.' } }]);
+});
+
 it('reopens a baseline-parked issue with the gate off and preserves seller validation', async () => {
   vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
   vi.stubEnv('SHLOOP_MEASURE_GATE', 'on');

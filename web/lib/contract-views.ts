@@ -1,4 +1,5 @@
 import type * as Contract from '@contracts/index';
+import { bundleLines } from './experiment-display';
 import type { ArmMetrics, Comparison, Experiment, Patch, Proposal, StoreView, TopicGroup } from './types';
 
 export function storeView(view: Contract.StoreView): StoreView {
@@ -63,7 +64,8 @@ export function proposalView(row: Contract.Proposal): Proposal {
     triggerId: topicKey(row.trigger.productId, row.trigger.topic),
     topic: row.trigger.topic,
     productId: row.trigger.productId ?? 'store',
-    hypothesis: row.hypothesis,
+    // Earlier journals could append an eligibility message to the saved hypothesis.
+    hypothesis: row.hypothesis.replace(/\s*Waiting for completed baseline sessions on the target products\.$/, '').trimEnd(),
     patches: row.patches.map(patchView),
     buyerCount: row.trigger.customers,
     rootCause: row.diagnosis.rootCause,
@@ -127,7 +129,7 @@ export function variantLines(view: Contract.StoreView, patches: Contract.Patch[]
   return patches.flatMap((patch) => {
     const id = patch.type === 'add_bundle' ? patch.payload.id : patch.productId;
     const product = view.products.find((p) => p.id === id);
-    if (!product) return [];
+    if (!product) return patch.type === 'add_bundle' ? ['Current page, no bundle'] : [];
     switch (patch.type) {
       case 'update_content':
         return [product[patch.payload.field]];
@@ -136,9 +138,7 @@ export function variantLines(view: Contract.StoreView, patches: Contract.Patch[]
       case 'add_option_group':
         return product.options.map((g) => g.label + ' · ' + g.values.map((v) => v.label).join(', '));
       case 'add_bundle':
-        return (product.bundle?.items ?? []).map(
-          (i) => i.quantity + ' × ' + (view.products.find((p) => p.id === i.productId)?.name ?? i.productId),
-        );
+        return [product.name, ...bundleLines(product.bundle?.items ?? [], product.price, view.products)];
     }
   });
 }

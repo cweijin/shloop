@@ -7,6 +7,7 @@ import { networkInterfaces, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
+import { importReplayTraffic } from './demo-replay.mjs';
 import { checkDemoPreflight, checkRequiredStages, demoModelSettings, settleDemoEngines } from './demo-engines.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -132,6 +133,11 @@ async function main() {
     console.log('Buyer turns ' + accepted + '/' + messages.length);
     const counts = await request('/agent/engines');
     if (mode === 'required') checkRequiredStages(counts);
+  }
+  const replay = join(root, 'data/replay', pack, 'events.jsonl');
+  if (pack !== 'winter' || existsSync(replay)) {
+    const recorded = await importReplayTraffic(replay, request);
+    console.log('Historical shop events ' + recorded + ' (buyer questions already ingested)');
   }
   const engines = await settleDemoEngines(request, mode, ms => delay(ms, undefined, { signal: stopped.signal }));
   if (mode === 'required') {

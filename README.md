@@ -117,7 +117,7 @@ The regular smoke supports `winter` and `winter_demo`. Use `npm run smoke:split-
 | `GET /api/store/versions` | Published patches and their parent versions. |
 | `GET /api/agent/engines` and `GET /api/system/models/counters` | Agent stage counts and fallbacks, plus model calls, failures, retries, and latency by route. |
 
-**Known dashboard limitation.** A failed hosted page judgement can close a trial before a statistical decision. The dashboard can fail to render the experiment list or loop overview when a trial has the `model_failed` status. Read `GET /api/experiments` for the affected trial’s failure stage and error class.
+If a hosted page check fails, the test detail shows the error class and retry status. The original page stays live.
 
 ## Repository map
 

@@ -47,8 +47,10 @@ it('moves from successful validation to the existing A/B test without a merchant
     'Propose, Complete',
     'Validate, Complete',
     'A/B test, Current',
+    'Decide & publish, Upcoming',
+    'Learn, Upcoming',
   ]);
-  expect(screen.getByLabelText('4 of 5 steps complete')).toBeDefined();
+  expect(screen.getByLabelText('4 of 7 steps complete')).toBeDefined();
   expect(screen.getByRole('link', { name: 'View A/B test' }).getAttribute('href')).toBe(
     '/experiments/legs-warm-set',
   );
@@ -89,6 +91,7 @@ it('replays questions, validation and the recorded A/B test across dashboard pag
   sessionStorage.clear();
   try {
     const allEvents = await api.events();
+    const fullRevenue = (await api.overview()).revenue;
     const view = render(<AgenticLoop />);
     await act(() => vi.dynamicImportSettled());
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start simulation' })));
@@ -96,7 +99,7 @@ it('replays questions, validation and the recorded A/B test across dashboard pag
     const trigger = () => api.topics().then(groups => groups.find(group => group.id === 'B02-bundle_swap')!);
     expect((await trigger()).count).toBe(1);
     expect((await api.events()).length).toBeLessThan(allEvents.length);
-    expect((await api.overview()).revenue).toBeLessThan(18868);
+    expect((await api.overview()).revenue).toBeLessThan(fullRevenue);
     expect(await api.experiment('legs-warm-set')).toBeNull();
     expect((await api.suggestions()).some(row => row.proposal.id === 'legs-socks')).toBe(false);
 
@@ -122,7 +125,7 @@ it('replays questions, validation and the recorded A/B test across dashboard pag
     expect(screen.getByRole('link', { name: 'View A/B test' })).toBeDefined();
     expect((await api.experiment('legs-warm-set'))?.result?.a.sessions).toBe(184);
     expect(await api.events()).toHaveLength(allEvents.length);
-    expect((await api.overview()).revenue).toBe(18868);
+    expect((await api.overview()).revenue).toBe(fullRevenue);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Run again' })));
     expect((await trigger()).count).toBe(1);
     expect(fetch).not.toHaveBeenCalled();

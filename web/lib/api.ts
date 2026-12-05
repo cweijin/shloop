@@ -1,6 +1,6 @@
 import type * as Contract from '@contracts/index';
 import { experimentStatus } from './experiment-status';
-import { recordedAttempts } from './agentic-loop';
+import { recordedAttempts, type ParkedIssue } from './agentic-loop';
 import { journalHistory, savedExperiment, type HistoryAttempt, type JournalAttempt } from './saved-loop-history';
 import {
   variantLines,
@@ -54,7 +54,7 @@ interface ModelHealth {
 }
 interface AgentEngines {
   mode: Mode;
-  stages: { tagging: Record<string, number>; planning: Record<string, number> };
+  stages: { tagging: Record<string, number>; planning: Record<string, number>; lesson?: Record<string, number> };
   fallbacks: number;
   failures: number;
   modelFailedIssues?: number;
@@ -75,19 +75,27 @@ function modelHealth(mode: Mode) {
 async function engineBadge() {
   if (isDemo()) return 'Offline mode';
   const engines = await request<AgentEngines>('agent/engines');
+  const lessonCount = engines.stages.lesson && Object.entries(engines.stages.lesson).reduce(
+    (sum, [by, count]) => sum + (by === 'model_failed' ? 0 : count), 0);
+  const lessons = lessonCount === undefined ? undefined : lessonCount + (lessonCount === 1 ? ' lesson' : ' lessons');
   if (engines.mode === 'off' || (engines.mode === 'auto' && engines.stages.tagging.offline > 0 &&
     !engines.stages.tagging.openai_decisions && !engines.fallbacks && !engines.failures)) {
     probe = undefined;
-    return 'Offline mode';
+    return ['Offline mode', lessons].filter(Boolean).join(' · ');
   }
   const health = await modelHealth(engines.mode);
   const status: string[] = [];
-  if (engines.stages.tagging.openai_decisions > 0) status.push('Tagged by OpenAI Decisions');
-  if (engines.stages.planning.codex_astra > 0) status.push('Planned by Codex Astra');
+  if (engines.stages.tagging.openai_decisions > 0 || health?.decisions.model)
+    status.push((engines.stages.tagging.openai_decisions > 0 ? 'Tagged by OpenAI Decisions' : 'Decisions') +
+      (health?.decisions.model ? ' (' + health.decisions.model + ')' : ''));
+  if (engines.stages.planning.codex_astra > 0 || health?.astra.model)
+    status.push((engines.stages.planning.codex_astra > 0 ? 'Planned by Codex' : 'Codex') +
+      (health?.astra.model ? ' (' + health.astra.model + ')' : ''));
   if (health?.astra.errorClass === 'quota_exceeded') status.push('Codex Astra quota exceeded');
   else if (health?.decisions.errorClass === 'quota_exceeded') status.push('OpenAI Decisions quota exceeded');
   else if (!health || health.mode !== engines.mode || !health.decisions.ok || !health.astra.ok) status.push('Hosted engines unavailable');
   else if (!status.length) status.push('Waiting for hosted activity');
+  if (lessons) status.push(lessons);
   status.push(engines.fallbacks + (engines.fallbacks === 1 ? ' fallback' : ' fallbacks'));
   if (engines.failures) {
     status.push(engines.failures + (engines.failures === 1 ? ' stage failure' : ' stage failures') + ' recorded');
@@ -143,13 +151,20 @@ async function experiment(id: string): Promise<Experiment | null> {
   }
   const detail = experimentView(row);
   // Queued experiments have no arm snapshots until they start.
-  if (experimentStatus(row.status).phase === 'queued') return detail;
+  const phase = experimentStatus(row.status).phase;
+  if (phase === 'queued' || phase === 'unknown') return detail;
+  const readArm = (arm: 'A' | 'B') => request<Contract.StoreView>(path + '/store?arm=' + arm)
+    .catch(error => {
+      if (error instanceof ApiError && (error.status === 404 || error.status === 409)) return null;
+      throw error;
+    });
   const [a, b, events] = await Promise.all([
-    request<Contract.StoreView>(path + '/store?arm=A'),
-    request<Contract.StoreView>(path + '/store?arm=B'),
+    readArm('A'),
+    readArm('B'),
     !row.comparison && row.status === 'running' ? request<ShopEvent[]>(path + '/events') : Promise.resolve([]),
   ]);
-  detail.variants = { A: variantLines(a, row.proposal.patches), B: variantLines(b, row.proposal.patches) };
+  if (a) detail.controlProducts = storeView(a).products;
+  if (a && b) detail.variants = { A: variantLines(a, row.proposal.patches), B: variantLines(b, row.proposal.patches) };
   detail.result ??= runningComparison(events, row.kind);
   return detail;
 }
@@ -166,12 +181,24 @@ export const api = {
   }, 12000, JSON.stringify({ dataset })),
   datasetResultsUrl: (id: string) => '/api/dataset-runs/' + encodeURIComponent(id) + '/results',
   engineBadge,
+  journalAttempts: async () => isDemo() ? [] : journalHistory(await journal() ?? [], []),
+  parkedIssues: async (): Promise<ParkedIssue[]> => {
+    if (isDemo()) return [];
+    try { return await request<ParkedIssue[]>('agent/issues'); }
+    catch (error) {
+      if (error instanceof ApiError && error.status === 404) return [];
+      throw error;
+    }
+  },
   simulation: async () => isDemo() ? replayStatus() : request<SimulationStatus>('simulation'),
   startSimulation: async () => isDemo() ? startReplay() : request<SimulationStatus>(
     'simulation', 'POST', { 'X-Shloop-Simulation': 'start' },
   ),
   loopHistory,
-  overview: async () => (isDemo() ? (await demo()).readOverview() : overviewFromEvents(await events())),
+  overview: async (period = 'all') => {
+    const range = period === '30' || period === '60' ? period : 'all';
+    return isDemo() ? (await demo()).readOverview(range) : overviewFromEvents(await events(), undefined, range);
+  },
   store: async () =>
     isDemo() ? (await demo()).readStore() : storeView(await request<Contract.StoreView>('store')),
   topics: async () =>
@@ -205,6 +232,14 @@ export const api = {
       ? (await demo()).readExperiments()
       : (await request<Contract.Experiment[]>('experiments')).map(experimentView),
   experiment,
+  versionSnapshot: async (id: string) => {
+    if (isDemo()) return (await demo()).readVersion(id);
+    try { return storeView(await request<Contract.StoreView>('store/versions/' + encodeURIComponent(id) + '/snapshot')); }
+    catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }
+  },
   versions: async (): Promise<StoreVersion[]> => {
     if (isDemo()) return (await demo()).readVersions();
     const rows = await request<Contract.StoreVersion[]>('store/versions');

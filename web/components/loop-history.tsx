@@ -47,7 +47,7 @@ function AttemptRow({ attempt, product }: { attempt: HistoryAttempt; product: st
         <summary>
           <time dateTime={proposal.createdAt}>{date(proposal.createdAt, true)}</time>
           <span className={styles.summaryText}>
-            <strong>{product}</strong>
+            <strong className="product-name" title={product}>{product}</strong>
             <span>{summary}</span>
           </span>
           <Badge tone={tone}>{approvalRequired && !test ? 'Approval required' : outcome}</Badge>

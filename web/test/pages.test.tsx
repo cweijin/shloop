@@ -2,9 +2,10 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Overview from '../components/overview';
 import { RevenueChart } from '../components/revenue-chart';
-import { Products, Versions } from '../components/products';
+import { Products, ProductDetail, Versions } from '../components/products';
 import { ExperimentDetail } from '../components/experiments';
 import { Enquiries, EnquiryDetail } from '../components/enquiries';
+import { api } from '../lib/api';
 import AllQuestions from '../components/all-questions';
 import Suggestions from '../components/suggestions';
 import Events from '../components/events';
@@ -87,6 +88,25 @@ describe('merchant dashboard with demo data', () => {
     expect(screen.getByText('No messages match your search or filters.')).toBeDefined();
   });
 
+  it('counts the same persisted buyer questions on product cards, product detail and enquiries after a loop', async () => {
+    const item = (await api.store()).products[0];
+    const groups = [{ id: 'saved-topic', productId: item.id, topic: 'none', count: 1, messageIds: ['m'],
+      messages: [{ id: 'm', productId: item.id, enquiryId: 'e', customerId: 'b', text: 'My question', at: '2026-11-15T00:00:00Z' }] }];
+    const feed = vi.spyOn(api, 'buyerQuestions').mockResolvedValue({ groups, examplesOnly: false });
+    const openCounts = vi.spyOn(api, 'topics').mockResolvedValue([]);
+    try {
+      for (const view of [<Products />, <ProductDetail id={item.id} />, <EnquiryDetail id={item.id} />]) {
+        const page = render(view);
+        expect(await screen.findByText('1 question · 1 buyer')).toBeDefined();
+        page.unmount();
+      }
+      expect(openCounts).not.toHaveBeenCalled();
+    } finally {
+      feed.mockRestore();
+      openCounts.mockRestore();
+    }
+  });
+
   it('filters the catalog by product identifier', async () => {
     render(<Products />);
     await screen.findByText('Fleece-lined Leggings');
@@ -113,6 +133,8 @@ describe('merchant dashboard with demo data', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Restore this version' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm restore' }));
     await screen.findByText('Restored the catalog from v1.');
-    expect(await screen.findByRole('heading', { name: 'v3 Live' })).toBeDefined();
+    const restored = (await screen.findByRole('heading', { name: 'Catalog restored' })).closest('section')!;
+    expect(within(restored).getByText('Live')).toBeDefined();
+    expect(within(restored).getByText(/Version v3/)).toBeDefined();
   });
 });

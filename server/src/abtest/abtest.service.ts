@@ -238,7 +238,7 @@ export class AbtestService implements OnApplicationBootstrap {
     return { id, stop: (errorClass: string, judging: JudgingCounts) => {
       const current = this.journal.tests.get(id)!.experiment;
       if (current.status !== 'running') return;
-      const stopped = { ...current, status: 'held' as const, finishedAt: new Date().toISOString(), decision: null, judging,
+      const stopped: Experiment = { ...current, status: 'model_failed', finishedAt: new Date().toISOString(), decision: null, judging,
         modelFailure: { status: 'model_failed', stage: 'page_judgment', errorClass } };
       this.release(id, stopped);
       this.startReady();

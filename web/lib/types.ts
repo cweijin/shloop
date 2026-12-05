@@ -1,4 +1,4 @@
-import type { ExperimentStatus } from '@contracts/index';
+import type { ExperimentStatus, Experiment as Trial, PrimaryEvidence } from '@contracts/index';
 
 export type OptionGroup = { name: string; options: string[] };
 export type Product = {
@@ -23,6 +23,7 @@ export type Patch = {
   sourceRefs: string[];
 };
 export type StoreVersion = {
+  experimentId?: string;
   id: string;
   parentId: string | null;
   createdAt: string;
@@ -74,6 +75,7 @@ export type ArmMetrics = {
   revenue: number;
 };
 export type Comparison = {
+  primary?: PrimaryEvidence;
   a: ArmMetrics;
   b: ArmMetrics;
   metric: string;
@@ -84,7 +86,7 @@ export type Experiment = {
   id: string;
   proposal: Proposal;
   controlVersionId: string;
-  status: ExperimentStatus | 'awaiting_outcome' | 'model_failed';
+  status: ExperimentStatus | 'awaiting_outcome';
   buyersPerArm: { A: number; B: number } | null;
   finished?: { A: number; B: number };
   result: Comparison | null;
@@ -95,9 +97,17 @@ export type Experiment = {
   savedLook?: number;
   targetPerArm?: number;
   variants?: { A: string[]; B: string[] };
+  controlProducts?: Product[];
+  evaluations?: Pick<NonNullable<Trial['evaluations']>[number], 'look' | 'alpha' | 'final'>[];
+  modelFailure?: Trial['modelFailure'];
 };
 export type { ShopEvent } from '@contracts/index';
 export type Overview = {
+  previousVisits?: number;
+  previous?: { revenue: number; orders: number; cvr?: number; ctr?: number };
+  testOrders?: number;
+  testRevenue?: number;
+  recordedPeriod?: { start: string; end: string };
   revenue: number;
   cvr?: number;
   orders?: number;

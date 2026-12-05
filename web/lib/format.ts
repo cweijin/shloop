@@ -17,7 +17,8 @@ export const date = (value: string, withTime = false) =>
 export const topics: Record<string, string> = {
   product_description_misleading: 'Description is unclear',
   product_name_misleading: 'Name is unclear',
-  bundle_swap: 'Wants to swap an item in the bundle',
+  bundle_swap: 'Wants a new option (colour, size)',
+  option_add: 'Wants a new option (colour, size)',
   bundle_offer: 'Wants a bundle deal',
   policy_misleading: 'Policy is unclear',
   demand_gap: 'Asked for something you don’t sell',
@@ -47,6 +48,14 @@ export function buyers(groups: TopicGroup[]) {
   if (groups.every((g) => g.messages && g.messages.length === g.messageIds?.length))
     return new Set(groups.flatMap((g) => g.messages || []).map((m) => m.customerId)).size;
   return groups.length === 1 ? groups[0].count : null;
+}
+export function counted(value: number, noun: string) {
+  return value + ' ' + noun + (value === 1 ? '' : 's');
+}
+export function buyerQuestionSummary(groups: TopicGroup[]) {
+  const distinct = buyers(groups);
+  const total = counted(questions(groups), groups.some(g => g.examples) ? 'example' : 'question');
+  return distinct === null ? total : total + ' · ' + counted(distinct, 'buyer');
 }
 export const productUrl = (id: string) => '/products/' + encodeURIComponent(id);
 export function questionUrl(id: string, topic?: string, item?: string) {

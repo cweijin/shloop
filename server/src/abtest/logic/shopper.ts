@@ -13,7 +13,7 @@ export function visit(sessionId: string, shopper: Shopper, landing: Product, pro
   } : undefined) {
   const events: ShopEventInput[] = [];
   const emit = (type: ShopEventInput['type'], fields: Partial<ShopEventInput> = {}) => {
-    events.push({ sessionId, experimentId: null, arm: null, productId: landing.id, type, value: 0, ...fields });
+    events.push({ sessionId, simulated: true, experimentId: null, arm: null, productId: landing.id, type, value: 0, ...fields });
   };
   const leave = (reason: string) => { emit('leave', { reason }); return events; };
   const { dice } = shopper;

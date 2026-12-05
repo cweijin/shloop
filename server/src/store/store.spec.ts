@@ -61,6 +61,11 @@ describe('merchant store API', () => {
     const history = await request(http).get('/api/store/versions').expect(200);
     expect(history.body).toHaveLength(1);
     expect((await request(http).post('/api/store/versions/v0/rollback').expect(201)).body).toEqual(base);
+    const previousWinner = await request(http).get('/api/store/versions/' + history.body[0].id + '/snapshot').expect(200);
+    expect(previousWinner.body.products[0].name).toBe('Updated crew top');
+    expect((await request(http).get('/api/store/versions/v0/snapshot').expect(200)).body).toEqual(base);
+    await request(http).get('/api/store/versions/missing/snapshot').expect(404);
+    expect(app.get(StoreApi).snapshot()).toEqual(base);
     const restored = await request(http)
       .post('/api/store/versions/' + history.body[0].id + '/rollback')
       .expect(201);

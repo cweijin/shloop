@@ -76,7 +76,7 @@ export function RevenueChart({ series }: { series: NonNullable<Overview['dailyRe
               (change === 0 ? ' · No change' : ` · ${change > 0 ? 'Up' : 'Down'} ${rm(Math.abs(change))}`)}
           </span>
         ) : (
-          'Last 30 days'
+          date(series[0].date) + ' – ' + date(series.at(-1)!.date)
         )}
       </p>
       <svg

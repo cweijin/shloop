@@ -4,6 +4,7 @@ import type { Arm, ArmMetrics, Comparison, Decision, ShopEvent, ShopEventInput, 
 
 export abstract class StoreApi {
   abstract snapshot(): StoreView;                               // the live store
+  snapshotAt?(versionId: string): StoreView;
   abstract preview(patches: Patch[]): StoreView;                // live + patches, nothing saved (arm B)
   abstract apply(patches: Patch[], reason: string): StoreVersion;
   abstract versions(): StoreVersion[];

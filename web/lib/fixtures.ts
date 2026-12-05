@@ -1,5 +1,5 @@
 import store from '@/fixtures/store.json';
-import { overviewFromEvents } from './overview-events';
+import { overviewFromEvents, type OverviewRange } from './overview-events';
 import { demoDate, demoEvents, readTraffic } from './demo-traffic';
 import { proposalFrame, replayFrame, replayProposal, replayTopic, testFrame, validationFrame } from './simulation';
 import topics from '@/fixtures/topics.json';
@@ -35,9 +35,9 @@ const overview = {
     (a, b) => b.count - a.count,
   ),
 };
-export function readOverview() {
+export function readOverview(range: OverviewRange = '30') {
   const events = readTraffic();
-  return events === demoEvents ? overview : { ...overviewFromEvents(events, demoDate), demand: overview.demand };
+  return events === demoEvents && range === '30' ? overview : { ...overviewFromEvents(events, demoDate, range), demand: overview.demand };
 }
 export function readTopics(): TopicGroup[] {
   const frame = replayFrame();
@@ -116,12 +116,14 @@ export function readVersions(): StoreVersion[] {
   return [...restores, ...(versions as StoreVersion[])];
 }
 export function readStore(): StoreView {
+  return readVersion(state().restores.at(-1)?.id ?? store.versionId)!;
+}
+export function readVersion(id: string): StoreView | null {
   const result: StoreView = structuredClone(store);
-  const last = state().restores.at(-1);
-  if (last) {
-    result.versionId = last.id;
-    if (last.source === 'v1') result.products.find((p) => p.id === 'B03')!.page.option_groups = [];
-  }
+  const source = state().restores.find(r => r.id === id)?.source ?? id;
+  if (source !== 'v1' && source !== store.versionId) return null;
+  result.versionId = id;
+  if (source === 'v1') result.products.find((p) => p.id === 'B03')!.page.option_groups = [];
   return result;
 }
 export function restore(id: string) {

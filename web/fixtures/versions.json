@@ -1,6 +1,7 @@
 [
   {
     "id": "v2",
+    "experimentId": "layer-duo",
     "parentId": "v1",
     "createdAt": "2026-11-26T04:30:00Z",
     "patches": [

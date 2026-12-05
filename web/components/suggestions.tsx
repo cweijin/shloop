@@ -1,10 +1,12 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useResource } from '@/lib/use-resource';
 import { productId, productName, questionUrl, suggestionLabel, suggestionTitle } from '@/lib/format';
 import { experimentStatus } from '@/lib/experiment-status';
+import { frozenControl } from '@/lib/experiment-control';
+import type { Experiment, Proposal } from '@/lib/types';
 import { PatchChanges } from './patch-changes';
 import { Badge, BlockingRules, Empty, Heading, Loading, Notice } from './ui';
 
@@ -15,7 +17,23 @@ const groups = [
   ['demand', 'Buyer requests'],
 ] as const;
 
+async function suggestionControl(key: string) {
+  const [id, experimentId, base] = JSON.parse(key);
+  if (experimentId) return frozenControl(experimentId, base);
+  const saved = (await api.journalAttempts()).find(row => row.proposal.id === id);
+  return frozenControl(saved?.test?.id, saved?.test?.controlVersionId ?? saved?.baseVersion);
+}
+function SuggestionChanges({ proposal, test }: { proposal: Proposal; test?: Experiment }) {
+  const key = JSON.stringify([proposal.id, test?.id, test?.controlVersionId]);
+  const control = useResource(suggestionControl, { id: key, pollMs: 86400000 });
+  return <>
+    <PatchChanges patches={proposal.patches} products={control.data} />
+    <Notice errors={[control.error]} />
+  </>;
+}
+
 export default function Suggestions() {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const all = useResource(api.suggestions),
     store = useResource(api.store),
     evidence = useResource(api.topics),
@@ -81,17 +99,20 @@ export default function Suggestions() {
                         </Badge>
                       )}
                     </div>
-                    <p className="suggestion-meta">
+                    <p className="suggestion-meta product-name" title={productName(products, id)}>
                       {id === 'store' ? 'Whole store' : productName(products, id)}
                       {buyers !== undefined &&
                         ' · ' + buyers + (buyers === 1 ? ' buyer asked' : ' buyers asked')}
                     </p>
                     {verdict?.status === 'fail' && <BlockingRules verdict={verdict} />}
-                    <details className="suggestion-details">
+                    <details className="suggestion-details" onToggle={event => {
+                      const open = event.currentTarget.open;
+                      setExpanded(state => state[p.id] === open ? state : { ...state, [p.id]: open });
+                    }}>
                       <summary>View details</summary>
                       <p>{p.hypothesis}</p>
                       {p.change && p.change !== headline && <p>{p.change}</p>}
-                      <PatchChanges patches={p.patches} products={products} />
+                      {expanded[p.id] && p.patches.length > 0 && <SuggestionChanges proposal={p} test={test} />}
                       {!!quotes?.length && (
                         <div className="evidence-chips">
                           {quotes.slice(0, 3).map((quote, index) => (

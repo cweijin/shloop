@@ -234,7 +234,9 @@ export class AgentService implements OnApplicationBootstrap {
         const perArm = 2 * Number(process.env.SHLOOP_BUYERS_PER_ARM ?? rules.decision.buyersPerArm);
         const measurement = measureProposal(proposal, view, this.events(), perArm, this.nameAsks(trigger));
         const gateOff = process.env.SHLOOP_MEASURE_GATE === 'off';
-        if (measurement.sessions || !gateOff) proposal.hypothesis += ' ' + measurement.hypothesis;
+        if (measurement.baselineRate !== null && measurement.predictedRate !== null) {
+          proposal.hypothesis += ' ' + measurement.hypothesis;
+        }
         const { verdict } = checked;
         if (verdict.status === 'pass' && !measurement.measurable && !gateOff) {
           this.memory.record({ type: 'blocked', state: { ...state, engines, status: 'not_measurable', measurement,

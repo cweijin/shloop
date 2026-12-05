@@ -10,6 +10,8 @@ import {
   topicName,
   questionUrl,
   questions,
+  counted,
+  buyerQuestionSummary,
   buyers,
   itemKind,
   date,
@@ -59,7 +61,7 @@ export function EnquiryDetail({ id, topic, item }: { id: string; topic?: string;
       <div className="crumbs">
         <Link href="/enquiries">Buyer questions</Link>
         <span>›</span>
-        <span>{productName(products, id)}</span>
+        <span className="product-name" title={productName(products, id)}>{productName(products, id)}</span>
       </div>
       <Notice errors={[evidence.error, store.error, suggestions.error]} />
       <section className="panel">
@@ -68,7 +70,7 @@ export function EnquiryDetail({ id, topic, item }: { id: string; topic?: string;
             <Badge tone={id === 'store' ? 'dark' : p?.components?.length ? 'blue' : 'neutral'}>
               {itemKind(p)}
             </Badge>
-            <h1>{productName(products, id)}</h1>
+            <h1 className="product-name" title={productName(products, id)}>{productName(products, id)}</h1>
             <p className="muted">
               {p
                 ? p.id + ' · ' + p.category + ' · ' + rm(p.base_price)
@@ -80,9 +82,9 @@ export function EnquiryDetail({ id, topic, item }: { id: string; topic?: string;
           </div>
           <div className="mini-metrics">
             {[
-              [total, groups.some((g) => g.examples) ? 'examples' : 'questions'],
-              [itembuyers ?? '—', 'buyers'],
-              [groups.length, 'topics'],
+              [total, (groups.some((g) => g.examples) ? 'example' : 'question') + (total === 1 ? '' : 's')],
+              [itembuyers ?? '—', itembuyers === 1 ? 'buyer' : 'buyers'],
+              [groups.length, groups.length === 1 ? 'topic' : 'topics'],
             ].map(([count, label]) => (
               <div key={label}>
                 <b>{count}</b>
@@ -95,7 +97,7 @@ export function EnquiryDetail({ id, topic, item }: { id: string; topic?: string;
           <div className="related">
             <span>{p?.components?.length ? 'Items inside' : 'In bundles'}</span>
             {related.map((it) => (
-              <Link key={it.id} href={questionUrl(it.id)}>
+              <Link className="product-name" title={it.name} key={it.id} href={questionUrl(it.id)}>
                 {it.id} · {it.name}
               </Link>
             ))}
@@ -143,8 +145,7 @@ export function EnquiryDetail({ id, topic, item }: { id: string; topic?: string;
             <div className="section-head">
               <h2>{topicName(g.topic)}</h2>
               <strong>
-                {item ? msgs.length : questions([g])} {g.examples ? 'examples' : 'questions'} ·{' '}
-                {item ? new Set(msgs.map((m) => m.customerId)).size : g.count} buyers
+                {item ? counted(msgs.length, 'question') + ' · ' + counted(new Set(msgs.map(m => m.customerId)).size, 'buyer') : buyerQuestionSummary([g])}
               </strong>
             </div>
             <p className="muted">{descriptions[g.topic]}</p>
@@ -217,15 +218,19 @@ export function Enquiries() {
               .sort((a, b) => questions([b]) - questions([a]));
             const entries = rows.flatMap((g) => {
               if (g.topic === 'demand_gap') {
-                const items = new Map<string, number>();
+                const items = new Map<string, { questions: number; buyers: Set<string> }>();
                 for (const m of g.messages || []) {
-                  if (m.requestedItem) items.set(m.requestedItem, (items.get(m.requestedItem) || 0) + 1);
+                  if (!m.requestedItem) continue;
+                  const counts = items.get(m.requestedItem) ?? { questions: 0, buyers: new Set<string>() };
+                  counts.questions++;
+                  counts.buyers.add(m.customerId);
+                  items.set(m.requestedItem, counts);
                 }
                 if (items.size)
-                  return [...items].map(([name, n]) => ({
+                  return [...items].map(([name, counts]) => ({
                     key: g.id + name,
                     name,
-                    n,
+                    counts: counted(counts.questions, 'question') + ' · ' + counted(counts.buyers.size, 'buyer'),
                     desc: '',
                     href: questionUrl(g.productId, g.topic, name),
                   }));
@@ -234,7 +239,7 @@ export function Enquiries() {
                 {
                   key: g.id,
                   name: productName(products, g.productId),
-                  n: questions([g]),
+                  counts: buyerQuestionSummary([g]),
                   desc: i === 0 ? topicName(g.topic) : '',
                   href: questionUrl(g.productId, g.topic),
                 },
@@ -250,20 +255,10 @@ export function Enquiries() {
                   {(i === 0 && !expanded ? entries.slice(0, 4) : entries).map((r) => (
                     <Link className="list-row" key={r.key} href={r.href}>
                       <div>
-                        <strong>{r.name}</strong>
+                        <strong className="product-name" title={r.name}>{r.name}</strong>
                         {r.desc && <small>{r.desc}</small>}
                       </div>
-                      <span>
-                        {r.n}{' '}
-                        {evidence.data?.examplesOnly
-                          ? r.n === 1
-                            ? 'example'
-                            : 'examples'
-                          : r.n === 1
-                            ? 'question'
-                            : 'questions'}{' '}
-                        ›
-                      </span>
+                      <span>{r.counts} ›</span>
                     </Link>
                   ))}
                   {!entries.length && <Empty>No questions yet.</Empty>}
