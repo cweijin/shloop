@@ -114,6 +114,8 @@ Kabus Travel Wear is a synthetic winter-wear shop in Puchong, Malaysia. This pac
 
 For the hackathon demo, select `SHLOOP_PACK=winter_demo`. Its 133 buyer messages cover four recurring store requests across 992 visits from 1–30 November 2026. The pack guide includes the schema, issue proportions, trigger examples and replay commands. [Winter demo dataset](packs/winter_demo/README.md)
 
+For a larger replay, select `SHLOOP_PACK=winter_expanded`. It includes all 111 demo conversations plus 222 additional conversations across the same month. [Expanded November dataset](packs/winter_expanded/README.md)
+
 ## What is in the pack?
 
 [PackService](../server/src/common/pack.service.ts) loads the five JSON files under `packs/winter/` together. They describe one store, so products and policies inherit their store from the pack directory. The two examples and the scoring key have separate uses.

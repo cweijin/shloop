@@ -1,0 +1,275 @@
+thread	customer	sku	case	buyer	seller
+294		W01	warmth	I'm packing for outdoor markets. The page shows the crew on its own. Is that how I'd wear it in cold weather?	Use the crew as a light base layer. Add a mid layer and an outer jacket for cold weather.
+294		W01	warmth	So the flat seams tell me about comfort, not insulation?	Yes. Its warmth grade is Light.
+294		W01	warmth	That helps. When I stop walking and wait outside, do I add the jacket over a mid layer?	Yes. In cold weather wear the mid layer over the crew and the jacket on top.
+241		W01	warmth	Would this keep me warm waiting on a station platform, or is it the layer under my jumper?	It goes under your jumper. Wear a mid layer and jacket in the cold.
+208		W01	warmth	Nak beli untuk ibu. Gambar macam baju biasa, boleh pakai satu lapis sahaja masa sejuk?	Ini lapisan asas ringan. Pakai lapisan tengah dan jaket bila cuaca sejuk.
+243		W01	warmth	Does the drawstring bag mean it's a thin wind shell? I'm trying to work out where it goes.	The bag is for packing. The crew is a light base layer worn under the other layers.
+332	buyer_001	W01	warmth	Is the flat-seam top the same warmth grade as the brushed turtleneck? I can't find that part.	The crew is Light. The brushed turtleneck is Warm grade.
+332	buyer_001	W01	warmth	If I pick the crew for the cold, do I still take the fleece?	Yes. Pack a mid layer and an outer jacket.
+278		W01	warmth	My packing list says base, mid, outer. Which box do I tick for the crew?	Base. The Thermal Crew Top is a light base layer.
+414		W01	warmth	Is 'thermal' here meant to replace a jacket on a cold evening?	Keep the jacket. This crew is the light base layer underneath.
+296		W01	warmth	Baju ni untuk jalan aktif atau lapisan luar? Penerangan cuma sebut jahitan.	Ia lapisan asas ringan untuk aktiviti. Tambah lapisan tengah dan jaket bila sejuk.
+296		W01	warmth	Kalau duduk di luar waktu malam, tambah kedua-duanya ya?	Ya, tambah lapisan tengah dan jaket luar dalam cuaca sejuk.
+358		W01	warmth	I've already got a coat but no mid layer. Does the crew cover the mid-layer job too?	The crew is a light base layer. For cold weather the shop recommends adding a mid layer as well as the jacket.
+360		W01	warmth	The photo looks like a long-sleeved tee. What's the warmth grade on this one?	Light. It is intended as a base layer.
+400		W01	warmth	Would the crew go against my skin or over my fleece? I'm new to layering.	Wear the crew as your light base layer and put the fleece over it.
+400		W01	warmth	Then the coat goes on top of the fleece?	Yes, the jacket is the outer layer.
+205		W01	warmth	I want the lightest of the crew and turtleneck for under a uniform. The crew page doesn't say which is lighter.	The crew is the Light grade. The turtleneck is the Warm grade.
+245		W01	warmth	Untuk jalan dari hotel ke kedai waktu sejuk, crew top sahaja cukup ke?	Ia lapisan asas ringan. Tambah lapisan tengah dan jaket untuk cuaca sejuk.
+234	buyer_010	W01	warmth	Can you tell from the 'packs flat' description if this is an outer top for winter?	It packs into a bag, but it is a light base layer. Add a mid layer and jacket in cold weather.
+379		W01	warmth	If I wear a hoodie over this crew, do I still need to bring an outer for cold weather?	Yes. The crew is a light base layer. Keep your mid layer and outer jacket.
+384		W01	warmth	I'm choosing layers for a school trip. Which job does the Thermal Crew Top actually do?	It supplies the light base layer beneath a mid layer and jacket.
+384		W01	warmth	Is a minimum temperature listed for that grade?	The catalog lists a Light grade and layering guidance. It gives no temperature rating.
+314		W01	warmth	Is the grey crew a warm brushed inner? I can only see the stitching info on the listing.	The crew is rated Light. The Warm brushed inner in this shop is the turtleneck.
+292		W01	warmth	Kalau dipakai bawah jaket, perlu lagi satu lapisan tengah tak? Ini untuk cuaca sejuk.	Ya. Crew ini lapisan asas ringan. Tambah lapisan tengah di bawah jaket.
+376		W01	warmth	Is this the warm outer piece or the close-to-skin piece in a three-layer outfit?	The close-to-skin piece. Wear the crew as a light base layer.
+338		W01	warmth	The little packing bag sounds handy. I'd like to know whether the top itself is light or warm grade first.	The top itself is Light grade.
+231		W01	warmth	My son wants to wear the crew as his only top outdoors in winter. Is that what it's made for?	Its intended use is as a light base layer. Add a mid layer and a jacket in cold weather.
+231		W01	warmth	Does the word thermal guarantee a particular temperature?	There is no temperature guarantee in the product facts.
+246		W01	warmth	Antara crew dengan turtleneck, yang mana lapisan asas ringan? Pada halaman crew tak nampak gred.	Crew ialah gred Light dan turtleneck ialah gred Warm.
+221		W01	warmth	For a cold-weather packing checklist, should I put this crew in the base-layer or fleece column?	Put it in the base-layer column. It's a light base layer.
+275		W01	warmth	I'm buying a light inner and an outer separately. Is the crew the inner I'm looking for?	Yes, the crew is a light base layer. Plan a mid layer for cold weather too.
+339		B04	contents	Does Head-to-Toe include the coat as one of the six things? I can't tell from the name.	The jacket is sold separately. The six are the turtleneck, leggings, beanie, gloves, crew socks and neck warmer.
+339		B04	contents	Is the neck warmer the sixth piece I was missing?	Yes, the neck warmer is included.
+373		B04	contents	Pakej Head-to-Toe ni termasuk jaket luar sekali ke? Nama dia macam lengkap semua.	Jaket dijual berasingan. Set ini ada turtleneck, leggings, beanie, sarung tangan, stoking crew dan neck warmer.
+365		B04	contents	If I order just the Head-to-Toe bag, will I unpack a down jacket?	There is no down jacket in the bag. The jacket is a separate purchase.
+229		B04	contents	My daughter has a coat already. Does the 'whole' set make me buy a second one?	The RM199 set includes inner clothing and accessories. It leaves the jacket separate.
+404	buyer_002	B04	contents	Which piece in the Head-to-Toe picture counts as outerwear? I thought the set included it.	The set includes a thermal turtleneck, leggings and four accessories. The outer jacket is sold separately.
+404	buyer_002	B04	contents	So the gloves do count as one of the six?	Yes. The touchscreen gloves are one piece of the set.
+214		B04	contents	Trying to split our gift list. If my sister gets the Head-to-Toe set, should I still get the jacket?	Yes, the jacket is a separate item. It is outside the six-piece set.
+214		B04	contents	Then we still need to budget for the coat. Does her set at least have the gloves?	Yes, touchscreen gloves are among the six pieces.
+317		B04	contents	The set name says head to toe. Are boots or a coat inside that bag?	The bag has a turtleneck, leggings, beanie, gloves, crew socks and neck warmer. It contains neither boots nor a coat.
+326		B04	contents	RM199 untuk Head-to-Toe tu ada down jacket dalam bungkusan ke?	Tidak. Jaket dijual berasingan daripada set enam barang.
+326		B04	contents	Kalau macam tu, yang untuk kepala dan kaki tu apa?	Beanie untuk kepala dan stoking crew untuk kaki.
+388		B04	contents	I count the top, leggings, hat, gloves and socks. Is the sixth thing the fleece jacket?	The sixth thing is the fleece neck warmer. The jacket is separate.
+259		B04	contents	Does the Head-to-Toe name mean I get every layer down to the outer coat?	The set covers the turtleneck, leggings and four accessories. You buy an outer jacket separately.
+280		B04	contents	Is 'Head-to-Toe' the name of a complete snow outfit with a jacket?	It is the name of the six-piece set. A jacket is sold separately.
+280		B04	contents	Can you list just the clothing pieces before I order?	The two clothing pieces are a thermal turtleneck and fleece leggings.
+383		B04	contents	My cart has the winter set and a down jacket. Will the bag already include that same jacket?	Keep the separate jacket if you want one. It is outside the Head-to-Toe set.
+319		B04	contents	Adik faham Head-to-Toe tu lengkap dengan kot. Kot memang salah satu enam barang?	Bukan. Enam barang itu turtleneck, leggings, beanie, sarung tangan, stoking crew dan neck warmer.
+281		B04	contents	The page says six essentials. Before I wrap it as a gift, does one of those six mean a jacket?	No. The outer jacket is sold separately.
+329		B04	contents	I'm the one buying the coat for our group. Does Head-to-Toe already cover it for anyone?	The set includes no coat. It contains the inner clothing and four accessories.
+371		B04	contents	Does the head-to-toe bag include a mid-layer jacket, even if it doesn't include the down one?	Both jackets are separate. The bag has a turtleneck, leggings, beanie, gloves, crew socks and neck warmer.
+371		B04	contents	So it's just one top inside?	Yes, the top is a thermal turtleneck.
+302		B04	contents	Which jacket should I choose for the Head-to-Toe bundle at checkout? I don't see that option.	The bundle has no jacket to choose. Jackets are separate products.
+235	buyer_006	B04	contents	Tengok nama set saya ingat semua pakaian sekali. Jaket fleece pun termasuk?	Jaket fleece dijual berasingan. Set mengandungi pakaian dalaman dan empat aksesori.
+408		B04	contents	Is the coat included in the RM199, or do I add its price to my holiday budget?	Budget separately for the coat. RM199 covers the six listed items.
+407		B04	contents	I only want the accessories and base layers. Will the Head-to-Toe purchase also give me an unwanted coat?	The set contains the two clothing pieces and four accessories. A coat is sold separately.
+318		B04	contents	The Head-to-Toe label made me assume that outer layer came with it. Would I still need to order one?	Yes, order the outer jacket separately if you need it.
+318		B04	contents	Which socks come in this set?	One pair of crew socks comes in the set.
+270		B04	contents	Hadiah Head-to-Toe ni ada topi dengan kot sekali, atau topi sahaja antara dua tu?	Beanie termasuk. Kot dijual berasingan.
+416		B01	colour	I'm buying the Thermal Duo for two brothers. Can we do one charcoal and one navy so I can label their bags?	Yes. The first top stays charcoal and the second can be navy. The set price stays RM89.
+416		B01	colour	Where do I choose the second colour? I only see clothing size.	The current listing has a size selector. Tell staff the second colour before packing.
+312		B01	colour	One navy for work and one charcoal for weekends. Is that mix available in the two-top set?	Staff can pack the second top in navy and the first in charcoal at the listed set price.
+312		B01	colour	Could you put the navy one first instead? We want to know what to request.	The first top remains charcoal. Request navy for the second.
+361		B01	colour	Boleh tukar turtleneck kedua kepada navy dalam Thermal Duo? Yang pertama biar charcoal.	Boleh. Beritahu sebelum pembungkusan. Harga set kekal RM89.
+391		B01	colour	I have two charcoal tops selected automatically. Can the second be the other shade?	Yes, navy is available for the second top. The first remains charcoal.
+410		B01	colour	Can I split the colours in the RM89 Duo, or is navy only for the individual top?	The Duo permits navy as the second top for the same price.
+410		B01	colour	Do I pay a difference for that navy one?	There is no surcharge for that change.
+309	buyer_003	B01	colour	The twins want their own colours. Can Thermal Duo give one of them navy?	Yes. They can have one charcoal and one navy, with navy as the second top.
+369		B01	colour	Kalau ambil set dua helai, boleh satu warna arang satu lagi biru navy?	Ya. Helai pertama charcoal dan helai kedua boleh navy.
+308		B01	colour	I'd like one of each turtleneck shade. Does the set let me switch one after I choose a size?	The second top can be switched to navy before packing. The first stays charcoal.
+303		B01	colour	I can't find a second-colour box for the Duo. Should I tell you I want navy here?	Yes, tell staff before packing so the second top can be navy.
+303		B01	colour	Can the first one stay as pictured?	Yes, the first one stays charcoal.
+262		B01	colour	Two tops for two uniforms. Can one be navy without breaking up the bundle?	Yes. Keep the first charcoal and choose navy for the second at RM89 total.
+415		B01	colour	I like the Duo price but I don't need two charcoal ones. Can I mix them?	Yes, a charcoal first top with a navy second top is allowed.
+271		B01	colour	Dalam gambar kedua-dua charcoal. Kalau nak tukar yang kedua kepada navy kena tambah duit?	Tidak. Pilihan navy untuk helai kedua tiada caj tambahan.
+211		B01	colour	If I ask for a colour swap on the second piece, do I still get two turtlenecks?	Yes. Both are turtlenecks. Only the second top's colour changes.
+211		B01	colour	Navy for the second and charcoal for the first works?	That combination is allowed.
+297		B01	colour	Could my half of the Thermal Duo be navy while my partner keeps charcoal?	Yes, request navy for the second top. The other is charcoal.
+345		B01	colour	Is there a way to have one navy in this set? My cart shows two charcoal by default.	Staff can pack the second one in navy. Put the choice in before packing.
+396		B01	colour	Can I pick different shades for the two turtlenecks without buying them separately?	Yes. In the set you can keep one charcoal and select navy for the second.
+350	buyer_007	B01	colour	Anak pilih navy, saya pilih charcoal. Boleh campur macam tu dalam satu Thermal Duo?	Boleh. Helai pertama charcoal, helai kedua navy, jumlah RM89.
+316		B01	colour	It would be easier to tell the tops apart if one were navy. Is that allowed in the Duo?	Yes, the second turtleneck may be navy at no extra charge.
+316		B01	colour	Is navy an option for both tops together?	The first top stays charcoal. Navy is an option for the second.
+346		B01	colour	The second turtleneck is for a gift. Can I swap that piece to navy before it's packed?	Yes. Record the navy choice with staff before packing.
+377		B01	colour	Do you have to send two of the same shade when someone orders the Thermal Duo?	The default is two charcoal tops. The second may be navy if requested.
+252		B01	colour	Yang mana dalam set boleh tukar warna, yang pertama atau yang kedua?	Yang kedua boleh ditukar daripada charcoal kepada navy. Yang pertama kekal charcoal.
+420		B01	colour	Would selecting navy for top number two change the RM89 bundle price at checkout?	No. The navy second top carries zero surcharge.
+420		B01	colour	Then please confirm the standard first colour.	The first top is charcoal.
+290		B01	colour	We only see one selector for the Duo. Can we have charcoal for one wearer and navy for the other?	Yes. The allowed mix is charcoal first and navy second.
+286		B01	colour	I'd prefer the second of the two brushed tops in navy. Can that be packed in the same set?	Yes, tell staff your second-top choice before packing.
+225		W05	offer	Do you have a set price for one pair of long johns plus two pairs of crew socks? That's my whole weekend list.	The three items are listed separately. One pair of long johns is RM49 and two pairs of crew socks are RM34.
+225		W05	offer	So buying that exact basket today is RM83?	Yes, those quantities total RM83.
+225		W05	ordinary	Okay, how high do those crew socks sit?	They reach the lower calf.
+342		W05	offer	Kalau satu long johns dan dua pasang stoking crew, ada harga pakej untuk ketiga-tiga tu?	Belum ada set begitu. Jumlah harga berasingan ialah RM83.
+248		W05	offer	I'm after a weekend set with one men's thermal bottom and two changes of crew socks. Can I buy that as a bundle?	The shop lists the long johns and crew socks individually. One bottom and two pairs total RM83.
+276		W05	offer	Could you offer the long johns together with two pairs of the RM17 crew socks as one gift?	They are available separately at RM49 for the long johns and RM17 per pair of crew socks.
+325		W05	offer	Is there a bundle price if I buy exactly one thermal long johns and two pairs of crew socks?	At the moment you can add those items separately for RM83.
+325		W05	offer	I meant crew height, not ankle socks. Is there a listed set for that?	There is no listed long-johns and crew-socks set. The crew socks reach the lower calf.
+315	buyer_061	W05	offer	One bottom and enough crew socks for two days. Is there a single listing for that combination?	There is an individual listing for each. Put one long johns and two pairs of crew socks in the basket.
+204		W05	offer	Would you do a deal on a pair of men's long johns with two pairs of ribbed crew socks?	The three items currently sell separately for RM83 altogether.
+272		W05	offer	Saya nak hadiah satu long johns dengan dua pasang crew socks. Ada combo macam ni?	Buat masa ini barang itu dijual berasingan. Satu long johns RM49 dan dua pasang stoking crew RM34.
+417		W05	offer	My trip budget is RM70. Is there a set with the long johns and two pairs of the lower-calf socks?	The separate prices total RM83. The catalog has no set price for those three.
+417		W05	offer	No ankle socks in my list. Could it be two pairs of crew in the same deal?	Your requested combination is one pair of long johns and two pairs of crew socks. They are currently separate items.
+323		W05	offer	Can we order the men's thermal long johns and two crew-sock pairs together for one price?	You can add them separately. The current total for your quantities is RM83.
+349		W05	offer	The set with leggings isn't the one I want. Is there a deal on long johns and two pairs of crew socks instead?	The store has no set for that particular basket. Its individual prices add up to RM83.
+399		W05	offer	I need a twin pack of crew socks and a single pair of long johns. Do you sell all of that in one pack?	Crew socks are sold by the pair and the long johns separately. Two pairs of crew socks plus the long johns total RM83.
+206		W05	offer	Satu seluar long johns dan dua pasang stoking paras betis, boleh beli satu pakej?	Long johns dan crew socks masih dijual berasingan. Jumlahnya RM83.
+268		W05	offer	Do the men's long johns come in a weekend bundle with two pairs of crew socks? I'd like all three.	They do not have a joint listing. You can select one pair of long johns and two pairs of crew socks separately.
+261		W05	offer	I want to send long johns and two pairs of crew socks as a single gift. Is that sold as a set?	Those items are sold separately. The long johns are RM49 and the crew socks RM17 per pair.
+261		W05	offer	If there were a set, I'd want two sock pairs, not two individual socks. What's the separate total?	Two pairs of crew socks cost RM34. Add RM49 for the long johns for RM83 in all.
+242		W05	offer	Could you put together a combo price for one long johns and two pairs of your crew-length socks?	There is no combo price listed for them. The separate total is RM83.
+228		W05	offer	Is one bottom plus two crew-sock pairs eligible for a bundle deal or do I add all three lines myself?	The current catalog sells them individually. Add one long johns and a quantity of two for the crew socks.
+287		W05	offer	Nak cari set bajet untuk satu long johns dan dua pasang crew socks. Ada harga set?	Tiada harga set yang disenaraikan untuk gabungan itu. Harga berasingan berjumlah RM83.
+306		W05	offer	For a two-day trip I want the RM49 long johns and two pairs of RM17 crew socks. Any multi-buy option?	The store lists both products at their individual prices. Your basket totals RM83.
+405	buyer_067	W05	offer	Would the store sell one pair of long johns plus two crew pairs in one pack for under RM75?	The listed basket is RM83. There is no matching set in the catalog.
+405	buyer_067	W05	offer	Can I at least buy both products together at their ordinary prices?	Yes, add one pair of long johns and two pairs of crew socks.
+244		W05	offer	I'm comparing travel gifts. Is there a three-piece bundle with men's long johns and two pairs of crew socks?	There is no such bundle listed. Those pieces can be bought individually.
+327		W05	offer	Kalau ambil long johns sekali dengan dua pasang crew socks, boleh pilih combo terus dalam kedai?	Belum ada pilihan combo itu. Pilih satu long johns dan dua pasang crew socks pada senarai masing-masing.
+411		-	missing	Do you stock a proper pair of ski mittens, with all the fingers together?	We carry touchscreen gloves with separate fingers. Ski mittens are outside our catalog.
+386		-	missing	Ada jual seluar salji untuk budak kecil? Saya cari jenis luar, bukan leggings.	Kami ada leggings dan long johns. Seluar salji kanak-kanak tidak disenaraikan.
+378		-	missing	I need spikes that slip over shoes for icy pavements. Do you sell those?	The shop does not carry slip-on ice grips.
+240		-	missing	My child needs a helmet for lessons on the slopes. Do you have any helmets?	We do not stock ski helmets.
+253		-	missing	Can I buy a replacement drawstring pouch by itself for my old jacket?	The listed down jacket comes with its pouch. A spare pouch is not sold separately here.
+201		-	missing	Looking for a knitted headband that leaves the top of my head open. Anything like that?	Our headwear listing is a knit beanie. We do not list an open-top headband.
+274		-	missing	Ada stoking untuk bayi dalam kedai ini?	Kami ada stoking buku lali, crew dan bawah lutut. Tiada stoking bayi dalam katalog.
+313		-	missing	Do you sell snow gaiters to stop snow getting over the tops of boots?	We do not have snow gaiters in the store.
+313		-	missing	Any separate boot covers I could use for that instead?	Boot covers are outside the catalog as well.
+289		-	missing	I'm trying to replace a lost belt for ski trousers. Is a belt sold here?	There are no ski belts in our catalog.
+353		-	missing	Do you carry a waterproof cover for shoes? I already have warm socks.	We carry thermal socks. Shoe covers are outside the range.
+368		-	missing	I want reusable electric hand warmers with a charging cable. Are those available?	Our hand warmer packs are single use. We do not list electric hand warmers.
+368		-	missing	Could I buy a charger here if I bring my own warmer?	Chargers are outside our catalog too.
+395		-	missing	Is there a beginner snowshoe set I can order before my trip?	We do not sell snowshoes.
+267		-	missing	Saya cari kain penutup telinga yang boleh dipasang pada helmet. Ada aksesori macam itu?	Tiada penutup telinga untuk helmet dalam katalog kami.
+394		-	missing	A windproof face mask with ear loops is on my list. Do you carry that style?	The store lists a fleece neck warmer. A face mask with ear loops is not listed.
+209		-	missing	Is a lined winter skirt available? I want it to go over leggings.	We sell fleece-lined leggings, but there is no winter skirt in the shop.
+354		-	missing	Do you sell travel laundry detergent sachets along with the thermals?	We do not stock detergent sachets.
+265		-	missing	My backpack strap keeps slipping. Do you have a chest strap I can buy separately?	No backpack chest strap is listed in our catalog.
+331		-	missing	Ada jual kasut salji dewasa? Saya sudah ada stoking thermal.	Kasut salji dewasa tidak dijual di kedai ini.
+299	buyer_109	W01	delivery	For the crew top, does delivery to Penang take two days from payment or dispatch?	Allow two to four working days within Peninsular Malaysia after dispatch.
+299	buyer_109	W01	delivery	If I send the same top to a friend in Sabah, would I use the Penang window?	Use the Sabah estimate of five to eight working days from dispatch.
+401		W02	pickup	I chose pickup on the turtleneck. Can I collect it before I get a ready message?	Please wait for the ready message. Collection is in Puchong, Monday to Saturday, noon to 6 pm.
+305		W03	same_day	Can you courier this long top to any address in Selangor today if I pay now?	Same-day courier needs a confirmed Puchong address and staff confirmation before noon.
+336		W04	delivery	The leggings page shows delivery. I'm in Sabah. Is the shorter West Malaysia window the one to use?	For Sabah, allow five to eight working days after dispatch.
+336		W04	delivery	Does Sunday count towards those delivery days?	The estimate is in working days after dispatch.
+343		W05	pickup	If I order the long johns now, can someone collect them on Sunday?	Collection is Monday to Saturday in Puchong, from noon to 6 pm, after the ready message.
+298		W06	pickup	Boleh ambil stoking ini di Puchong pukul sebelas pagi bila dah dapat mesej?	Masa pengambilan ialah 12 tengah hari hingga 6 petang, Isnin hingga Sabtu, selepas mesej siap.
+224		W07	delivery	Crew socks to Johor. Is the two-to-four-day estimate counted from checkout?	Count the two to four working days from dispatch.
+249		W08	same_day	I'm ordering knee socks for tonight. Does clicking courier automatically book same-day delivery?	Same-day needs a confirmed Puchong address and confirmation from staff before noon.
+418		W09	delivery	I'm sending the beanie to Miri. Should I use the two-to-four-day delivery estimate?	For Sarawak, the estimate is five to eight working days after dispatch.
+418		W09	delivery	So it starts when the parcel is sent rather than when I submit the order?	Yes, from dispatch.
+418		W09	pickup	My sister could also collect it for the trip. What time does collection end on Saturdays?	Saturday collection in Puchong ends at 6 pm, after the ready message.
+393		W10	pickup	Can I pick up the gloves around 7 pm if I already have the ready message?	The collection window ends at 6 pm. It opens at noon from Monday to Saturday.
+348		W11	delivery	Penghantaran neck warmer ke Kuantan kira dari hari bayar ke?	Kira dari tarikh penghantaran keluar. Anggaran untuk Semenanjung ialah dua hingga empat hari bekerja.
+324		W12	same_day	If I need the warmer box in Puchong this afternoon, does ordering before noon guarantee it?	Staff must confirm before noon and the Puchong address must be confirmed.
+222		W13	pickup	The fleece jacket order says pickup. Can I come by as soon as payment goes through?	Wait for the ready message. Pickup is in Puchong, noon to 6 pm, Monday to Saturday.
+222		W13	pickup	Would 4 pm on a Saturday be inside those hours?	Yes, after you receive the ready message.
+216	buyer_131	W14	delivery	Jaket ke Sabah tu ambil masa berapa hari selepas dihantar? Saya nampak dua anggaran.	Anggaran ke Sabah ialah lima hingga lapan hari bekerja selepas penghantaran keluar.
+370		B01	delivery	I see a delivery range for the Duo but the gift is going to Kuching. Do the shorter dates apply?	For Kuching in Sarawak, allow five to eight working days after dispatch.
+330		B02	pickup	Saya pilih ambil sendiri untuk Legs Warm Set. Boleh datang awal pagi Sabtu?	Pengambilan Sabtu bermula 12 tengah hari hingga 6 petang, selepas mesej siap.
+413		B03	delivery	How should I read the delivery window on the Layer Duo when the recipient is in Melaka?	Allow two to four working days after dispatch for Melaka.
+293		B04	same_day	I'm collecting gifts from different shops. Is same-day courier for this set automatic if I'm nearby?	It needs a confirmed Puchong address and staff confirmation before noon.
+367		W10	delivery	Are the days for delivery to Kota Kinabalu calendar days from when I pay for the gloves?	The estimate is five to eight working days after dispatch for Sabah.
+390		W01	ordinary	Is the drawstring bag for the crew top already included in RM39?	Yes. The Thermal Crew Top packs into its own drawstring bag and costs RM39.
+364		W01	ordinary	Kalau saya ambil dua crew top pada harga biasa, jumlah RM78 betul?	Betul. Dua helai pada RM39 setiap satu berjumlah RM78.
+247		W01	ordinary	Which letters can I choose in the crew top's clothing dropdown?	The listed clothing sizes are S, M, L and XL.
+328		W01	ordinary	Has the crew got flat seams like the one in the picture?	Yes, the crew has flat seams.
+328		W01	ordinary	Is the bag in the crew listing something I have to order separately?	The top packs into its own drawstring bag. It comes with the top.
+237		W01	ordinary	I have RM40 budgeted for a single crew top. What's the listed amount?	One Thermal Crew Top costs RM39.
+237		W01	ordinary	Would a second one bring that to RM78 before delivery?	Yes. Two tops at their listed prices total RM78.
+238		W02	ordinary	For a single Thermal Turtleneck, which blue shade is listed?	The blue option is navy. Charcoal is the other listed colour.
+382		W02	ordinary	Does the high-neck top have the brushed surface on the inside?	Yes, the turtleneck is brushed inside.
+382		W02	ordinary	Thank you. Can I select navy for the individual turtleneck?	Yes, the standalone turtleneck has a navy option.
+255		W02	ordinary	Boleh pilih M untuk turtleneck individu?	Boleh. Saiz M disenaraikan untuk turtleneck individu.
+421		W02	ordinary	What's the cost of one standalone turtleneck for my dad?	The individual turtleneck costs RM55.
+223		W02	ordinary	I just want charcoal. Does the individual top have a charcoal button?	Yes, charcoal is a listed colour for the individual turtleneck.
+223		W02	ordinary	And can I choose XL on that listing?	Yes, XL is among the listed sizes.
+406		W03	ordinary	Do the thumb holes come on the long top with the narrow sleeves?	Yes. The Long Thermal Top has narrow sleeves with thumb holes.
+359	buyer_101	W03	ordinary	Does that longer thermal end around the hip?	Yes, it is hip length.
+215		W03	ordinary	Long Thermal Top harga RM59 untuk satu helai kan?	Ya, harga satu helai ialah RM59.
+300		W03	ordinary	I'm checking my receipt in advance. Two long tops at the listed amount would cost how much?	Two at RM59 each total RM118.
+311		W03	ordinary	Is XL one of the available choices for the long-sleeved thermal with thumb holes?	Yes. S, M, L and XL are listed.
+210		W04	ordinary	The leggings in my cart are footless, right?	Yes, the fleece-lined leggings are footless.
+403		W04	ordinary	If I pick two fleece leggings, how much is the clothing subtotal?	One pair costs RM49, so two total RM98.
+279		W04	ordinary	Do the stretch leggings reach all the way to the ankles?	They are full length and footless.
+320		W04	ordinary	Leggings tu ada lapisan bulu fleece di bahagian dalam?	Ya, ada lapisan fleece di dalam.
+398		W04	ordinary	Can I choose S on the leggings listing for my order?	Yes, S is one of the listed choices.
+398		W04	ordinary	I'm writing down the price for that one pair as RM49. Correct?	Yes, one pair is RM49.
+398		W04	ordinary	If the other person chooses L instead, is the price still the same?	Yes. Both sizes are listed at the same price.
+301		W05	ordinary	Does the men's bottom have cuffs at the ankles, as shown?	Yes, the long johns have cuffed ankles.
+258		W05	ordinary	Seluar long johns lelaki ni sepasang sahaja kalau tekan kuantiti satu?	Ya, kuantiti satu ialah sepasang long johns.
+344		W05	ordinary	My packing sheet has RM49 beside the men's bottoms. Is that the individual price?	Yes, one pair of the men's thermal long johns is RM49.
+344		W05	ordinary	And these are the ones with the fly opening?	Yes, the men’s thermal long johns have a fly opening.
+385		W05	ordinary	Will I see an L option on the long johns order page?	Yes, L is one of the clothing choices.
+372		W05	ordinary	The fly opening is on the long johns, correct? I'm checking I've selected the right item.	Yes, the men's thermal long johns have a fly opening.
+202		W06	ordinary	How many pairs arrive if I add three units of the ankle socks?	Three units give three pairs. Each unit is one pair.
+333		W06	ordinary	RM45 cukup untuk tiga pasang stoking buku lali sebelum caj penghantaran?	Ya, tiga pasang pada RM15 sepasang berjumlah RM45.
+218		W06	ordinary	Are these the ankle-height ones rather than the lower-calf socks?	Yes. The ankle socks sit at the ankle.
+257		W06	ordinary	My list says one pair at RM15. Is that the W06 item?	Yes, W06 is the RM15 Thermal Ankle Socks listing.
+366		W06	ordinary	I only need socks up to the ankle for these shoes. Which height does this item give me?	This pair is ankle height.
+366		W06	ordinary	One unit will give me a left and a right sock?	Yes, one unit supplies one pair.
+283		W07	ordinary	Is the ribbed sock at RM17 crew length?	Yes, that is the crew sock. It reaches the lower calf.
+230		W07	ordinary	Three individual pairs of crew socks will come to RM51, right?	Yes. Three pairs at RM17 each total RM51.
+288		W07	ordinary	Stoking crew ni satu pasang bagi setiap unit dalam bakul?	Ya, satu unit ialah sepasang stoking crew.
+307		W07	ordinary	If I pick crew length, where will the ribbed cuff sit?	The crew socks reach the lower calf.
+321		W07	ordinary	Would quantity four cover four people if each needs one pair?	Yes, four units give four pairs of crew socks.
+347		W08	ordinary	Is RM20 the price of the below-knee length on your list?	Yes, the Thermal Knee-High Socks are RM20 per pair.
+233		W08	ordinary	The long sock stops below the knee, correct? I don't want it over the knee.	Correct, this sock finishes below the knee.
+277		W08	ordinary	Berapa pasang saya dapat jika ambil dua unit stoking paras lutut?	Dua unit ialah dua pasang.
+362		W08	ordinary	Can I budget RM60 for three pairs of these knee-highs?	Yes, three pairs at RM20 each total RM60.
+362		W08	ordinary	One of us wants a shorter pair. Where do the crew socks stop?	The crew socks reach the lower calf. The knee-highs finish below the knee.
+363		W08	ordinary	Is the W08 listing for a matching pair or a single sock?	It is for one pair.
+291		W09	ordinary	Can I unfold the cuff of the knit hat when I pull it down?	Yes. The beanie has a foldable ribbed cuff.
+269		W09	ordinary	Ia saiz dewasa yang boleh regang kan, topi knit ni?	Ya, beanie itu satu saiz dewasa yang boleh regang.
+263		W09	ordinary	How many beanies would RM87 buy at the displayed price?	Three, at RM29 per beanie.
+285		W09	ordinary	My friend mentioned a ribbed brim. Is that on the beanie sold for RM29?	Yes, the beanie has a ribbed cuff and costs RM29.
+217		W09	ordinary	Is there just the one adult size on the knit hat listing?	Yes, it comes in one stretch size for adults.
+217		W09	ordinary	Then I don't need to select a letter size for it?	Correct. There is no letter-size choice on the beanie.
+227		W10	ordinary	Will the index finger and thumb work on my phone with these gloves?	Those are the two conductive fingertips on the touchscreen gloves.
+227		W10	ordinary	If I tap with my ring finger instead, is that tip listed as conductive?	Only the thumb and index fingertips are listed as conductive.
+266		W10	ordinary	Kalau beli sarung tangan untuk dua orang, RM70 jumlah barang sahaja?	Ya, dua pasang pada RM35 setiap satu ialah RM70.
+357		W10	ordinary	I use my little finger to scroll. Which fingers are listed as conductive?	The listed conductive tips are the thumb and index finger.
+239		W10	ordinary	Are the RM35 ones the knit phone gloves in the photo?	Yes, those are the knit touchscreen gloves.
+334	buyer_137	W10	ordinary	I wrote 'gloves 35' in my trip list. Is that the amount for a pair?	Yes, the listed price for the gloves is RM35.
+375		W11	ordinary	Can the pull-on neck tube be tightened at the top?	Yes. The fleece neck warmer has a drawcord at the top.
+226		W11	ordinary	What is the neck warmer made from? I'm checking the fibre on my shopping list.	Its material is polyester fleece.
+219		W11	ordinary	Jika satu neck warmer RM25, dua untuk keluarga jadi RM50?	Ya, dua unit berjumlah RM50.
+412		W11	ordinary	Does the drawcord belong to the fleece neck tube or to the knit hat?	The drawcord is at the top of the fleece neck warmer.
+236		W11	ordinary	Can I buy one fleece tube for RM25 even if I only need that accessory?	Yes, the neck warmer is sold individually for RM25.
+236		W11	ordinary	That is the pull-on style with the top cord, yes?	Yes, the fleece tube has a drawcord at the top.
+341		W12	ordinary	How many individually wrapped pairs should I expect in a single warmer box?	There are ten individually wrapped pairs in a box.
+341		W12	ordinary	So I can give out a pair to each of ten friends?	Yes, one box has ten pairs.
+419		W12	ordinary	Are the pocket warmers meant for one use each?	Yes, the pocket warmers are single use.
+340		W12	ordinary	Satu kotak hand warmer RM22. Kalau dua kotak, jumlah RM44?	Betul, dua kotak pada harga senarai ialah RM44.
+310		W12	ordinary	If I keep nine pairs wrapped and take one out, does that use just one pair from the box?	Yes, the ten pairs are wrapped separately.
+352		W12	ordinary	I need twenty pairs of the single-use warmers. How many boxes does that mean?	Two boxes. Each box contains ten pairs.
+264		W13	ordinary	Are the two hand pockets on the front of the fleece jacket?	The fleece jacket has two hand pockets.
+213		W13	ordinary	Does the fleece have a zip running all the way down?	Yes, the fleece jacket is a zip-through design.
+212		W13	ordinary	Berapa harga sehelai jaket fleece dalam katalog?	Harga jaket fleece ialah RM129.
+351		W13	ordinary	My washing machine has a cold cycle. Is that the listed care for the fleece jacket?	Yes, follow the cold machine-wash instructions.
+351		W13	ordinary	I'm checking that for the RM129 fleece, not the down one. Correct?	Correct, those instructions are for the fleece jacket.
+282		W13	ordinary	Is the fleece sold in XL as well as L?	Yes. Both L and XL are listed for the fleece jacket.
+392		W14	ordinary	Does the packable down jacket have a separate little bag in the parcel?	Yes, its packing pouch comes with the jacket.
+392		W14	ordinary	Is the RM289 item the outer jacket I would put in that pouch?	Yes, the packable down jacket is the outer layer, priced at RM289.
+273		W14	ordinary	Is the jacket for RM289 the quilted outer one?	Yes, RM289 is the listed price of the packable down outer jacket.
+381		W14	ordinary	Ada pilihan S pada senarai jaket down?	Ya, saiz S disenaraikan.
+380		W14	ordinary	I'm ordering two down jackets. Is the catalog subtotal RM578?	Yes, two jackets at RM289 each total RM578.
+337		W14	ordinary	Is that a pouch for packing the whole jacket or a pocket detail in the picture?	The down jacket comes with its own packing pouch.
+356	buyer_104	B01	ordinary	I want the standard two charcoal tops just as pictured. What's the total price for the set?	The standard Thermal Duo costs RM89.
+295		B01	ordinary	Can I select M on the RM89 Thermal Duo page?	Yes, M is one of this set's clothing sizes.
+220		B01	ordinary	Harga yang dipaparkan untuk satu Thermal Duo RM89 betul?	Ya, RM89 untuk satu set.
+422		B01	ordinary	My shopping list says two Thermal Duo sets. Would the catalog subtotal be RM178?	Yes, two sets cost RM178.
+387		B01	ordinary	Which letter choices appear in the Thermal Duo size dropdown?	S, M, L and XL are listed.
+232		B02	ordinary	I see ankle socks in the Legs Warm Set listing. Do they sit at ankle height like W06?	Yes, they are ankle-height socks.
+232		B02	ordinary	Are the leggings that come in the same set footless?	Yes, the set includes footless leggings.
+397		B02	ordinary	Is RM69 the listed price for one Legs Warm Set?	Yes, one set is RM69.
+409		B02	ordinary	Leggings dalam Legs Warm Set tu jenis tidak menutup kaki kan?	Ya, leggings itu jenis tanpa tapak kaki.
+402		B02	ordinary	Can I choose XL for the clothing in the Legs Warm Set?	Yes, XL is available in the size selector.
+335	buyer_264	B02	ordinary	Two Legs Warm Sets will come to RM138 at the displayed price, right?	Yes, two sets at RM69 each total RM138.
+374		B03	ordinary	The Layer Duo listing shows a crew and a turtleneck. Which one is the Light grade?	The crew top is Light. The turtleneck is Warm grade.
+389		B03	ordinary	I only need the price for the Layer Duo for my spreadsheet. Is it RM79?	Yes, one Layer Duo costs RM79.
+203		B03	ordinary	Dalam Layer Duo, yang gred Warm tu jenis turtleneck?	Betul. Turtleneck itu gred Warm, manakala crew gred Light.
+254		B03	ordinary	Is S available in the Layer Duo's size list?	Yes, S is among the listed clothing sizes.
+304		B03	ordinary	We need a Layer Duo for each adult. How much for two at the catalog price?	Two at RM79 each total RM158.
+322		B04	ordinary	Is the RM199 price for the Head-to-Toe set the same when I select size M?	Yes, M is listed with no size surcharge.
+260	buyer_108	B04	ordinary	Boleh pilih saiz L pada halaman Head-to-Toe untuk pakaian?	Boleh, L ada dalam pilihan saiz pakaian.
+251		B04	ordinary	I wrote RM199 on the gift card envelope. Is that today's listed set price?	Yes, one Head-to-Toe Winter Set is listed at RM199.
+251		B04	ordinary	My gift recipient wears M. Can I pick that on the set listing?	Yes. M is one of the clothing size options for the set.
+355		B04	ordinary	I'd like two gift bags of the Head-to-Toe set for different people. How much would two sets cost?	Two at RM199 each total RM398.
+250		B04	ordinary	Can I select XL for the clothing when I place the set order?	Yes, XL is listed in the clothing size selector.
+284	buyer_406	W06	ordinary	I'm splitting ankle socks among four people. Would four separate pairs cost RM60 in total?	Yes, four at RM15 a pair total RM60.
+207		W10	ordinary	My phone unlocks with a swipe. Is the glove's index fingertip one of the conductive ones?	Yes, the index fingertip and thumb are conductive.
+256		W14	ordinary	Untuk bawa dalam beg perjalanan, pouch jaket down tu memang dibekalkan bersama?	Ya, jaket down itu datang dengan pouch sendiri.
+256		W14	ordinary	Saiz L pun ada pada halaman jaket tu?	Ya, L ialah salah satu pilihan saiz jaket.

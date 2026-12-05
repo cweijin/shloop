@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import random
+import shutil
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from itertools import chain
@@ -11,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "packs/winter_demo"
 TRUTH = ROOT / "_truth/winter_demo"
+PACK_NAMES = ("winter_demo", "winter_expanded")
 TOPICS = {
     "warmth": "product_description_misleading", "contents": "product_name_misleading",
     "colour": "bundle_swap", "offer": "bundle_offer", "delivery": "policy_misleading",
@@ -27,15 +29,17 @@ def write_json(path, records):
     path.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def dialogues(filename):
+def dialogues(filename, directory=TRUTH):
     threads = defaultdict(list)
-    with (TRUTH / filename).open(encoding="utf-8", newline="") as source:
+    with (directory / filename).open(encoding="utf-8", newline="") as source:
         for row in csv.DictReader(source, delimiter="\t"):
             threads[row["thread"]].append(row)
     return threads
 
 
 def visits(rng, threads, start, days, count):
+    if len(threads) > count:
+        raise ValueError("Each conversation needs its own visit")
     # Shop visits start between 09:00 and 21:00 MYT.
     starts = sorted(start + timedelta(days=rng.randrange(days), seconds=rng.randrange(12 * 3600))
                     for _ in range(count))
@@ -45,7 +49,26 @@ def visits(rng, threads, start, days, count):
         yield thread, threads[thread] if thread else [], now
 
 
-def build(seed, output_root):
+def additional_visits(rng, november):
+    threads = dialogues("additional-dialogues.tsv", ROOT / "_truth/winter_expanded")
+    windows = {"general": {}, "page": {}, "bundle": {}}
+    for thread, turns in threads.items():
+        case = turns[0]["case"]
+        if case in {"warmth", "contents", "colour"}:
+            window = "page"
+        elif case == "offer":
+            window = "bundle"
+        else:
+            window = "general"
+        windows[window][thread] = turns
+    yield from visits(rng, windows["general"], november, 30, 1300)
+    yield from visits(rng, windows["page"], november + timedelta(days=15), 15, 544)
+    yield from visits(rng, windows["bundle"], november + timedelta(days=25), 5, 140)
+
+
+def build(seed, output_root, pack_name="winter_demo"):
+    if pack_name not in PACK_NAMES:
+        raise ValueError(f"Unknown winter pack: {pack_name}")
     rng = random.Random(seed)
     products = json.loads((PACK / "products.json").read_text())
     start = datetime(2026, 11, 16, 1, tzinfo=timezone.utc)
@@ -53,7 +76,10 @@ def build(seed, output_root):
     follow_on = visits(rng, dialogues("bundle-demand.tsv"), start + timedelta(days=14), 1, 32)
     # Generate the backfill last to preserve published IDs and random draws.
     early = visits(rng, dialogues("early-november.tsv"), start - timedelta(days=15), 15, 480)
-    write_observations(rng, chain(baseline, follow_on, early), products, output_root, "winter_demo")
+    feed = chain(baseline, follow_on, early)
+    if pack_name == "winter_expanded":
+        feed = chain(feed, additional_visits(rng, start - timedelta(days=15)))
+    write_observations(rng, feed, products, output_root, pack_name)
 
 
 def write_observations(rng, feed, products, output_root, pack_name, id_prefix="", *, browse_weights=None):
@@ -125,6 +151,9 @@ def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""
     truth_out = output_root / "_truth" / pack_name
     for directory in (pack_out, replay_out, truth_out):
         directory.mkdir(parents=True, exist_ok=True)
+    if pack_name == "winter_expanded":
+        for filename in ("products.json", "policies.json", "rules.json", "store.json"):
+            shutil.copyfile(PACK / filename, pack_out / filename)
     write_json(pack_out / "messages.json", sorted(messages, key=lambda m: (m["at"], m["id"])))
     write_json(replay_out / "enquiries.json", sorted(enquiries, key=lambda e: e["id"]))
     write_json(truth_out / "labels.json", sorted(labels, key=lambda label: label["messageId"]))
@@ -136,7 +165,8 @@ def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--pack", choices=PACK_NAMES, default="winter_demo")
     parser.add_argument("--output-root", type=Path, default=ROOT,
                         help="Destination data directory for generated observations")
     args = parser.parse_args()
-    build(args.seed, args.output_root)
+    build(args.seed, args.output_root, args.pack)

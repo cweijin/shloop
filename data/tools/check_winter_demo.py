@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from build_winter_demo import ROOT, build
+from build_winter_demo import PACK_NAMES, ROOT, build
 from replay_winter_bundle import run as replay_bundle
 from replay_winter_offer import run as replay_offer
 
@@ -27,10 +27,32 @@ def chronological(rows, name):
     check(times == sorted(times), f"{name} out of order")
 
 
-def validate(root):
-    pack = root / "packs/winter_demo"
-    replay = root / "replay/winter_demo"
-    truth = root / "_truth/winter_demo"
+def check_expansion(root, messages, enquiries, labels, events):
+    # The small replay is a published regression fixture. Its records retain their
+    # full contents, including IDs, timestamps, text and customer/session links.
+    for path, field, expanded in [
+            ("packs/winter_demo/messages.json", "id", messages),
+            ("replay/winter_demo/enquiries.json", "id", enquiries),
+            ("_truth/winter_demo/labels.json", "messageId", labels),
+            ("replay/winter_demo/events.jsonl", "id", events)]:
+        raw = (root / path).read_text()
+        rows = [json.loads(line) for line in raw.splitlines()] if path.endswith(".jsonl") else json.loads(raw)
+        check(all(expanded.get(row[field]) == row for row in rows), f"Published records changed: {path}")
+
+    published = json.loads((root / "replay/winter_demo/enquiries.json").read_text())
+    base_openers = {enquiry["turns"][0]["text"] for enquiry in published}
+    added = set(enquiries) - {enquiry["id"] for enquiry in published}
+    added_openers = {enquiries[key]["turns"][0]["text"] for key in added}
+    check(len(added) == len(added_openers) == 222 and added_openers.isdisjoint(base_openers),
+          "Expected 222 new conversations with distinct opening questions")
+
+
+def validate(root, pack_name="winter_demo"):
+    pack = root / "packs" / pack_name
+    replay = root / "replay" / pack_name
+    truth = root / "_truth" / pack_name
+    shared_tasks = root / "_truth/winter_demo"
+    expanded = pack_name == "winter_expanded"
     products = index(json.loads((pack / "products.json").read_text()), "id")
     index([p["facts"] for p in products.values()], "sku")
     rules = json.loads((pack / "rules.json").read_text())
@@ -49,6 +71,8 @@ def validate(root):
     labels = index(json.loads((truth / "labels.json").read_text()), "messageId")
     enquiries = index(json.loads((replay / "enquiries.json").read_text()), "id")
     events = index([json.loads(line) for line in (replay / "events.jsonl").read_text().splitlines()], "id")
+    if expanded:
+        check_expansion(root, messages, enquiries, labels, events)
     chronological(messages.values(), "Messages")
     chronological(events.values(), "Events")
     check(set(labels) == set(messages), "Labels must cover each message once")
@@ -64,8 +88,10 @@ def validate(root):
     visit_days = Counter(datetime.fromisoformat(rows[0]["at"].replace("Z", "+00:00")).astimezone(malaysia).date()
                          for rows in sessions.values())
     check(set(visit_days) == {date(2026, 11, day) for day in range(1, 31)}, "Visits on all 30 November dates")
-    check(sum(n for day, n in visit_days.items() if day.day <= 15) == 480 and len(sessions) == 992,
-          "Visit counts by generation window")
+    if not expanded:
+        check(sum(n for day, n in visit_days.items() if day.day <= 15) == 480, "Early November visits")
+    target_size = (333, 2976) if expanded else (111, 992)
+    check((len(enquiries), len(sessions)) == target_size, "Conversation and visit totals")
     for sid, rows in sessions.items():
         kinds = [r["type"] for r in rows]
         check(kinds[0] == "view" and kinds[-1] in ("buy", "leave"), f"Incomplete session {sid}")
@@ -101,19 +127,20 @@ def validate(root):
     repeat = [messages[k] for k, l in labels.items() if l["case"] == "pickup_repeat"]
     check(len(repeat) == 5 and len({m["customerId"] for m in repeat}) == 1, "Repeated-buyer control")
     missing = [l for l in labels.values() if l["case"] == "missing"]
-    check(len(missing) == 9 and all(l["topic"] == "none" and l["productId"] is None for l in missing),
+    check(len(missing) == (29 if expanded else 9) and all(l["topic"] == "none" and l["productId"] is None for l in missing),
           "Missing-item demand control")
     offer = [messages[mid] for mid, label in labels.items()
              if (label["productId"], label["topic"]) == ("thermal_long_johns", "bundle_offer")]
-    check((len(offer), len({m["enquiryId"] for m in offer}), len({m["customerId"] for m in offer})) == (9, 8, 7),
+    expected_offer = (36, 30, 27) if expanded else (9, 8, 7)
+    check((len(offer), len({m["enquiryId"] for m in offer}), len({m["customerId"] for m in offer})) == expected_offer,
           "New-bundle evidence must count distinct buyers across enquiries and follow-ups")
     returning = {enquiries[m["enquiryId"]]["sessionId"] for m in offer if m["customerId"] == "buyer_063"}
     check(len(returning) == 2, "Expected a returning buyer in two visits")
-    heldout = json.loads((truth / "heldout.json").read_text())
-    offer_tasks = json.loads((truth / "offer-tasks.json").read_text())
+    heldout = json.loads((shared_tasks / "heldout.json").read_text())
+    offer_tasks = json.loads((shared_tasks / "offer-tasks.json").read_text())
     all_tasks = heldout["editorialTasks"] + heldout["bundleTasks"] + offer_tasks
     index(all_tasks, "id")
-    offer_results = replay_offer(json.loads((truth / "new-bundle.json").read_text()), root)
+    offer_results = replay_offer(json.loads((shared_tasks / "new-bundle.json").read_text()), root)
     expected_buys = {"baseline": {"test_11", "test_14", "test_15"},
                      "candidate": {"test_11", "test_12", "test_14", "test_15", "test_16"}}
     for arm, rows in offer_results.items():
@@ -131,11 +158,12 @@ def validate(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--pack", choices=PACK_NAMES, default="winter_demo")
     args = parser.parse_args()
-    summary = validate(ROOT)
+    summary = validate(ROOT, args.pack)
     with TemporaryDirectory() as temp:
         rebuilt = Path(temp)
-        build(args.seed, rebuilt)
+        build(args.seed, rebuilt, args.pack)
         for path in rebuilt.rglob("*"):
             if path.is_file():
                 relative = path.relative_to(rebuilt)
