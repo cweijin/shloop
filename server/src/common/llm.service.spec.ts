@@ -1,3 +1,7 @@
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { EngineFailure } from './engine-runner.js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { TOPICS } from '../contracts/index.js';
 import { runCodexJson } from './codex-harness.js';
@@ -11,6 +15,8 @@ const payload = (productId: string | null, catalog = [{ id: 'top', name: 'Crew t
 const fetcher = vi.fn<typeof fetch>();
 beforeEach(() => {
   for (const name of ['OPENAI_API_KEY', 'OPENAI_BASE_URL', 'LLM_API_KEY', 'LLM_BASE_URL', 'LLM_MODEL']) vi.stubEnv(name, '');
+  vi.stubEnv('SHLOOP_LLM_MODE', 'auto');
+  vi.stubEnv('SHLOOP_ASTRA_TIMEOUT_MS', undefined);
   fetcher.mockReset();
   fetcher.mockRejectedValue(new Error('Unexpected request'));
   codex.mockReset();
@@ -68,9 +74,10 @@ it('keeps generic custom-provider calls separate from explicitly routed Codex ca
   const model = new LlmService();
   expect(model.agentRoutes).toBe(true);
   expect(model.enabled).toBe(true);
-  codex.mockResolvedValueOnce({ index: 1 }).mockRejectedValueOnce(new Error('Codex request failed'));
+  codex.mockResolvedValueOnce({ index: 1 }).mockRejectedValueOnce(new EngineFailure('unavailable', 'Codex request failed'))
+    .mockRejectedValueOnce(new EngineFailure('unavailable', 'Codex request failed'));
   await expect(model.json('plan', '{}', { route: 'codex', schema })).resolves.toEqual({ index: 1 });
-  expect(codex).toHaveBeenCalledWith('hosted-unit', 'plan', '{}', schema);
+  expect(codex).toHaveBeenCalledWith('hosted-unit', 'plan', '{}', schema, 45_000);
   await expect(model.json('plan', '{}', { route: 'codex', schema })).rejects.toThrow('Codex request failed');
   await expect(model.json('plan', '{}', { route: 'codex' })).rejects.toThrow('output schema');
   expect(fetcher).not.toHaveBeenCalled();
@@ -109,4 +116,76 @@ it('reports capability by credential and never sends an explicit route to the le
   await expect(model.json('tag', payload(null), { route: 'decisions' })).rejects.toThrow('OPENAI_API_KEY');
   expect(fetcher).not.toHaveBeenCalled();
   expect(codex).not.toHaveBeenCalled();
+});
+
+it('off disables generic, hosted and direct calls even with both credentials', async () => {
+  vi.stubEnv('SHLOOP_LLM_MODE', 'off');
+  vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
+  vi.stubEnv('LLM_API_KEY', 'generic-unit');
+  vi.stubEnv('LLM_MODEL', 'legacy');
+  const model = new LlmService();
+  expect(model.enabled).toBe(false);
+  expect(model.agentRoutes).toBe(false);
+  await expect(model.chat('chat', 'user')).rejects.toMatchObject({ code: 'disabled' });
+  await expect(model.json('tag', payload('top'), { route: 'decisions' })).rejects.toMatchObject({ code: 'disabled' });
+  await expect(model.json('plan', 'user', { route: 'codex', schema })).rejects.toMatchObject({ code: 'disabled' });
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(codex).not.toHaveBeenCalled();
+});
+
+it('required preflights the key and an executable file and routes unhinted calls through Astra', async () => {
+  vi.stubEnv('SHLOOP_LLM_MODE', 'required');
+  vi.stubEnv('LLM_API_KEY', 'legacy-credential');
+  vi.stubEnv('LLM_MODEL', 'legacy-model');
+  const path = mkdtempSync(join(tmpdir(), 'shloop-preflight-'));
+  const binary = join(path, process.platform === 'win32' ? 'codex.exe' : 'codex');
+  vi.stubEnv('PATH', path);
+  try {
+    expect(() => new LlmService()).toThrow('OPENAI_API_KEY');
+    vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
+    expect(() => new LlmService()).toThrow('executable');
+    writeFileSync(binary, '');
+    if (process.platform !== 'win32') {
+      chmodSync(binary, 0o600);
+      expect(() => new LlmService()).toThrow('executable');
+      chmodSync(binary, 0o700);
+    }
+    vi.stubEnv('SHLOOP_ASTRA_TIMEOUT_MS', '800');
+    const model = new LlmService();
+    expect(model.mode).toBe('required');
+    expect(model.diagnostics().preflight).toEqual({ mode: 'required', keyAvailable: true, codexAvailable: true,
+      decisionsTimeoutMs: 30_000, astraTimeoutMs: 800 });
+    codex.mockResolvedValueOnce({ text: 'ok' });
+    await expect(model.chat('stage', 'input')).resolves.toBe('ok');
+    expect(codex.mock.calls[0][4]).toBe(800);
+    expect(fetcher).not.toHaveBeenCalled();
+  } finally { rmSync(path, { recursive: true, force: true }); }
+});
+
+it('retries transient Decisions errors once, counts outcomes and never exposes upstream input or credentials', async () => {
+  vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
+  const model = new LlmService();
+  const sensitive = 'private upstream prompt hosted-unit';
+  const outage = () => Response.json({ error: { message: sensitive } }, { status: 503 });
+  fetcher.mockResolvedValueOnce(outage()).mockResolvedValueOnce(outage());
+  const failure = await model.json('secret prompt', payload('top'), { route: 'decisions' }).catch(error => error);
+  expect(failure).toMatchObject({ message: 'Model service unavailable', code: 'unavailable' });
+  expect(failure).not.toHaveProperty('cause');
+  const diagnostics = model.diagnostics();
+  expect(diagnostics.routes.decisions).toMatchObject({ model: 'gpt-6-luna', calls: 1, attempts: 2, retries: 1,
+    succeeded: 0, failed: 1, lastFailure: { code: 'unavailable' }, latencyMs: { samples: 1, p50: expect.any(Number), p95: expect.any(Number) } });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(JSON.stringify(diagnostics)).not.toMatch(/hosted-unit|secret prompt|private upstream|Is it warm/);
+  expect(codex).not.toHaveBeenCalled();
+});
+
+it('recovers from one transient Astra failure and does not retry invalid output', async () => {
+  vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
+  const model = new LlmService();
+  codex.mockRejectedValueOnce(new EngineFailure('timeout', 'Codex request timed out')).mockResolvedValueOnce({ index: 2 })
+    .mockResolvedValueOnce({ text: 'invalid input that must stay private' });
+  await expect(model.json('plan', '{}', { route: 'codex', schema })).resolves.toEqual({ index: 2 });
+  await expect(model.json('judge', 'user')).rejects.toMatchObject({ code: 'invalid_response', message: 'Codex returned invalid JSON text' });
+  expect(model.diagnostics().routes.codex).toMatchObject({ calls: 2, attempts: 3, retries: 1, succeeded: 1, failed: 1,
+    latencyMs: { samples: 2 }, lastFailure: { code: 'invalid_response' } });
 });

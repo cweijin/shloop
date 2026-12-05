@@ -60,8 +60,14 @@ describe(runCodexJson.name, () => {
     await expect(runCodexJson(key, 'decide', 'input', schema)).rejects.toThrow(expected);
   });
 
-  it('terminates a stalled CLI and removes its directories', async () => {
-    await binary(`const fs = require('node:fs'); fs.writeFileSync(${JSON.stringify(marker)}, require('node:path').dirname(process.cwd())); setInterval(() => {}, 60000);`);
+  it('terminates a stalled CLI process group and removes its directories', async () => {
+    await binary(`
+      const fs = require('node:fs');
+      // A descendant holding stdout open keeps the request pending if only the launcher is killed.
+      require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 60000)'], { stdio: ['ignore', 1, 2] });
+      fs.writeFileSync(${JSON.stringify(marker)}, require('node:path').dirname(process.cwd()));
+      setInterval(() => {}, 60000);
+    `);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const done = expect(runCodexJson(key, 'decide', 'input', schema)).rejects.toThrow('Codex request timed out');
     let cwd: string | undefined;
@@ -70,7 +76,7 @@ describe(runCodexJson.name, () => {
       catch { await sleep(10); }
     }
     expect(cwd).toBeTruthy();
-    await vi.advanceTimersByTimeAsync(180000);
+    await vi.advanceTimersByTimeAsync(45_000);
     await done;
     await expect(access(cwd!)).rejects.toThrow();
   });
