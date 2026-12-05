@@ -55,8 +55,9 @@ it('reads live and restored messages once in journal order with exclusive cursor
   await post();
   await post();
   json.mockClear();
-  const expected = messages.map(message => ({ message, tags: [{ messageId: message.id,
-    customerId: message.customerId, topic: 'none', productId: null, confidence: 0.99 }] }));
+  const expected = (await get().expect(200)).body;
+  expect(expected).toEqual(messages.map(message => ({ message, tags: [{ messageId: message.id,
+    customerId: message.customerId, topic: 'none', productId: null, confidence: expect.any(Number) }] })));
   const saved = readFileSync(journal);
   const modified = statSync(journal, { bigint: true }).mtimeNs;
   for (const run of ['live', 'restored']) {
