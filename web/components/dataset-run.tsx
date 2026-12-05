@@ -54,7 +54,9 @@ export default function DatasetRun({ trials }: { trials?: Experiment[] }) {
       {error && <p role="alert">Dataset runner unavailable. Check that the connected server is up to date.</p>}
       {run && <div className={styles.datasetProgress} role="status">
         <strong>{run.dataset} · {run.phase === 'complete' ? 'Complete' : run.phase === 'failed' ? 'Failed' : 'In progress'}</strong>
-        <span>{active && run.total > 0 && run.processed === run.total ? 'Testing proposals and reviewing outcomes…' : run.detail}</span>
+        <span>{active && run.shoppers?.retryAt
+          ? 'Waiting to retry a model stage at ' + new Date(run.shoppers.retryAt).toLocaleTimeString() + '.'
+          : active && run.total > 0 && run.processed === run.total ? 'Testing proposals and reviewing outcomes…' : run.detail}</span>
         {run.total > 0 && <span>{run.processed} / {run.total} buyer turns tagged</span>}
         {shoppers && <span>{shoppers.visits} A/B shopper visits · {shoppers.finished} / {shoppers.trials} tests finished · {shoppers.promoted} promoted</span>}
         {active && run.total > 0 && <progress aria-label="Buyer turns tagged" value={run.processed} max={run.total} />}

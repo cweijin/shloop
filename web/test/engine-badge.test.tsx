@@ -10,7 +10,7 @@ afterEach(() => {
 it('shows actual hosted activity and fallback counts while sharing the paid preflight', async () => {
   vi.stubEnv('NEXT_PUBLIC_FIXTURES', '0');
   const stages = { tagging: { openai_decisions: 0 }, planning: { codex_astra: 0 } };
-  const engines = { mode: 'required', stages, fallbacks: 0, failures: 0 };
+  const engines = { mode: 'required', stages, fallbacks: 0, failures: 0, modelFailedIssues: 1 };
   const health = { mode: 'required', decisions: { ok: true }, astra: { ok: true } };
   const fetch = vi.fn(async (url: string) => Response.json(url === '/api/agent/engines' ? engines : health));
   vi.stubGlobal('fetch', fetch);
@@ -20,7 +20,9 @@ it('shows actual hosted activity and fallback counts while sharing the paid pref
   expect(await api.engineBadge()).toBe('Tagged by OpenAI Decisions · Planned by Codex Astra · 0 fallbacks');
   engines.fallbacks = 1;
   engines.failures = 2;
-  expect(await api.engineBadge()).toContain('1 fallback · 2 failed stages');
+  expect(await api.engineBadge()).toContain('2 stage failures recorded · 1 unresolved agent issue');
+  engines.modelFailedIssues = 0;
+  expect(await api.engineBadge()).toContain('2 stage failures recorded · 0 unresolved agent issues');
   expect(fetch.mock.calls.filter(([url]) => url === '/api/system/models')).toHaveLength(1);
   engines.mode = 'off';
   expect(await api.engineBadge()).toBe('Offline mode');

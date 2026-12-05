@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AppModule } from '../app.module.js';
 import { LlmService } from '../common/llm.service.js';
-import { AnalyticsApi, ShopEventStore, StoreApi, TOPICS, type Arm, type ShopEventInput } from '../contracts/index.js';
+import { AnalyticsApi, CURRENT_TOPICS, ShopEventStore, StoreApi, type Arm, type ShopEventInput } from '../contracts/index.js';
 import { AgentMemory } from './agent-memory.js';
 import { AgentService } from './agent.service.js';
 
@@ -94,8 +94,8 @@ it('routes classification to Decisions and planning, every written rule, and the
   const [tag, plan, seller, review] = json.mock.calls;
   expect(json.mock.calls).toHaveLength(4);
   expect(tag[2]).toEqual({ route: 'decisions' });
-  expect(TOPICS).toHaveLength(6);
-  for (const topic of TOPICS) expect(tag[0]).toContain(topic);
+  for (const topic of CURRENT_TOPICS) expect(tag[0]).toContain(topic);
+  expect(tag[0]).not.toMatch(/bundle_swap|policy_misleading/);
   expect(JSON.parse(tag[1]).latest.text).toBe(buyers[0].text);
   expect(plan[2]).toMatchObject({ route: 'codex', schema: strictObject({
     index: { type: 'integer' }, rootCause: { type: 'string' }, hypothesis: { type: 'string' },
@@ -198,14 +198,14 @@ it.each(['planning', 'seller_rules'] as const)('parks and restores a failed requ
   expect(agent.engines()).toMatchObject({ failures: 1, fallbacks: 0 });
 });
 
-it('retries one timed-out plan after 60 seconds and clears the unresolved issue on success', async () => {
+it.each(['timeout', 'provider_error', 'rate_limit', 'unavailable'])('recovers a %s plan after its cooldown', async errorClass => {
   vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
   let now = Date.now();
   vi.spyOn(Date, 'now').mockImplementation(() => now);
   let plans = 0;
   json.mockImplementation(async (system, input, options) => {
     if ('index' in (options?.schema?.properties ?? {}) && ++plans === 1) {
-      throw Object.assign(new Error('Planning timed out'), { errorClass: 'timeout' });
+      throw Object.assign(new Error('Planning failed'), { errorClass });
     }
     return respond(system, input, options);
   });
@@ -222,7 +222,7 @@ it('retries one timed-out plan after 60 seconds and clears the unresolved issue 
   expect(agent.engines()).toMatchObject({ failures: 1, modelFailedIssues: 0 });
 });
 
-it.each([['invalid_response', 4], ['authentication', 1]] as const)(
+it.each([['invalid_response', 4], ['provider_error', 4], ['authentication', 1], ['quota_exceeded', 1]] as const)(
   'caps planning calls after persistent %s across restart', async (errorClass, total) => {
     vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
     let now = Date.now();

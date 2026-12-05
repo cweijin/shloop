@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { astraEffort, astraModel, astraTimeoutMs, executablePath } from './engine-config.js';
-import type { TokenUsage } from './engine-runner.js';
+import { EngineFailure, type TokenUsage } from './engine-runner.js';
 
 const maxOutputBytes = 256 * 1024;
 
@@ -15,11 +15,29 @@ const settings = ['approval_policy="never"', 'forced_login_method="api"',
   'features.skip_host_skill_discovery=true', 'project_doc_max_bytes=0', 'shell_environment_policy.inherit="none"',
   'history.persistence="none"', 'analytics.enabled=false', 'otel.log_user_prompt=false'];
 
+function exitFailure(stdout: Buffer, stderr: Buffer) {
+  const diagnostics = [stderr.toString('utf8')];
+  for (const line of stdout.toString('utf8').split('\n')) {
+    let event;
+    try { event = JSON.parse(line); } catch { continue; }
+    if (event?.type === 'turn.failed' || event?.type === 'error') diagnostics.push(JSON.stringify(event.error ?? event.message ?? ''));
+  }
+  // CLI diagnostics may contain prompts or credentials. Only these fixed messages leave the harness.
+  const message = diagnostics.join('\n');
+  if (/insufficient_quota|billing_hard_limit_reached|exceeded your current quota/i.test(message)) return new EngineFailure('quota_exceeded', 'Codex quota exceeded');
+  if (/invalid_api_key|incorrect api key|unauthorized|\b(?:401|403) (?:unauthorized|forbidden)\b/i.test(message)) return new EngineFailure('provider_error', 'Codex authentication failed', 'authentication');
+  if (/rate[_ -]?limit|too many requests|\b429\b/i.test(message)) return new EngineFailure('rate_limited', 'Codex rate limited');
+  if (/timed? ?out|\b408\b/i.test(message)) return new EngineFailure('timeout', 'Codex request timed out');
+  if (/service unavailable|connection (?:reset|refused)|stream disconnected|\b50[0-4]\b/i.test(message)) return new EngineFailure('unavailable', 'Codex service unavailable');
+  return new EngineFailure('provider_error', 'Codex request failed');
+}
+
 async function invoke(args: string[], cwd: string, env: NodeJS.ProcessEnv, prompt: string, timeoutMs: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const group = process.platform !== 'win32';
-    const child = spawn('codex', args, { cwd, env, detached: group, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    const child = spawn('codex', args, { cwd, env, detached: group, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
     const chunks: Buffer[] = [];
+    let stderr = Buffer.alloc(0);
     let bytes = 0;
     let failure: Error | undefined;
     const stop = (message: string) => {
@@ -34,6 +52,7 @@ async function invoke(args: string[], cwd: string, env: NodeJS.ProcessEnv, promp
     };
     const timer = setTimeout(() => stop('Codex request timed out'), timeoutMs);
     child.once('error', () => { clearTimeout(timer); reject(new Error('Codex CLI could not start')); });
+    child.stderr.on('data', (chunk: Buffer) => { stderr = Buffer.concat([stderr, chunk]).subarray(-8192); });
     child.stdout.on('data', (chunk: Buffer) => {
       bytes += chunk.length;
       if (bytes > maxOutputBytes) stop('Codex response exceeded the size limit');
@@ -43,7 +62,7 @@ async function invoke(args: string[], cwd: string, env: NodeJS.ProcessEnv, promp
     child.once('close', code => {
       clearTimeout(timer);
       if (failure) reject(failure);
-      else if (code !== 0) reject(new Error('Codex request failed'));
+      else if (code !== 0) reject(exitFailure(Buffer.concat(chunks), stderr));
       else resolve(Buffer.concat(chunks));
     });
     child.stdin.end(prompt);

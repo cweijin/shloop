@@ -1,12 +1,12 @@
 import { currentTopic, type Message, type TagResult } from '../../contracts/index.js';
 import { astraModel, decisionsModel } from '../engine-config.js';
+import type { RunEngines } from './outcome.js';
 
 export const datasets = ['winter_test', 'winter_train', 'winter', 'winter_demo', 'winter_expanded'] as const;
 export type Dataset = typeof datasets[number];
 export type RunProgress = { phase: 'checking' | 'running' | 'complete' | 'failed'; processed: number; total: number; detail: string; hasResults?: boolean; shoppers?: import('./simulate.js').ShopperProgress };
 type HostedTag = TagResult & { by: string; model: string | null };
 type Models = { mode: string; decisions: { ok: boolean; model: string }; astra: { ok: boolean; model: string } };
-type Engines = { mode: string; fallbacks: number; failures: number; pending: number };
 export type DatasetRequest = <T>(path: string, body?: unknown) => Promise<T>;
 
 export class RunError extends Error {}
@@ -38,7 +38,7 @@ export async function replayDataset(messages: Message[], request: DatasetRequest
     publish({ phase: 'running', processed, total, detail: 'Checking hosted results…' });
   }
   await request('/agent/messages', []);
-  const engines = await request<Engines>('/agent/engines');
+  const engines = await request<RunEngines>('/agent/engines');
   const missing = [...ids].filter(id => !hosted.has(id));
   const complete = !missing.length && tags.length === total && engines.mode === 'required' &&
     engines.fallbacks === 0 && engines.failures === 0 && engines.pending === 0;

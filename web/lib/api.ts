@@ -57,6 +57,7 @@ interface AgentEngines {
   stages: { tagging: Record<string, number>; planning: Record<string, number> };
   fallbacks: number;
   failures: number;
+  modelFailedIssues?: number;
 }
 
 // A preflight invokes each hosted engine. Share it across component mounts and poll only the cheap agent counters.
@@ -86,7 +87,11 @@ async function engineBadge() {
   if (!health || health.mode !== engines.mode || !health.decisions.ok || !health.astra.ok) status.push('Hosted engines unavailable');
   else if (!status.length) status.push('Waiting for hosted activity');
   status.push(engines.fallbacks + (engines.fallbacks === 1 ? ' fallback' : ' fallbacks'));
-  if (engines.failures) status.push(engines.failures + (engines.failures === 1 ? ' failed stage' : ' failed stages'));
+  if (engines.failures) {
+    status.push(engines.failures + (engines.failures === 1 ? ' stage failure' : ' stage failures') + ' recorded');
+    if (engines.modelFailedIssues !== undefined) status.push(engines.modelFailedIssues +
+      (engines.modelFailedIssues === 1 ? ' unresolved agent issue' : ' unresolved agent issues'));
+  }
   return status.join(' · ');
 }
 
@@ -149,7 +154,7 @@ async function experiment(id: string): Promise<Experiment | null> {
 type DatasetRuns = {
   datasets: string[];
   run: null | { id: string; dataset: string; phase: 'checking' | 'running' | 'complete' | 'failed';
-    processed: number; total: number; detail: string; shoppers?: {visits: number; trials: number; finished: number; promoted: number}; hasResults?: boolean };
+    processed: number; total: number; detail: string; shoppers?: {visits: number; trials: number; finished: number; promoted: number; retryAt?: string}; hasResults?: boolean };
 };
 
 export const api = {

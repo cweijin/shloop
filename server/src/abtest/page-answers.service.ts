@@ -12,7 +12,7 @@ export interface JudgingTrial { id: string; stop(errorClass: string, judging: Ju
 export interface JudgingCounts { astra: number; keywords: number; failures: number }
 type TrialScope = { id: string; judging?: JudgingCounts };
 const emptyJudging = (): JudgingCounts => ({ astra: 0, keywords: 0, failures: 0 });
-const errorClasses = new Set(['timeout', 'invalid_response', 'unavailable', 'authentication', 'rate_limit', 'provider_error']);
+const errorClasses = new Set(['timeout', 'invalid_response', 'unavailable', 'authentication', 'quota_exceeded', 'rate_limit', 'provider_error']);
 
 class PageJudgmentFailure extends ServiceUnavailableException {
   constructor(readonly errorClass: string) {

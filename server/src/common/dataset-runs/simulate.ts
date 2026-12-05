@@ -10,7 +10,7 @@ const execute = promisify(execFile);
 const parallelTrials = 2;
 const pairsPerBatch = 25;
 export type Trial = Omit<Experiment, 'status'> & { status: Experiment['status'] | 'model_failed' };
-export type ShopperProgress = { visits: number; trials: number; finished: number; promoted: number };
+export type ShopperProgress = { visits: number; trials: number; finished: number; promoted: number; retryAt?: string };
 type Cohort = (trial: Trial, product: string, buyers: number, seed: number) => Promise<number>;
 
 export async function shopperCohort(origin: string, product: string, buyers: number, seed: number, mix: string, twins = true, experimentId?: string) {
@@ -47,7 +47,7 @@ async function visitTrial(trial: Trial, request: DatasetRequest, cohort: Cohort)
 
 export async function simulateTrials(request: DatasetRequest, intakeDone: () => boolean,
   cohort: Cohort,
-  publish: (status: ShopperProgress) => void, wait = () => delay(500)) {
+  publish: (status: ShopperProgress) => void, wait = (ms = 500) => delay(ms)) {
   let visits = 0;
   let turn = 0;
   const lastServed = new Map<string, number>();
@@ -63,8 +63,9 @@ export async function simulateTrials(request: DatasetRequest, intakeDone: () => 
         await request('/agent/messages', []);
         trials = await request<Trial[]>('/experiments');
       }
-      publish({ visits, trials: trials.length, finished: trials.filter(t => t.finishedAt).length,
-        promoted: trials.filter(t => t.status === 'promoted').length });
+      const progress = { visits, trials: trials.length, finished: trials.filter(t => t.finishedAt).length,
+        promoted: trials.filter(t => t.status === 'promoted').length };
+      publish(progress);
       // The A/B service admits disjoint audiences. Rotate only the tests it has admitted.
       const ready = trials.filter(t => t.status === 'running' && !active.has(t.id))
         .sort((a, b) => (lastServed.get(a.id) ?? 0) - (lastServed.get(b.id) ?? 0));
@@ -77,7 +78,16 @@ export async function simulateTrials(request: DatasetRequest, intakeDone: () => 
         if (trials.some(t => t.status === 'queued')) {
           throw new RunError('Queued A/B tests could not start. Open A/B tests to inspect the run.');
         }
-        return trials;
+        // A failed plan or seller check can still enroll a trial after its cooldown.
+        const issues = await request<{ status: string; nextRetryAt?: string }[]>('/agent/issues');
+        const deadlines = issues.filter(i => i.status === 'model_failed')
+          .map(i => Date.parse(i.nextRetryAt ?? '')).filter(Number.isFinite);
+        if (!deadlines.length) return trials;
+        const next = Math.min(...deadlines);
+        publish({ ...progress, retryAt: new Date(next).toISOString() });
+        await wait(Math.max(1, next - Date.now() + 1));
+        publish(progress);
+        continue;
       }
       // While a slot is free, poll for new trials even if the first batch is still judging pages.
       const pending: Promise<Batch | void>[] = [...active.values()];

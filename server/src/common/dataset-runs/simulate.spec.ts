@@ -8,8 +8,30 @@ function trial(id: string, productId: string, target = 5): Trial {
 
 function trialApi(trials: Trial[]) {
   return async <T>(path: string) => (path === '/experiments' ? trials :
-    path === '/agent/messages' ? [] : trials.find(t => path === '/experiments/' + t.id)) as T;
+    path === '/agent/messages' || path === '/agent/issues' ? [] : trials.find(t => path === '/experiments/' + t.id)) as T;
 }
+
+it('waits for a scheduled retry after intake and sends shoppers to the resulting trial', async () => {
+  const trials: Trial[] = [];
+  const deadline = new Date(Date.now() + 60_000).toISOString();
+  let due = false;
+  const request = async <T>(path: string): Promise<T> => {
+    if (path === '/agent/issues') return [
+      { status: 'model_failed' }, ...(!due ? [{ status: 'model_failed', nextRetryAt: deadline }] : []),
+    ] as T;
+    if (path === '/agent/messages' && due && !trials.length) trials.push(trial('recovered', 'set'));
+    return trialApi(trials)<T>(path);
+  };
+  const wait = vi.fn(async (_ms?: number) => { due = true; });
+  const progress = vi.fn();
+  const results = await simulateTrials(request, () => true, async test => {
+    test.status = 'promoted'; test.finishedAt = deadline;
+    return 10;
+  }, progress, wait);
+  expect(progress).toHaveBeenCalledWith(expect.objectContaining({ retryAt: deadline }));
+  expect(wait.mock.calls[0]?.[0]).toBeGreaterThan(50_000);
+  expect(results).toMatchObject([{ id: 'recovered', status: 'promoted' }]);
+});
 
 it('starts test shoppers while intake is open and drains the next trial before finishing', async () => {
   const trials = [trial('first', 'top')];

@@ -8,6 +8,7 @@ import type { Message, StoreVersion } from '../../contracts/index.js';
 import { codexAvailable } from '../engine-config.js';
 import { datasets, replayDataset, RunError, type Dataset, type DatasetRequest, type RunProgress } from './replay.js';
 import { shopperCohort, simulateTrials } from './simulate.js';
+import { hasPermanentStageFailure, runOutcome, type RunEngines, type RunIssue } from './outcome.js';
 
 let latest: RunProgress = { phase: 'checking', processed: 0, total: 0, detail: 'Opening dataset…' };
 function publish(update: Partial<RunProgress>) {
@@ -40,7 +41,8 @@ async function run() {
   };
   const output = join(dir, 'results.json');
   type TagReport = Awaited<ReturnType<typeof replayDataset>>;
-  const saved: TagReport | undefined = existsSync(output) ? JSON.parse(await readFile(output, 'utf8')) : undefined;
+  const saved: (TagReport & { finalEngines?: RunEngines; permanentStageFailure?: boolean }) | undefined =
+    existsSync(output) ? JSON.parse(await readFile(output, 'utf8')) : undefined;
   let intakeDone = false;
   async function tag() {
     try {
@@ -63,17 +65,19 @@ async function run() {
   if (shopping.status === 'rejected') throw shopping.reason;
   const trials = shopping.value;
   const versions = await request<StoreVersion[]>('/store/versions');
-  const engines = await request<{ failures: number; pending: number; fallbacks: number }>('/agent/engines');
-  const complete = tagging.value.missing.length === 0 && tagging.value.tags.length === messages.length &&
-    !tagging.value.engines.failures && !tagging.value.engines.fallbacks &&
-    !engines.failures && !engines.fallbacks && !engines.pending && !trials.some(t => t.status === 'model_failed');
-  const report = { ...tagging.value, dataset, complete, trials, versions, shoppers: latest.shoppers,
-    finalEngines: engines, proposals: await request('/agent/proposals'), issues: await request('/agent/issues') };
+  const engines = await request<RunEngines>('/agent/engines');
+  const issues = await request<RunIssue[]>('/agent/issues');
+  const permanentStageFailure = saved?.permanentStageFailure === true || hasPermanentStageFailure(tagging.value.engines) ||
+    hasPermanentStageFailure(engines) || (saved?.finalEngines !== undefined && hasPermanentStageFailure(saved.finalEngines));
+  const { complete, detail } = runOutcome(!tagging.value.missing.length && tagging.value.tags.length === messages.length,
+    permanentStageFailure, engines, issues, trials.filter(t => t.status === 'model_failed').length);
+  const report = { ...tagging.value, dataset, complete, trials, versions, shoppers: latest.shoppers, permanentStageFailure,
+    finalEngines: engines, proposals: await request('/agent/proposals'), issues };
   await writeFile(output + '.tmp', JSON.stringify(report, null, 2), { mode: 0o600 });
   await rename(output + '.tmp', output);
   publish({ phase: complete ? 'complete' : 'failed', hasResults: true,
-    detail: (complete ? 'Simulation complete. ' : 'Simulation finished with model failures. ') +
-      (trials.length ? versions.length + ' catalog changes published.' : 'No proposal entered A/B testing.') });
+    detail: detail + ' ' + (trials.length ? versions.length + ' catalog ' +
+      (versions.length === 1 ? 'change' : 'changes') + ' published.' : 'No proposal entered A/B testing.') });
 }
 
 // Keep the selected store available for inspection until the next run or server shutdown.
