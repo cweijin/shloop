@@ -14,6 +14,7 @@ export default function AllQuestions() {
     [scope, setScope] = useState('All');
   const rows = useMemo(() => questionList(evidence.data?.groups ?? []), [evidence.data]);
   const products = store.data?.products ?? [];
+  const entryLabel = evidence.data?.examplesOnly ? 'example' : 'message';
   const term = query.trim().toLowerCase();
   const visible = rows.filter((row) =>
     row.groups.some(({ productId, topic }) => {
@@ -43,8 +44,8 @@ export default function AllQuestions() {
         <input
           className="search"
           type="search"
-          aria-label="Search questions"
-          placeholder="Search questions or products"
+          aria-label={`Search ${entryLabel}s`}
+          placeholder={`Search ${entryLabel}s or products`}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -59,7 +60,7 @@ export default function AllQuestions() {
       {evidence.data && (
         <>
           <p className="question-results" role="status">
-            {visible.length} {evidence.data.examplesOnly ? 'example' : 'question'}
+            {visible.length} {entryLabel}
             {visible.length === 1 ? '' : 's'}
           </p>
           {visible.length ? (
@@ -80,7 +81,7 @@ export default function AllQuestions() {
             </ul>
           ) : (
             <Empty>
-              {rows.length ? 'No questions match your search or filters.' : 'No buyer questions yet.'}
+              {rows.length ? `No ${entryLabel}s match your search or filters.` : `No ${entryLabel}s yet.`}
             </Empty>
           )}
         </>

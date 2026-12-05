@@ -38,7 +38,7 @@ describe('merchant dashboard with demo data', () => {
     ['Buyer questions', <Enquiries />, 'Demand gaps'],
     ['AI suggestions', <Suggestions />, 'Validated changes'],
     ['Shop events', <Events />, 'Latest events'],
-    ['All buyer questions', <AllQuestions />, '115 questions'],
+    ['All buyer questions', <AllQuestions />, '115 messages'],
     ['A/B detail', <ExperimentDetail id="legs-warm-set" />, 'RM1,311.00'],
     [
       'Demand evidence',
@@ -76,7 +76,7 @@ describe('merchant dashboard with demo data', () => {
     );
     unmount();
     render(<AllQuestions />);
-    await screen.findByText('115 questions');
+    await screen.findByText('115 messages');
     expect(screen.getAllByRole('listitem')).toHaveLength(115);
     fireEvent.change(screen.getByRole('searchbox'), {
       target: { value: 'can I choose colour for the Thermal Duo' },
@@ -84,7 +84,7 @@ describe('merchant dashboard with demo data', () => {
     const row = screen.getByRole('listitem');
     expect(within(row).getByRole('link').getAttribute('href')).toBe('/enquiries/B01?topic=bundle_swap');
     fireEvent.click(screen.getByRole('button', { name: 'Whole store' }));
-    expect(screen.getByText('No questions match your search or filters.')).toBeDefined();
+    expect(screen.getByText('No messages match your search or filters.')).toBeDefined();
   });
 
   it('filters the catalog by product identifier', async () => {

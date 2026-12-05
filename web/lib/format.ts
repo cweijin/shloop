@@ -30,8 +30,19 @@ export const productId = (p: Proposal) =>
   p.productId || p.patches[0]?.target.replace(/^product:/, '') || 'store';
 export const itemKind = (p?: Product) =>
   !p ? 'Whole store' : p.components?.length ? 'Bundle' : 'Single item';
-export const questions = (groups: TopicGroup[]) =>
-  groups.reduce((n, g) => n + (g.messageIds?.length ?? g.examples?.length ?? 0), 0);
+export function questions(groups: TopicGroup[]) {
+  const messageIds = new Set<string>();
+  let examples = 0;
+  for (const group of groups) {
+    const ids = group.messageIds ?? group.messages?.map((message) => message.id);
+    if (ids) {
+      for (const id of ids) messageIds.add(id);
+    } else {
+      examples += group.examples?.length ?? 0;
+    }
+  }
+  return messageIds.size + examples;
+}
 export function buyers(groups: TopicGroup[]) {
   if (groups.every((g) => g.messages && g.messages.length === g.messageIds?.length))
     return new Set(groups.flatMap((g) => g.messages || []).map((m) => m.customerId)).size;

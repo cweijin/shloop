@@ -1,6 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import AllQuestions from '../components/all-questions';
 import { api } from '../lib/api';
 import { questionList } from '../lib/buyer-questions';
+import { questions } from '../lib/format';
 import { fixtures } from '@contracts/fixture-data';
 
 afterEach(() => {
@@ -19,10 +22,29 @@ it('lists every recorded message once, including questions beyond the first thre
   const { groups, examplesOnly } = await api.buyerQuestions();
   expect(examplesOnly).toBe(false);
   expect(groups[0].count).toBe(new Set(messages.map((m) => m.customerId)).size);
-  const questions = questionList(groups);
-  expect(questions).toHaveLength(5);
-  expect(questions[0].groups).toHaveLength(2);
-  expect(questions.map((q) => q.id)).toContain(messages[4].id);
+  expect(questions(groups)).toBe(5);
+  expect(groups.map((group) => questions([group]))).toEqual([5, 5]);
+  const list = questionList(groups);
+  expect(list).toHaveLength(5);
+  expect(list[0].groups).toHaveLength(2);
+  expect(list.map((q) => q.id)).toContain(messages[4].id);
+});
+
+it('keeps acknowledgments searchable and counts them as messages', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FIXTURES', '0');
+  const acknowledgment = { ...fixtures.messages[1], text: 'Thanks, got the socks!' };
+  const observations = [
+    { message: fixtures.messages[0], tags: [] },
+    { message: acknowledgment, tags: [{ productId: acknowledgment.productId, topic: 'none' }] },
+  ];
+  vi.stubGlobal('fetch', vi.fn(async (url) =>
+    Response.json(url === '/api/store' ? fixtures.view : observations),
+  ));
+  render(<AllQuestions />);
+  await screen.findByText('2 messages');
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'got the socks' } });
+  expect(screen.getByRole('status').textContent).toBe('1 message');
+  expect(screen.getByRole('listitem').textContent).toContain(acknowledgment.text);
 });
 
 it('labels the examples returned by servers that only expose topic summaries', async () => {
@@ -36,5 +58,7 @@ it('labels the examples returned by servers that only expose topic summaries', a
   );
   const feed = await api.buyerQuestions();
   expect(feed.examplesOnly).toBe(true);
-  expect(questionList(feed.groups)).toHaveLength(fixtures.topics.flatMap((group) => group.examples).length);
+  const exampleCount = fixtures.topics.flatMap((group) => group.examples).length;
+  expect(questions(feed.groups)).toBe(exampleCount);
+  expect(questionList(feed.groups)).toHaveLength(exampleCount);
 });
