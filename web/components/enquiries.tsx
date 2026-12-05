@@ -247,33 +247,37 @@ export function Enquiries() {
             });
             return (
               <section className="panel category" key={c.title}>
-                <h2>{c.title}</h2>
-                {c.desc && <p className="section-caption">{c.desc}</p>}
-                {(i === 0 && !expanded ? entries.slice(0, 4) : entries).map((r) => (
-                  <Link className="list-row" key={r.key} href={r.href}>
-                    <div>
-                      <strong>{r.name}</strong>
-                      {r.desc && <small>{r.desc}</small>}
-                    </div>
-                    <span>
-                      {r.n}{' '}
-                      {evidence.data?.examplesOnly
-                        ? r.n === 1
-                          ? 'example'
-                          : 'examples'
-                        : r.n === 1
-                          ? 'question'
-                          : 'questions'}{' '}
-                      ›
-                    </span>
-                  </Link>
-                ))}
-                {!entries.length && <Empty>No questions yet.</Empty>}
-                {i === 0 && entries.length > 4 && (
-                  <button className="text-btn" onClick={() => setExpanded(!expanded)}>
-                    {expanded ? 'Show fewer products' : '+ Show ' + (entries.length - 4) + ' more entries'}
-                  </button>
-                )}
+                <header className="category-heading">
+                  <h2>{c.title}</h2>
+                  {c.desc && <p className="section-caption">{c.desc}</p>}
+                </header>
+                <div className="category-entries">
+                  {(i === 0 && !expanded ? entries.slice(0, 4) : entries).map((r) => (
+                    <Link className="list-row" key={r.key} href={r.href}>
+                      <div>
+                        <strong>{r.name}</strong>
+                        {r.desc && <small>{r.desc}</small>}
+                      </div>
+                      <span>
+                        {r.n}{' '}
+                        {evidence.data?.examplesOnly
+                          ? r.n === 1
+                            ? 'example'
+                            : 'examples'
+                          : r.n === 1
+                            ? 'question'
+                            : 'questions'}{' '}
+                        ›
+                      </span>
+                    </Link>
+                  ))}
+                  {!entries.length && <Empty>No questions yet.</Empty>}
+                  {i === 0 && entries.length > 4 && (
+                    <button className="text-btn" onClick={() => setExpanded(!expanded)}>
+                      {expanded ? 'Show fewer products' : '+ Show ' + (entries.length - 4) + ' more entries'}
+                    </button>
+                  )}
+                </div>
               </section>
             );
           })}
