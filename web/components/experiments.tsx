@@ -132,6 +132,8 @@ export function ExperimentDetail({ id }: { id: string }) {
     metrics = e?.result,
     idProduct = e ? productId(e.proposal) : '',
     p = store.data?.products.find((p) => p.id === idProduct);
+  const saved = !!e?.recordedAt || e?.savedLook !== undefined;
+  const finishedCounts = phase === 'finished' ? e?.finished : undefined;
   const progress = e?.finished
     ? Math.min(e.finished.A, e.finished.B)
     : metrics
@@ -139,8 +141,8 @@ export function ExperimentDetail({ id }: { id: string }) {
       : undefined;
   return (
     <>
-      <Link className="back" href={e?.recordedAt ? '/agentic-loop/history' : '/experiments'}>
-        {e?.recordedAt ? '← Loop history' : '← All A/B tests'}
+      <Link className="back" href={saved ? '/agentic-loop/history' : '/experiments'}>
+        {saved ? '← Loop history' : '← All A/B tests'}
       </Link>
       <Notice errors={[detail.error, store.error]} />
       {e === undefined && !detail.error && <Loading />}
@@ -149,12 +151,16 @@ export function ExperimentDetail({ id }: { id: string }) {
         <section className="panel test-detail">
           <div className="test-detail-head">
             <div>
-              <div className="eyebrow">{e.recordedAt ? 'Saved A/B result' : p?.components?.length ? 'Bundle test' : 'Product test'}</div>
+              <div className="eyebrow">
+                {saved
+                  ? e.savedLook !== undefined ? 'Saved A/B evaluation' : 'Saved A/B result'
+                  : p?.components?.length ? 'Bundle test' : 'Product test'}
+              </div>
               <div className="product-title">
                 <h1>{p?.name || idProduct}</h1>
                 <span>
                   {idProduct}
-                  {p && !e.recordedAt ? ' · ' + rm(p.base_price) : ''}
+                  {p && !saved ? ' · ' + rm(p.base_price) : ''}
                 </span>
               </div>
               {e.startedAt && phase !== 'queued' && (
@@ -164,12 +170,14 @@ export function ExperimentDetail({ id }: { id: string }) {
                 </p>
               )}
               {e.recordedAt && <p className="muted">Decision recorded {date(e.recordedAt, true)}</p>}
+              {e.savedLook !== undefined && <p className="muted">Evaluation {e.savedLook} · {e.decision?.outcome}</p>}
             </div>
             <div className="progress-box">
               {e.recordedAt && e.status === 'promoted'
                 ? <Badge tone="green">Change promoted</Badge>
                 : <Status status={e.status} />}
-              {progress !== undefined && e.targetPerArm && (
+              {finishedCounts && <small>Finished shoppers · A {finishedCounts.A} · B {finishedCounts.B}</small>}
+              {!finishedCounts && progress !== undefined && e.targetPerArm && (
                 <>
                   <progress max={e.targetPerArm} value={progress} aria-label="Shoppers per version" />
                   <small>
