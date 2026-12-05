@@ -2,10 +2,12 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile } from 'node:fs/promises';
-import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
+import { createServer, isIP } from 'node:net';
+import { networkInterfaces, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { parseArgs } from 'node:util';
+import { checkRequiredStages, demoModelSettings } from './demo-engines.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const packs = new Set(['winter', 'winter_demo', 'winter_expanded', 'winter_train', 'winter_test']);
@@ -38,13 +40,21 @@ function launch(command, args, cwd, env, label, persistent = false) {
   return closed;
 }
 
-async function freePort() {
+async function freePort(host) {
   const socket = createServer();
-  socket.listen(0, '127.0.0.1');
+  socket.listen(0, host);
   await once(socket, 'listening');
   const { port } = socket.address();
   await new Promise((resolve, reject) => socket.close(err => err ? reject(err) : resolve()));
   return port;
+}
+const urlFor = (host, port) => 'http://' + (isIP(host) === 6 ? '[' + host + ']' : host) + ':' + port;
+function advertisedHosts(host) {
+  if (host !== '0.0.0.0' && host !== '::') return [host];
+  const family = host === '::' ? 'IPv6' : 'IPv4';
+  const addresses = Object.values(networkInterfaces()).flat().filter(item =>
+    item && !item.internal && item.family === family && !item.scopeid).map(item => item.address);
+  return [...new Set([host === '::' ? '::1' : '127.0.0.1', ...addresses])];
 }
 async function ready(url) {
   const deadline = Date.now() + 90_000;
@@ -70,25 +80,27 @@ function* chunks(messages, target = 160) {
 }
 
 async function main() {
+  const { values: { host } } = parseArgs({ options: { host: { type: 'string', default: '127.0.0.1' } } });
+  if (!host?.trim() || /[\s/]/.test(host)) throw new Error('--host expects a local bind address');
   if (existsSync(join(root, '.env'))) process.loadEnvFile(join(root, '.env'));
   const pack = process.env.SHLOOP_PACK || 'winter_train';
-  const mode = process.env.SHLOOP_MODEL_MODE || (process.env.OPENAI_API_KEY?.trim() ? 'required' : 'off');
-  if (!packs.has(pack) || !['off', 'auto', 'required'].includes(mode)) throw new Error('Invalid SHLOOP_PACK or SHLOOP_MODEL_MODE');
-  if (mode === 'required' && !process.env.OPENAI_API_KEY?.trim()) throw new Error('Required mode needs OPENAI_API_KEY');
+  const settings = demoModelSettings(process.env), mode = settings.SHLOOP_MODEL_MODE;
+  if (!packs.has(pack)) throw new Error('Invalid SHLOOP_PACK');
   const state = await mkdtemp(join(tmpdir(), 'shloop-demo-'));
-  const port = await freePort(), api = 'http://127.0.0.1:' + port;
-  const apiEnv = { ...process.env, PORT: String(port), SHLOOP_PACK: pack, SHLOOP_STATE_DIR: state, SHLOOP_MODEL_MODE: mode };
+  const hosts = advertisedHosts(host);
+  const port = await freePort(host), api = urlFor(hosts[0], port);
+  const apiEnv = { ...process.env, ...settings, PORT: String(port), SHLOOP_PACK: pack, SHLOOP_STATE_DIR: state };
   const webEnv = { ...process.env, SHLOOP_API: api, SHLOOP_MODEL_MODE: mode, NEXT_PUBLIC_FIXTURES: '0', NEXT_TELEMETRY_DISABLED: '1' };
   for (const key of ['OPENAI_API_KEY', 'CODEX_API_KEY', 'LLM_API_KEY']) delete webEnv[key];
   console.log('Building server and dashboard for ' + pack + ' (' + mode + ')');
   await launch('npm', ['run', 'build', '-w', 'server'], root, webEnv, 'Server build');
   await launch('npm', ['run', 'build', '-w', 'web'], root, webEnv, 'Dashboard build');
-  launch(process.execPath, ['server/dist/main.js'], root, apiEnv, 'API', true);
+  launch(process.execPath, ['server/scripts/demo-api.mjs', host], root, apiEnv, 'API', true);
   await ready(api + '/api/store');
   async function request(path, body) {
     const response = await fetch(api + '/api' + path, { method: body === undefined ? 'GET' : 'POST',
       headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.any([stopped.signal, AbortSignal.timeout(300_000)]) });
+      signal: AbortSignal.any([stopped.signal, AbortSignal.timeout(mode === 'required' ? 1_800_000 : 300_000)]) });
     if (!response.ok) throw new Error(path + ' returned HTTP ' + response.status);
     return response.json();
   }
@@ -97,11 +109,13 @@ async function main() {
     preflight.decisions.model !== 'gpt-6-luna' || preflight.astra.model !== 'gpt-6.2-astra'))) {
     throw new Error('Hosted preflight did not confirm both required model routes');
   }
-  const webPort = await freePort(), dashboard = 'http://127.0.0.1:' + webPort;
-  launch(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'start', '-H', '127.0.0.1', '-p', String(webPort)],
+  const webPort = await freePort(host), dashboard = urlFor(hosts[0], webPort);
+  const dashboardUrls = hosts.map(name => urlFor(name, webPort) + '/agentic-loop');
+  launch(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'start', '-H', host, '-p', String(webPort)],
     join(root, 'web'), webEnv, 'Dashboard', true);
   await ready(dashboard + '/agentic-loop');
-  console.log('Dashboard ' + dashboard + '/agentic-loop\nAPI ' + api + '/api\nState ' + state);
+  for (const url of dashboardUrls) console.log('Dashboard ' + url);
+  console.log('API ' + api + '/api\nState ' + state);
   console.log('Model preflight ' + JSON.stringify(preflight));
 
   const store = await request('/store');
@@ -118,14 +132,14 @@ async function main() {
     accepted += turns.length;
     console.log('Buyer turns ' + accepted + '/' + messages.length);
     const counts = await request('/agent/engines');
-    if (mode === 'required' && (counts.failures !== 0 || counts.fallbacks !== 0)) throw new Error('Strict agent stage failed');
+    if (mode === 'required') checkRequiredStages(counts);
   }
   // An empty intake waits for any outstanding planning and review work without adding a message.
   await request('/agent/messages', []);
   const engines = await request('/agent/engines');
-  if (mode === 'required' && (engines.pending !== 0 || engines.failures || engines.fallbacks ||
-    engines.stages.tagging.openai_decisions !== messages.length)) {
-    throw new Error('Missing hosted stage evidence');
+  if (mode === 'required') {
+    checkRequiredStages(engines, true);
+    if (engines.stages.tagging.openai_decisions !== messages.length) throw new Error('Missing hosted tagging evidence');
   }
   const [history, parked] = await Promise.all([request('/agent/history'), request('/agent/issues')]);
   const issues = [...new Set([...history.map(h => h.proposal.trigger), ...parked.map(p => p.trigger)].map(t => t.productId + '/' + t.topic))].sort();
