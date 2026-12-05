@@ -90,6 +90,7 @@ export type Experiment = {
   result: Comparison | null;
   decision: { outcome: 'promote' | 'demote' | 'hold'; reasons: string[] } | null;
   startedAt?: string;
+  recordedAt?: string;
   targetPerArm?: number;
   variants?: { A: string[]; B: string[] };
 };

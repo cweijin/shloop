@@ -139,8 +139,8 @@ export function ExperimentDetail({ id }: { id: string }) {
       : undefined;
   return (
     <>
-      <Link className="back" href="/experiments">
-        ← All A/B tests
+      <Link className="back" href={e?.recordedAt ? '/agentic-loop/history' : '/experiments'}>
+        {e?.recordedAt ? '← Loop history' : '← All A/B tests'}
       </Link>
       <Notice errors={[detail.error, store.error]} />
       {e === undefined && !detail.error && <Loading />}
@@ -149,12 +149,12 @@ export function ExperimentDetail({ id }: { id: string }) {
         <section className="panel test-detail">
           <div className="test-detail-head">
             <div>
-              <div className="eyebrow">{p?.components?.length ? 'Bundle test' : 'Product test'}</div>
+              <div className="eyebrow">{e.recordedAt ? 'Saved A/B result' : p?.components?.length ? 'Bundle test' : 'Product test'}</div>
               <div className="product-title">
                 <h1>{p?.name || idProduct}</h1>
                 <span>
                   {idProduct}
-                  {p ? ' · ' + rm(p.base_price) : ''}
+                  {p && !e.recordedAt ? ' · ' + rm(p.base_price) : ''}
                 </span>
               </div>
               {e.startedAt && phase !== 'queued' && (
@@ -163,9 +163,12 @@ export function ExperimentDetail({ id }: { id: string }) {
                   {phase === 'active' ? ' – now' : ''}
                 </p>
               )}
+              {e.recordedAt && <p className="muted">Decision recorded {date(e.recordedAt, true)}</p>}
             </div>
             <div className="progress-box">
-              <Status status={e.status} />
+              {e.recordedAt && e.status === 'promoted'
+                ? <Badge tone="green">Change promoted</Badge>
+                : <Status status={e.status} />}
               {progress !== undefined && e.targetPerArm && (
                 <>
                   <progress max={e.targetPerArm} value={progress} aria-label="Shoppers per version" />
@@ -222,7 +225,9 @@ export function ExperimentDetail({ id }: { id: string }) {
               </div>
             </>
           ) : (
-            <Empty>{phase === 'queued' ? 'Waiting for the test to start.' : 'Waiting for A/B analytics.'}</Empty>
+            <Empty>{phase === 'finished'
+              ? e.decision?.reasons.join(' ') || 'The test ended without recorded metrics.'
+              : phase === 'queued' ? 'Waiting for the test to start.' : 'Waiting for A/B analytics.'}</Empty>
           )}
         </section>
       )}
