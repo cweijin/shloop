@@ -1,5 +1,6 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { QuestionFeed } from './question-feed.js';
 import type { Arm, Comparison, Decision, Evaluation, Message, Proposal, TagResult, Trigger, Verdict } from '../contracts/index.js';
 import { issueKey, TriggerCounter } from './logic/trigger.js';
 
@@ -29,8 +30,6 @@ export interface Attempt {
 }
 
 interface Observation { message: Message; tags: TagResult[] }
-export type QuestionSource = 'all' | 'buyers' | 'tests';
-interface IndexedObservation extends Observation { allCount: number; buyerCount: number }
 type Change =
   | { type: 'messages'; observations: Observation[] }
   | { type: 'attempt'; row: Attempt }
@@ -42,12 +41,12 @@ type Change =
 const keyOf = (trigger: Trigger) => issueKey(trigger.productId, trigger.topic);
 
 export class AgentMemory {
+  readonly questions = new QuestionFeed();
   readonly counter: TriggerCounter;
   readonly attempts = new Map<string, Attempt>();
   readonly active = new Map<string, Attempt>();
   readonly ready = new Map<string, Trigger>();
-  readonly messages = new Map<string, IndexedObservation>();
-  private readonly questionsBySource: Record<QuestionSource, Observation[]> = { all: [], buyers: [], tests: [] };
+  readonly messages = new Map<string, Observation>();
   private readonly byIssue = new Map<string, Attempt[]>();
   private readonly recent = new Map<string, Message[]>();
   private readonly held = new Map<string, TagResult[]>();
@@ -117,25 +116,6 @@ export class AgentMemory {
 
   history(trigger: Trigger): Attempt[] { return this.byIssue.get(keyOf(trigger)) ?? []; }
 
-  questions(source: QuestionSource, limit: number, after?: string): Observation[] | undefined {
-    const cursor = after === undefined ? undefined : this.messages.get(after);
-    if (after !== undefined && !cursor) return undefined;
-    // Counts at the cursor make even a page from the other source a direct slice.
-    let start = 0;
-    if (cursor) {
-      start = source === 'all' ? cursor.allCount : cursor.buyerCount;
-      if (source === 'tests') start = cursor.allCount - cursor.buyerCount;
-    }
-    return this.questionsBySource[source].slice(start, start + limit).map(({ message, tags }) => ({
-      message: { id: message.id, enquiryId: message.enquiryId, customerId: message.customerId,
-        productId: message.productId, text: message.text, at: message.at,
-        ...(message.experimentId !== undefined && { experimentId: message.experimentId }),
-        ...(message.arm !== undefined && { arm: message.arm }) },
-      tags: tags.map(({ messageId, customerId, productId, topic, confidence }) =>
-        ({ messageId, customerId, productId, topic, confidence })),
-    }));
-  }
-
   private count(tag: TagResult) {
     const trigger = this.counter.add(tag, this.messages.get(tag.messageId)?.message.text);
     if (trigger) this.ready.set(keyOf(trigger), trigger);
@@ -144,10 +124,7 @@ export class AgentMemory {
   private observe(item: Observation) {
     const { message, tags } = item;
     if (this.messages.has(message.id)) return;
-    this.questionsBySource.all.push(item);
-    this.questionsBySource[message.experimentId == null ? 'buyers' : 'tests'].push(item);
-    this.messages.set(message.id, { ...item, allCount: this.questionsBySource.all.length,
-      buyerCount: this.questionsBySource.buyers.length });
+    this.messages.set(message.id, item);
     const conversation = JSON.stringify([message.customerId, message.enquiryId]);
     this.recent.set(conversation, [...this.context(message).slice(-5), message]);
     for (const tag of tags) {
@@ -185,7 +162,10 @@ export class AgentMemory {
 
   private apply(change: Change) {
     if (change.type === 'messages') {
-      for (const item of change.observations) this.observe(item);
+      for (const item of change.observations) {
+        this.questions.append(item);
+        this.observe(item);
+      }
       return;
     }
     if (change.type === 'attempt') {
