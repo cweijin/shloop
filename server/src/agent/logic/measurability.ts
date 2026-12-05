@@ -32,15 +32,15 @@ function asksAboutContents(text: string): boolean {
     /\b(?:set|bundle|kit|pack|bag|box)\b.{0,50}\b(?:contains?|comes? with)\b|\bwhat (?:items? |pieces? )?(?:come|comes) (?:with|in)\b|\bpaying for .+ twice\b/i.test(text);
 }
 
-function contentsAsk(event: ShopEvent): boolean {
+function contentsAsk(event: ShopEvent, taggedAsks?: ReadonlySet<string>): boolean {
   const reason = event.reason?.trim().toLowerCase();
   if (/^(?:unclear:)?(?:(?:set|bundle|kit|pack)[_: -])?(?:contents|included_items)$/.test(reason ?? '')) return true;
   if (reason === 'unclear:bundle_price' || reason === 'unclear:bundle_swap') return false;
-  return !!event.text && asksAboutContents(event.text);
+  return taggedAsks?.has(event.id) === true || (!!event.text && asksAboutContents(event.text));
 }
 
 export function baseline(events: readonly ShopEvent[], targets: readonly string[], scope: Measurement['questionScope'] = 'all',
-  answerableNeeds?: readonly string[]): Baseline {
+  answerableNeeds?: readonly string[], taggedAsks?: ReadonlySet<string>): Baseline {
   const wanted = new Set(targets);
   const sessions = new Map<string, { landing: string | null; seen: boolean; asked: boolean; contents: boolean; uncovered: boolean; bought: boolean; finished: boolean }>();
   for (const event of events) {
@@ -53,7 +53,7 @@ export function baseline(events: readonly ShopEvent[], targets: readonly string[
       // A session that still has any known unanswered clarity need remains an asker after this edit.
       const need = event.reason?.match(/^unclear:(size|material|warmth|care|ingredients|lead_time)$/)?.[1];
       if (need && answerableNeeds && !answerableNeeds.includes(need)) row.uncovered = true;
-      row.contents ||= scope === 'set_contents' && contentsAsk(event);
+      row.contents ||= scope === 'set_contents' && contentsAsk(event, taggedAsks);
       row.asked ||= row.contents || !event.reason?.startsWith('unclear:bundle_');
     }
     row.bought ||= event.type === 'buy';
@@ -128,7 +128,8 @@ function explains(patch: Patch, question: string, product: Product | undefined, 
     /includ|inside|comes? (?:in|with)|term[a-z]*suk|part of|outfit|jacket|coat|puffer/i.test(question);
 }
 
-export function measureProposal(proposal: Proposal, store: StoreView, events: readonly ShopEvent[], perArm: number): Measurement {
+export function measureProposal(proposal: Proposal, store: StoreView, events: readonly ShopEvent[], perArm: number,
+  taggedAsks?: ReadonlySet<string>): Measurement {
   const product = store.products.find(p => p.id === proposal.trigger.productId);
   const targets = new Set<string>();
   for (const patch of proposal.patches) {
@@ -163,7 +164,8 @@ export function measureProposal(proposal: Proposal, store: StoreView, events: re
   const answerableNeeds = product && additions.length && proposal.trigger.topic === 'product_description_misleading'
     ? Object.entries(product.facts).filter(([, fact]) => fact.trim() && additions.some(s => s.includes(fact)))
       .map(([key]) => names[key] ?? key) : undefined;
-  const result = forecast(baseline(events, pages, contentsOnly ? 'set_contents' : 'all', answerableNeeds), pages, kind, covered, evidence.length, perArm);
+  const result = forecast(baseline(events, pages, contentsOnly ? 'set_contents' : 'all', answerableNeeds, taggedAsks),
+    pages, kind, covered, evidence.length, perArm);
   if (answerableNeeds) result.answerableNeeds = answerableNeeds;
   return result;
 }

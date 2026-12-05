@@ -10,6 +10,7 @@ import { plan } from './plan.js';
 import { issueKey } from './logic/trigger.js';
 import { matchingDetails, unverifiedSellerNotes } from './logic/grounding.js';
 import { baseline, forecast, measureProposal } from './logic/measurability.js';
+import { taggedNameAsks } from './logic/tagged-name-asks.js';
 import { sellerPrompt, sellerSchema, lessonPrompt, lessonSchema } from './prompts/planning.js';
 import { tagMessage, type AgentModel } from './logic/tagger.js';
 import { validateProposal } from './logic/validate.js';
@@ -144,6 +145,12 @@ export class AgentService implements OnApplicationBootstrap {
 
   private events() { return this.baselineEvents ??= this.tracking.list().filter(e => e.experimentId == null); }
 
+  private nameAsks(trigger: Trigger) {
+    if (trigger.topic === 'product_name_misleading' && trigger.productId) {
+      return taggedNameAsks(trigger.productId, this.events(), this.memory.messages);
+    }
+  }
+
   private catalogSignature(trigger: Trigger, view: StoreView) {
     const subject = trigger.productId === null ? view.products : view.products.find(p => p.id === trigger.productId);
     return createHash('sha256').update(JSON.stringify(subject ?? null)).digest('hex');
@@ -163,7 +170,8 @@ export class AgentService implements OnApplicationBootstrap {
       if (!m) return false;
       // Legacy journals pooled every question. Rebuild that forecast once from the current candidate and catalog.
       if (!m.questionScope) return true;
-      const current = baseline(this.events(), m.targets, m.questionScope, m.answerableNeeds);
+      const current = baseline(this.events(), m.targets, m.questionScope, m.answerableNeeds,
+        m.questionScope === 'set_contents' ? this.nameAsks(state.trigger) : undefined);
       if (current.sessions === m.sessions && current.askers === m.askers && current.buyers === m.buyers &&
           current.contentsAskers === m.contentsAskers && current.uncoveredAskers === m.uncoveredAskers) return false;
       return (!m.sessions && current.sessions > 0) ||
@@ -224,7 +232,7 @@ export class AgentService implements OnApplicationBootstrap {
           [...this.memory.active.values()].some(row => row.proposal.patches.some(other => other.type === 'update_content' &&
             other.productId === p.productId && other.payload.field === p.payload.field)))) return;
         const perArm = 2 * Number(process.env.SHLOOP_BUYERS_PER_ARM ?? rules.decision.buyersPerArm);
-        const measurement = measureProposal(proposal, view, this.events(), perArm);
+        const measurement = measureProposal(proposal, view, this.events(), perArm, this.nameAsks(trigger));
         const gateOff = process.env.SHLOOP_MEASURE_GATE === 'off';
         if (measurement.sessions || !gateOff) proposal.hypothesis += ' ' + measurement.hypothesis;
         const { verdict } = checked;
