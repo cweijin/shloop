@@ -17,41 +17,47 @@ npm ci
 OPENAI_API_KEY= SHLOOP_MODEL_MODE=off SHLOOP_PACK=winter_demo npm run demo
 ```
 
-The launcher builds the API and dashboard, allocates local ports, and imports the pack into a fresh state directory. When it prints **Ready**, open the dashboard URL from the terminal.
+When the launcher prints **Ready**, open its dashboard URL and choose **Connected API**. The launcher builds both apps, imports the demo messages and historical shop events, and uses a fresh state directory.
 
-1. Select **Connected API**. Open **Buyer questions** to see the messages and **Agentic Loop** to inspect the proposals.
-2. Send shoppers to a running trial from a second terminal using the traffic command below. For the first trial, set `--product thermal_top`.
-3. Open **A/B tests** for the two versions and their measured results. A winning change appears in **Products → Store version history**. Ctrl+C in the launcher terminal stops both services.
+1. Open **Buyer questions** for the source messages and **Agentic Loop** for the proposals.
+2. For this offline store, send shoppers with the manual command below. For a hosted run, use **Dataset simulation** to tag the pack and send shoppers automatically.
+3. Open **A/B tests** for the result and **Products → Version history** for a published change. Ctrl+C stops the launcher.
 
-### Run a hosted dataset from the dashboard
+### One-click hosted demo
 
-Set `OPENAI_API_KEY` in the server environment or the git-ignored root `.env`. Make sure `codex --version` works on the same machine. From the repository root, run:
-
-```sh
-npm run dev:dataset
-```
-
-Open **Agentic Loop**, choose **Connected API**, select **winter_demo**, and click **Run tag + simulation**. The worker loads the pack’s shop history, tags buyer messages, and sends shoppers to up to two eligible tests at a time. Open **Agent changes** for the proposed edits or **A/B tests** for shopper counts and decisions. [Open the local dashboard](http://localhost:3231/agentic-loop)
-
-For `winter_demo`, the expected demo is **133 messages tagged, four tests, three promotions and one hold in about three minutes**. Hosted latency and the statistical results can vary. To view the dev dashboard from another device, set `SHLOOP_DEV_ORIGINS` in the shell that starts it to the dashboard machine’s hostname or IP address (comma-separated for several). Open that address on port 3231.
-
-OpenAI Decisions (`gpt-6-luna`) tags buyer messages. The recording configuration below uses high reasoning effort for Codex calls, including page judgements:
+Set `OPENAI_API_KEY` in the server environment or git-ignored root `.env`, and check that `codex --version` works. Start the fast demo from the repository root:
 
 ```sh
-SHLOOP_ASTRA_MODEL=gpt-6.2-sol SHLOOP_ASTRA_EFFORT=high \
-SHLOOP_MEASURE_GATE=off SHLOOP_PLAN_TOP=6 npm run dev:dataset
+SHLOOP_MEASURE_GATE=off npm run dev:dataset
 ```
 
-### Send traffic to another experiment
+Open the dashboard, choose **Connected API → Agentic Loop**, select **winter_demo** in **Dataset simulation**, and click **Run tag + simulation**. The API listens on port 3230. The worker loads the pack’s shop history, tags the buyer messages and sends shoppers to up to two eligible running tests at once. **Agent changes** shows proposed edits. **A/B tests** shows progress and decisions. [Open the dashboard](http://localhost:3231/agentic-loop)
 
-A **Running** experiment is accepting shoppers. Each version needs completed visits on an eligible product before the evaluator can act. For a store started with `npm run demo`, use a second terminal in the repository root. Set `SHLOOP_API` to the URL on the launcher's **API** line (the port below is an example).
+For `winter_demo`, an exhausted quota reported during preflight appears in the engine badge and stops the run before tagging or testing. To view the dev dashboard from another device, set `SHLOOP_DEV_ORIGINS` in the launching shell to the hostname or IP used by that device, then open that address on port 3231.
+
+### Manual shopper traffic
+
+For a store started by `npm run demo`, set `SHLOOP_API` to the address printed on the launcher’s **API** line. From another terminal in the repository root, send a cohort to a product with a running trial:
 
 ```sh
-export SHLOOP_API=http://127.0.0.1:49152/api
-npm run simulate -- --product head_to_toe --twins --buyers 100 --seed 101
+export SHLOOP_API=http://127.0.0.1:49152/api  # replace with the printed address
+npm run simulate -- --product thermal_top --twins --buyers 100 --mix unsure_buyer=1 --seed 101
 ```
 
-With `--twins`, 100 buyers generate 100 matched pairs. If the first look is inconclusive, send the next cohort with a **new seed**. The simulator derives buyer and pair IDs from the seed and index. Other winter demo landing products include `thermal_duo` and `thermal_long_johns`.
+This sends 100 matched pairs. If the evaluator requests a second look, repeat with a new seed. Change `--product` to target another eligible trial.
+
+## Results
+
+In the team’s hosted `winter_demo` dataset run on **5 December 2026**, OpenAI Decisions (`gpt-6-luna`) tagged **133 buyer messages**. Codex used `gpt-6.2-sol` at high effort with the measurement gate off. Four tests reached a decision in about three minutes.
+
+| Change | Simulated shopper metric, original → proposed | Decision |
+| --- | --- | --- |
+| Thermal Crew Top description | Question rate 47% → 10% | Promoted |
+| Head-to-Toe set name | Question rate 56% → 39% | Promoted |
+| Thermal Duo second-top colour option | Conversion 8% → 11.5% | Promoted |
+| Crew socks bundle offer | Conversion 22.5% → 25.5% | Held. The p-value of 0.031 exceeded the 0.025 threshold for that look. |
+
+A separate strict hosted smoke on `winter_demo` passed **26 of 26 checks with zero fallbacks**. Both runs used simulated shoppers. The table records the dataset run; another cohort can produce different rates and decisions.
 
 ## How the loop works
 
@@ -82,6 +88,8 @@ flowchart LR
 | `SHLOOP_MODEL_MODE` | `auto` for the API | `off` uses local logic, `auto` allows fallbacks, and `required` enforces hosted stages. With no key or mode configured, the launcher selects `off`. A configured OpenAI key makes the launcher select `required`. |
 | `SHLOOP_ASTRA_MODEL` | `gpt-6.2-astra` | Model used by the Codex CLI. |
 | `SHLOOP_ASTRA_EFFORT` | `xhigh` | Global Codex effort. Accepts `minimal`, `low`, `medium`, `high`, or `xhigh`. |
+| `SHLOOP_CODEX_TIMEOUT_MS` | 45,000 ms for the standalone API; 240,000 ms for dataset runs | Timeout for one Codex call. An explicit value overrides the default. |
+| `SHLOOP_DEV_ORIGINS` | Unset (Next.js defaults) | Comma-separated additional hostnames or IPs allowed to load development assets. |
 | `SHLOOP_ASTRA_JUDGE_EFFORT` | Inherits global effort | Overrides effort for shopper page judgements. |
 | `SHLOOP_THRESHOLD` | `5` | Distinct buyers required for the same product and actionable topic. |
 | `SHLOOP_BUYERS_PER_ARM` | Pack rule (100 in the winter packs) | Finished shoppers per version at the first look. |
@@ -119,6 +127,9 @@ The regular smoke supports `winter` and `winter_demo`. Use `npm run smoke:split-
 
 | Request | What it gives you |
 | --- | --- |
+| `GET /api/dataset-runs` | Available packs and the latest run’s status, tagging progress and shopper counts. |
+| `POST /api/dataset-runs` | Start a run with a JSON body such as `{"dataset":"winter_demo"}` and the `X-Shloop-Dataset-Run: start` header. |
+| `GET /api/dataset-runs/:id/results` | Download the saved JSON report when the run has written results. |
 | `POST /api/agent/messages` | Accepts an array in the pack’s `messages.json` format. Sending an identical message ID and payload again is safe. |
 | `GET /api/agent/questions?source=buyers` | Saved buyer messages with their tags. Use the `after` cursor to page through a larger pack. |
 | `GET /api/agent/history` | Proposals, seller checks, recorded looks, and lessons. |
@@ -130,7 +141,7 @@ If a hosted page check fails, the test detail shows the error class and retry st
 
 ## How we built Shloop with Codex
 
-The team worked with Codex agents through the issue flow in `.agents/flow`. Each issue identified one owner and one area for its pull request. CI ran verification and offline smoke checks so teammates could review changes against the same contracts. [Issue workflow](.agents/flow/README.md) · [CI checks](.github/workflows/verify.yml)
+The team used Codex agents with the issue flow in `.agents/flow`. The usual unit of work was one issue, one owner area and one pull request. CI ran verification and offline smoke checks so teammates could review changes against the same contracts. [Issue workflow](.agents/flow/README.md) · [CI checks](.github/workflows/verify.yml)
 
 Codex also runs inside Shloop. For planning, written seller-rule checks, shopper page judgements and lessons, the server starts a single-turn Codex CLI process in a read-only sandbox and checks its output against the stage’s JSON schema. The shared statistical evaluator decides whether a change wins. [Codex harness](server/src/common/codex-harness.ts) · [A/B decision logic](server/src/analytics/logic/decide.ts)
 
