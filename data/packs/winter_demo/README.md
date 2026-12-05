@@ -35,7 +35,7 @@ The runtime loader reads the five JSON files in this directory together. Other f
 | [messages.json](messages.json) | 133 buyer turns from 110 customers | `id`, `enquiryId`, `customerId`, nullable `productId`, `text`, UTC timestamp `at`. Messages arrive in chronological order and carry no expected labels. |
 | [enquiries.json](../../replay/winter_demo/enquiries.json) | 111 conversations, 266 buyer and seller turns | `id`, `customerId`, `sessionId`, nullable `productId`, `turns[]`. Each turn has `role`, `text`, `at`. Buyer turns also have `messageId` and `eventId` for exact joins. |
 | [events.jsonl](../../replay/winter_demo/events.jsonl) | 2,992 shopper actions in 992 sessions | One JSON record per line. `id`, `sessionId`, `type`, nullable `productId`, RM `value`, `at`, `experimentId`, `arm`. Asks have `text` and departures have `reason`. The experiment fields are null throughout the historical baseline. |
-| [labels.json](../../_truth/winter_demo/labels.json) | 133 offline expected tags | `messageId` joins to a buyer turn. `topic` uses the app enum, `productId` is nullable, and `case` distinguishes the authored scenario, including missing-item requests. |
+| [message-labels.json](../../_truth/winter_demo/message-labels.json) | 133 offline expected tags | `messageId` joins to a buyer turn. `topic` uses the current dataset vocabulary, `productId` is nullable, and `case` distinguishes the authored scenario, including missing-item requests. |
 | [dialogues.tsv](../../_truth/winter_demo/dialogues.tsv) | 77 exchanges from 16–29 November | `thread`, `sku`, `case`, `buyer`, `seller`. One row pairs a buyer's message with the staff reply. A dash in `sku` represents a store-wide enquiry. |
 | [early-november.tsv](../../_truth/winter_demo/early-november.tsv) | 44 exchanges from 1–15 November | Uses the same five columns as `dialogues.tsv`. Includes routine shopping, delivery and pickup clarifications, and missing-item enquiries. |
 | [bundle-demand.tsv](../../_truth/winter_demo/bundle-demand.tsv) | 12 exchanges from 30 November | Same five fields plus `customer`, an optional existing buyer ID. A new visit can open an enquiry for the same buyer. |
@@ -55,6 +55,8 @@ The denominators are **133 buyer messages** and **110 distinct customers**. One 
 | `none` | 76 (57.1%) | 67 (60.9%) | 52 routine shopping turns, 15 policy questions and 9 missing-item requests |
 
 **Missing items** account for 9/133 messages (6.8%) from 9/110 customers (8.2%). Buyers ask for earmuffs, backpack covers, insoles, ponchos, scarves, children's snow boots, ski goggles, ski bibs and a balaclava. They have `productId: null` and the offline case `missing`. The current tag contract uses `none` for these requests. The business goal is to record unmet demand without triggering a page change. [Business logic](../../../docs/BUSINESS_LOGIC.md)
+
+For offline scoring use [the current per-message key](../../_truth/winter_demo/message-labels.json). The earlier `labels.json` is frozen for the agent regression that still uses the previous vocabulary. The agent migration tracks retiring that snapshot. [Agent issue #71](https://github.com/cweijin/shloop/issues/71)
 
 ## Baseline and assumptions
 

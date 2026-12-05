@@ -28,7 +28,7 @@ Chats range from short English or Malay questions to mixed-language orders, clar
 
 ### What the loop can learn
 
-The schema has **four issue topics plus `none`**. Use `option_add` when a buyer wants a selectable choice on an existing listing, such as a second colour in a set. Use `bundle_offer` when the buyer wants a new combination sold together. This table counts each conversation once by its opening question. The training percentages use all 585 conversations. Test percentages use all 368. Labels record the topic of each individual turn, so a thank-you after a product question counts as `none` when scoring messages. The shared `CURRENT_TOPICS` list defines the allowed labels. [Topic schema](../server/src/contracts/enquiry.ts)
+The schema has **four issue topics plus `none`**. Use `option_add` when a buyer wants a selectable choice on an existing listing, such as a second colour in a set. Use `bundle_offer` when the buyer wants a new combination sold together. This table counts each conversation once by its opening question. The training percentages use all 585 conversations. Test percentages use all 368. Labels record the topic of each individual turn, so a thank-you after a product question counts as `none` when scoring messages. The shared `CURRENT_TOPICS` list defines the allowed labels. Use those labels for exact-match scoring. The live agent, hosted decision schema and dashboard have separate migration issues. [Topic schema](../server/src/contracts/enquiry.ts)
 
 | Expected topic | Buyer situation | Sep | Oct | Train share | Nov test (share) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -56,7 +56,7 @@ The two packs have the same schema. Run the agent on the buyer messages. The tra
 | Messages | One row per buyer turn. `id`, `enquiryId`, `customerId`, `productId`, `text` and `at`, sorted by time. | [738 messages](packs/winter_train/messages.json) | [464 messages](packs/winter_test/messages.json) |
 | Enquiries | One conversation. `id`, `customerId`, `sessionId`, `productId`, `turns[]`. Each turn has `role`, `text`, `at`. Buyer turns also have `messageId` and `eventId`. | [585 enquiries](replay/winter_train/enquiries.json) | [368 enquiries](replay/winter_test/enquiries.json) |
 | Events | One JSON object per line. `id`, `sessionId`, `experimentId`, `arm`, `type`, `productId`, `value`, `at`, with `text` for asks or `reason` for departures. | [17,321 events](replay/winter_train/events.jsonl) | [10,472 events](replay/winter_test/events.jsonl) |
-| Labels | One expected tag per buyer turn. `messageId` joins to the public message, `topic` and `productId` give the expected prediction, and `case` distinguishes the two `none` cases. | [738 training labels](_truth/winter_train/labels.json) | [464 test labels for offline scoring](_truth/winter_test/labels.json) |
+| Labels | One expected tag per buyer turn. `messageId` joins to the public message, `topic` and `productId` give the expected prediction, and `case` distinguishes policy questions, missing items and routine turns within `none`. | [738 training labels](_truth/winter_train/labels.json) | [464 test labels for offline scoring](_truth/winter_test/labels.json) |
 
 A buyer turn, its message and its `ask` event all carry the same text and timestamp. Pick one ingestion path to count the interaction once. For a customer-level trigger, count distinct `customerId` values per product and topic.
 
@@ -112,7 +112,7 @@ npx tsx --tsconfig server/tsconfig.json data/tools/check_winter_contracts.mts wi
 
 Kabus Travel Wear is a synthetic winter-wear shop in Puchong, Malaysia. This pack gives the team one question to follow from a buyer's message to a possible store edit. The Thermal Crew Top page describes the seams and packaging. Six buyers ask how warm it is. The merchant's catalog says it is a light base layer and explains when to add a mid layer and jacket. A proposed description edit can draw on that fact, and a later experiment can measure whether fewer buyers need to ask.
 
-For the hackathon demo, select `SHLOOP_PACK=winter_demo`. Its 133 buyer messages cover four recurring store requests across 992 visits from 1–30 November 2026. The pack guide includes the schema, issue proportions, trigger examples and replay commands. [Winter demo dataset](packs/winter_demo/README.md)
+For the hackathon demo, select `SHLOOP_PACK=winter_demo` and score with [the current demo labels](_truth/winter_demo/message-labels.json). Its 133 buyer messages cover four recurring store requests across 992 visits from 1–30 November 2026. The pack guide includes the schema, issue proportions, trigger examples and replay commands. [Winter demo dataset](packs/winter_demo/README.md)
 
 For a larger replay, select `SHLOOP_PACK=winter_expanded`. It includes all 111 demo conversations plus 222 additional conversations across the same month. [Expanded November dataset](packs/winter_expanded/README.md)
 

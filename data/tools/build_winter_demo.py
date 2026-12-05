@@ -21,6 +21,11 @@ TOPICS = {
 }
 
 
+def label_filename(pack_name):
+    # The starter and demo publish the per-message key under the same name.
+    return "message-labels.json" if pack_name in {"winter", "winter_demo"} else "labels.json"
+
+
 def timestamp(date):
     return date.isoformat(timespec="seconds").replace("+00:00", "Z")
 
@@ -156,7 +161,7 @@ def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""
             shutil.copyfile(PACK / filename, pack_out / filename)
     write_json(pack_out / "messages.json", sorted(messages, key=lambda m: (m["at"], m["id"])))
     write_json(replay_out / "enquiries.json", sorted(enquiries, key=lambda e: e["id"]))
-    write_json(truth_out / "labels.json", sorted(labels, key=lambda label: label["messageId"]))
+    write_json(truth_out / label_filename(pack_name), sorted(labels, key=lambda label: label["messageId"]))
     with (replay_out / "events.jsonl").open("w", encoding="utf-8") as out:
         for event in sorted(events, key=lambda e: (e["at"], e["id"])):
             out.write(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n")

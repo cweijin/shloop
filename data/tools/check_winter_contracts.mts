@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
+import { currentTopic, type Topic } from '../../server/src/contracts/enquiry.js';
 import { PackService } from '../../server/src/common/pack.service.js';
 
 const selected = process.argv[2] ?? 'winter_demo';
@@ -37,9 +38,13 @@ if (selected === 'winter') {
   for (const event of eventText.trimEnd().split('\n')) source.push('(' + event + ') satisfies ShopEvent;');
 }
 
-const labelFile = selected === 'winter' ? 'message-labels.json' : 'labels.json';
+const labelFile = ['winter', 'winter_demo'].includes(selected) ? 'message-labels.json' : 'labels.json';
 const labels = JSON.parse(readFileSync(resolve(data, '_truth', selected, labelFile), 'utf8'));
 assert.deepEqual(labels.map((l: {messageId: string}) => l.messageId).sort(), pack.messages.map(m => m.id).sort());
+if (selected === 'winter_demo') {
+  const previous = JSON.parse(readFileSync(resolve(data, '_truth', selected, 'labels.json'), 'utf8'));
+  assert.deepEqual(previous.map((row: {topic: Topic}) => ({ ...row, topic: currentTopic(row.topic) })), labels);
+}
 for (const topic of new Set(labels.map((l: {topic: string}) => l.topic))) {
   source.push(JSON.stringify(topic) + ' satisfies CurrentTopic;');
 }
