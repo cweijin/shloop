@@ -21,6 +21,7 @@
     "ab:name": "npm run ab:name -w server --",
     "ab:description": "npm run ab:description -w server --",
     "ab:bundle": "npm run ab:bundle -w server --",
-    "ab:swap": "npm run ab:swap -w server --"
+    "ab:swap": "npm run ab:swap -w server --",
+    "ab:colour": "npm run ab:colour -w server --"
   }
 }

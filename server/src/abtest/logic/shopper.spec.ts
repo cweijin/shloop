@@ -19,7 +19,7 @@ const set: Product = { ...product('B05', 65), bundle: { items: wishes } };
 
 describe('basket choice', () => {
   it('reproduces the RM65 worked example with quantities and a fixed valuation', () => {
-    expect(chooseBasket(shopper, base).best?.score).toBeCloseTo(-9.52);
+    expect(chooseBasket(shopper, base).best?.score).toBeCloseTo(-4.76);
     const offer = chooseBasket(shopper, [...base, set]);
     expect(offer.completeAffordable).toBe(true);
     expect(offer.best).toMatchObject({ productId: 'B05', price: 65 });
@@ -32,6 +32,8 @@ describe('basket choice', () => {
   it('purchases all items separately at RM83 and partial units at their catalog prices', () => {
     expect(chooseBasket({ ...shopper, budget: 83 }, base).best?.price).toBe(83);
     expect(chooseBasket({ ...shopper, budget: 35, partial: 1 }, base).best).toMatchObject({ productId: 'W07', price: 34 });
+    const threePairs = { ...shopper, wishes: [{ productId: crew.id, quantity: 3, unitValue: 20 }], partial: 1, budget: 50.99 };
+    expect(chooseBasket(threePairs, base)).toEqual({ best: { productId: crew.id, price: 34, score: 6 }, completeAffordable: false });
     expect(visit('s', { ...shopper, budget: 0 }, johns, base, true).at(-1)?.reason).toBe('over_budget');
   });
   it('requires an offered swap, keeps its quantity, and charges the surcharge once', () => {

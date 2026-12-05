@@ -3,13 +3,14 @@ import { EventBusService } from '../common/event-bus.service.js';
 import { AnalyticsApi, EVALUATION_LOOKS, EVENTS, type DecisionRule, type Evaluation, type Experiment,
   type ShopEvent } from '../contracts/index.js';
 import { finishedPerArm, lookCohort } from './logic/progress.js';
+import { offerQuestionScope } from './logic/targets.js';
 
 @Injectable()
 export class EvaluationService {
   constructor(@Inject(AnalyticsApi) private readonly analytics: AnalyticsApi,
     @Inject(EventBusService) private readonly bus: EventBusService) {}
 
-  check(experiment: Experiment, events: ShopEvent[], targets: string[], rules: DecisionRule) {
+  check(experiment: Experiment, events: ShopEvent[], targets: string[], rules: DecisionRule, audience: ReadonlySet<string>) {
     if (experiment.status !== 'running') return;
     const history = experiment.evaluations ??= [];
     experiment.finished = finishedPerArm(events);
@@ -20,7 +21,9 @@ export class EvaluationService {
       experiment.status = 'evaluating';
       let evaluation: Evaluation;
       try {
-        const comparison = this.analytics.compare(lookCohort(events, required), experiment.kind, targets);
+        const cohort = lookCohort(events, required);
+        const scope = experiment.kind === 'conversion' ? offerQuestionScope(cohort, targets, audience) : { events: cohort, targets };
+        const comparison = this.analytics.compare(scope.events, experiment.kind, scope.targets);
         const decision = this.analytics.decide(comparison, rules);
         evaluation = { look, alpha: rules.alpha / EVALUATION_LOOKS, comparison, decision,
           final: decision.outcome !== 'hold' || look === EVALUATION_LOOKS };

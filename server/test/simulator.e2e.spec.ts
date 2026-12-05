@@ -13,10 +13,12 @@ import { AppModule } from '../src/app.module.js';
 import { AgentModule } from '../src/agent/agent.module.js';
 import { EventBusService } from '../src/common/event-bus.service.js';
 import { LlmService } from '../src/common/llm.service.js';
+import { PackService } from '../src/common/pack.service.js';
 import { fixtures } from '../src/contracts/fixture-data.js';
 import { EVENTS, FakeStoreApi, StoreApi, type Experiment, type ShopEvent } from '../src/contracts/index.js';
 import { readOptions } from '../scripts/simulation/options.js';
 import { sendTraffic } from '../scripts/simulation/runner.js';
+import { scenarioPages } from '../scripts/simulation/scenarios.js';
 import { ShopClient } from '../scripts/simulation/shop-client.js';
 
 @Module({}) class SuppliedProposals {}
@@ -71,6 +73,32 @@ it('sends opposite-arm twins through the real evaluator and holds an FAQ-only ch
   }
   expect(await sendTraffic(client, { ...opts, batch: 3 })).toMatchObject({ visits: 0, buys: 0, asks: 0 });
   expect(await client.request('/tracking/events')).toHaveLength(events.length);
+});
+
+it('reports the recorded component-page bundle-price question rate in each arm of the first look', async () => {
+  vi.stubEnv('SHLOOP_PACK', 'winter_demo');
+  vi.stubEnv('SHLOOP_BUYERS_PER_ARM', '100');
+  const { store, products, policies, rules } = app.get(PackService).load();
+  const control = { store, products, policies, versionId: 'v0' };
+  const { patch, variant, landing, mix } = scenarioPages('bundle', control, rules);
+  vi.spyOn(pageViews, 'snapshot').mockReturnValue(control);
+  vi.spyOn(pageViews, 'preview').mockReturnValue(variant);
+  const proposal = { ...fixtures.proposal.proposal, patches: [patch] };
+  app.get(EventBusService).emit(EVENTS.proposalValidated, { proposal, verdict: fixtures.proposal.verdict });
+  await sendTraffic(client, { buyers: 100, batch: 25, seed: 1, twins: true, product: landing, mix });
+
+  const [test] = await client.request<Experiment[]>('/experiments');
+  const recorded = await client.request<ShopEvent[]>('/experiments/' + test.id + '/events');
+  const guardrail = test.evaluations?.[0].comparison.guardrails?.find(g => g.metric === 'questionRate');
+  expect(test.finished).toEqual({ A: 100, B: 100 });
+  for (const arm of ['A', 'B'] as const) {
+    const asks = recorded.filter(e => e.arm === arm && e.type === 'ask');
+    const priceAsks = asks.filter(e => e.reason === 'unclear:bundle_price' && e.productId === landing);
+    const askers = new Set(priceAsks.map(e => e.sessionId)).size;
+    expect(askers).toBe(arm === 'A' ? 9 : 3);
+    expect(new Set(asks.map(e => e.sessionId)).size).toBeGreaterThan(askers);
+    expect(guardrail?.[arm === 'A' ? 'a' : 'b']).toBe(askers / test.finished[arm]);
+  }
 });
 
 it('runs the CLI against live pages, handles large batches, and skips replayed visits after a server restart', async () => {

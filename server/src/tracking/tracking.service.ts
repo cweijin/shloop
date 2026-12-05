@@ -12,13 +12,20 @@ export class TrackingService implements ShopEventStore {
   private readonly file = resolve(process.env.SHLOOP_STATE_DIR ?? resolve(import.meta.dirname, '../../../state'), 'shop-events.jsonl');
   private readonly events: ShopEvent[] = existsSync(this.file)
     ? readFileSync(this.file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)) : [];
-  private readonly finished = new Set(this.events.filter(e => e.type === 'buy' || e.type === 'leave').map(e => e.sessionId));
+  private readonly finished = new Map<string, string | null>();
 
-  constructor(@Inject(EventBusService) private readonly bus: EventBusService) {}
+  constructor(@Inject(EventBusService) private readonly bus: EventBusService) {
+    for (const e of this.events) {
+      if ((e.type === 'buy' || e.type === 'leave') && !this.finished.has(e.sessionId)) {
+        this.finished.set(e.sessionId, e.experimentId);
+      }
+    }
+  }
 
   append(inputs: ShopEventInput[], oncePerSession = false) {
     const accepted: ShopEvent[] = [];
-    const finishedInBatch = new Set<string>();
+    const finishedInBatch = new Map<string, string | null>();
+    const experimentIds = new Set<string>();
     let skipped = 0;
     const rejected: { index: number; error: string }[] = [];
     inputs.forEach((input, index) => {
@@ -26,11 +33,18 @@ export class TrackingService implements ShopEventStore {
       if ('error' in parsed) rejected.push({ index, error: parsed.error });
       else {
         const event = parsed.ok;
-        if (oncePerSession && (this.finished.has(event.sessionId) || finishedInBatch.has(event.sessionId))) {
+        const storedExperiment = finishedInBatch.has(event.sessionId)
+          ? finishedInBatch.get(event.sessionId) : this.finished.get(event.sessionId);
+        if (oncePerSession && storedExperiment !== undefined) {
           skipped++;
+          // A replay can retry evaluation even if the shopper now has a different assignment.
+          if (storedExperiment !== null) experimentIds.add(storedExperiment);
           return;
         }
-        if (event.type === 'buy' || event.type === 'leave') finishedInBatch.add(event.sessionId);
+        if (event.experimentId !== null) experimentIds.add(event.experimentId);
+        if (storedExperiment === undefined && (event.type === 'buy' || event.type === 'leave')) {
+          finishedInBatch.set(event.sessionId, event.experimentId);
+        }
         accepted.push({ ...event, id: 'event_' + randomUUID().replaceAll('-', '_'), at: event.at ?? new Date().toISOString() });
       }
     });
@@ -38,14 +52,15 @@ export class TrackingService implements ShopEventStore {
       mkdirSync(dirname(this.file), { recursive: true });
       appendFileSync(this.file, accepted.map(event => JSON.stringify(event) + '\n').join(''));
       this.events.push(...accepted);
-      for (const session of finishedInBatch) this.finished.add(session);
+      for (const [session, experiment] of finishedInBatch) this.finished.set(session, experiment);
       for (const event of accepted) {
         if (event.type !== 'ask') continue;
         const message = askToMessage(event);
         if (message) this.bus.emit(EVENTS.questionAsked, { message });
       }
-      const ids = accepted.map(event => event.experimentId).filter(id => id !== null);
-      this.bus.emit(EVENTS.eventsAppended, { count: accepted.length, experimentIds: [...new Set(ids)] });
+    }
+    if (accepted.length || experimentIds.size) {
+      this.bus.emit(EVENTS.eventsAppended, { count: accepted.length, experimentIds: [...experimentIds] });
     }
     return { accepted, rejected, ...(oncePerSession ? { skipped } : {}) };
   }

@@ -17,6 +17,7 @@ const predictions: Record<ScenarioName, [Topic, string]> = {
   description: ['product_description_misleading', 'Adding size, material and care details will reduce unanswered questions.'],
   bundle: ['bundle_offer', 'Offering the full basket as an affordable set will increase conversion.'],
   swap: ['bundle_swap', 'Offering crew socks in the existing set will increase conversion.'],
+  colour: ['bundle_swap', 'Letting shoppers choose the second Thermal Duo top in navy will reduce colour enquiries.'],
 };
 
 export async function startScenario(name: ScenarioName) {

@@ -2,10 +2,12 @@ import type { BundleItem, Product } from '../../../contracts/index.js';
 import { fnv1a } from '../assign.js';
 import { availableNeeds, type NeedId } from './needs.js';
 import { draw, drawProfile, type Mix, type Persona } from './profile.js';
+import { drawSecondTopColour, type ColourPreference } from './thermal-duo.js';
 
 export interface Wish extends BundleItem { unitValue: number }
 export interface Shopper {
-  persona: Persona; productId: string; need?: NeedId; wishes: Wish[]; budget: number; bonus: number; partial: number;
+  persona: Persona; productId: string; need?: NeedId; secondTopColour?: ColourPreference;
+  wishes: Wish[]; budget: number; bonus: number; partial: number;
   browse: number; ask: number; tolerate: number; checkout: number;
   dice: { browse: number; ask: number; wait: number; tolerate: number; askBundle: number; checkout: number; phrasing: number };
 }
@@ -53,8 +55,10 @@ export function drawShopper(products: Product[], landing: Product, rand: () => n
   const budget = draw(p.budget, rand) * (p.persona === 'budget_buyer' ? 1 : retail);
   const needs = availableNeeds(landing);
   const need = needs[Math.floor(rand() * needs.length)];
-  return { persona: p.persona, productId: landing.id, need, wishes, budget: Math.round(100 * budget) / 100,
+  const shopper: Shopper = { persona: p.persona, productId: landing.id, need, wishes, budget: Math.round(100 * budget) / 100,
     bonus: draw(p.bonus, rand), partial: draw(p.partial, rand), browse: draw(p.browse, rand),
     ask: draw(p.ask, rand), tolerate: draw(p.tolerate, rand), checkout: draw(p.checkout, rand),
     dice: { browse: rand(), ask: rand(), wait: rand(), tolerate: rand(), askBundle: rand(), checkout: rand(), phrasing: rand() } };
+  const secondTopColour = drawSecondTopColour(landing, products, p.persona, rand);
+  return secondTopColour ? { ...shopper, need: undefined, secondTopColour } : shopper;
 }

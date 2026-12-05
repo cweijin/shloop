@@ -2,6 +2,7 @@ import type { Product, ShopEventInput } from '../../contracts/index.js';
 import { chooseBasket } from './simulation/basket.js';
 import { drawShopper, type Shopper } from './simulation/demand.js';
 import { isNeedId, keywordAnswer, question } from './simulation/needs.js';
+import { secondTopSurcharge } from './simulation/thermal-duo.js';
 
 export interface Need { id: string; keywords: string[]; question: string }
 
@@ -16,6 +17,10 @@ export function visit(sessionId: string, shopper: Shopper, landing: Product, pro
   emit('view');
   if (dice.browse >= shopper.browse) return leave('just_browsing');
   emit('click');
+  if (shopper.secondTopColour) {
+    answered = secondTopSurcharge(landing, shopper.secondTopColour) !== undefined;
+    doubt = { id: 'bundle_swap', question: 'Can I choose ' + shopper.secondTopColour.label + ' for just the second top in ' + landing.name + '?' };
+  }
   if (doubt && !answered) {
     const reason = 'unclear:' + doubt.id;
     if (dice.ask < shopper.ask) emit('ask', { text: doubt.question, reason });

@@ -65,7 +65,7 @@ export class AbtestService {
     const B = this.store.preview(test.experiment.proposal.patches);
     test.views = { A, B };
     test.experiment.controlVersionId = A.versionId;
-    this.audiences.set(test.experiment.id, audience(test.targets, B));
+    this.audiences.set(test.experiment.id, audience(test.targets, A, B));
   }
 
   @OnEvent(EVENTS.versionCreated)
@@ -98,7 +98,8 @@ export class AbtestService {
       const test = this.tests.get(id);
       if (test?.experiment.status !== 'running') continue;
       try {
-        this.evaluation.check(test.experiment, this.events.list({ experimentId: id }), test.targets, test.rule);
+        const events = this.events.list({ experimentId: id });
+        this.evaluation.check(test.experiment, events, test.targets, test.rule, this.audiences.get(id)!);
         if (test.experiment.finishedAt) {
           this.assignments.release(id);
           this.audiences.delete(id);

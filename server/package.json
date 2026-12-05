@@ -12,7 +12,8 @@
     "ab:name": "tsx scripts/ab-scenario.ts name",
     "ab:description": "tsx scripts/ab-scenario.ts description",
     "ab:bundle": "tsx scripts/ab-scenario.ts bundle",
-    "ab:swap": "tsx scripts/ab-scenario.ts swap"
+    "ab:swap": "tsx scripts/ab-scenario.ts swap",
+    "ab:colour": "tsx scripts/ab-scenario.ts colour"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.0",

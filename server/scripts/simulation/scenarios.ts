@@ -2,7 +2,7 @@ import type { Patch, Product, Rules, StoreView } from '../../src/contracts/index
 import { findProduct } from '../../src/abtest/logic/simulation/demand.js';
 import { dealsMix, type Mix } from '../../src/abtest/logic/simulation/profile.js';
 
-export const scenarioNames = ['name', 'description', 'bundle', 'swap'] as const;
+export const scenarioNames = ['name', 'description', 'bundle', 'swap', 'colour'] as const;
 export type ScenarioName = typeof scenarioNames[number];
 export interface Scenario { variant: StoreView; patch: Patch; landing: string; mix?: Mix }
 
@@ -27,6 +27,15 @@ export function scenarioPages(name: ScenarioName, original: StoreView, rules: Ru
     p[name] = [p[name], ...details].filter(Boolean).join(' · ');
     return { variant, landing: p.id, patch: { id: 'scenario_' + name, type: 'update_content', productId: p.id,
       payload: { field: name, value: p[name] } } };
+  }
+  if (name === 'colour') {
+    const duo = product('B01');
+    const colours = product('W02').options.find(group => group.id === 'colour')?.values ?? [];
+    const values = colours.filter(value => value.id === 'charcoal' || value.id === 'navy');
+    if (values.length !== 2) throw new Error('Thermal Duo needs both winter catalogue colours');
+    const payload = { id: 'second_top_colour', label: 'Second top colour', required: false, values };
+    duo.options.push(payload);
+    return { variant, landing: duo.id, patch: { id: 'scenario_colour', type: 'add_option_group', productId: duo.id, payload } };
   }
   const crew = product('W07');
   if (name === 'bundle') {

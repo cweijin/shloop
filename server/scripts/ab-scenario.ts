@@ -10,7 +10,7 @@ import { startScenario } from './simulation/scenario-server.js';
 
 async function main() {
   const [name, ...args] = process.argv.slice(2);
-  if (!scenarioNames.includes(name as ScenarioName)) throw new Error('Expected name, description, bundle or swap');
+  if (!scenarioNames.includes(name as ScenarioName)) throw new Error('Expected one of ' + scenarioNames.join(', '));
   const options = readOptions(args);
   if (options.forever || args.some(arg => arg === '--api' || arg.startsWith('--api='))) {
     throw new Error('Scenario commands run a finite experiment on an isolated server. Use simulate for live traffic.');
