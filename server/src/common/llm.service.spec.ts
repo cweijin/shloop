@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { CURRENT_TOPICS } from '../contracts/index.js';
+import { TOPICS } from '../contracts/index.js';
 import { runCodexJson } from './codex-harness.js';
 import { LlmService } from './llm.service.js';
+import { CURRENT_TOPICS } from '../contracts/index.js';
 
 vi.mock('./codex-harness.js', () => ({ runCodexJson: vi.fn() }));
 const codex = vi.mocked(runCodexJson);
@@ -66,7 +67,9 @@ it('rejects refusals, unknown choices and catalogs exceeding the Decisions choic
 it('accepts a current selectable-option decision and rejects a retired choice returned by the provider', async () => {
   vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
   const model = new LlmService();
-  for (const choice of ['option_add', 'bundle_swap', 'policy_misleading']) {
+  const current = new Set<string>(CURRENT_TOPICS);
+  const retired = TOPICS.filter(topic => !current.has(topic));
+  for (const choice of ['option_add', ...retired]) {
     fetcher.mockResolvedValueOnce(Response.json({ answers: [{ type: 'choice', name: 'topic', choice, confidence: 0.91 }] }));
     const response = model.json('tagging policy', payload('top'), { route: 'decisions' });
     if (choice === 'option_add') await expect(response).resolves.toMatchObject({ topic: choice, productId: 'top' });
