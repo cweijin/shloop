@@ -13,7 +13,10 @@ and turn `it.todo` tests into real tests, and never wait on anyone.
 
 **Shloop** is a store agent for small online sellers. Buyers' questions show where a store page falls short.
 Shloop tags each question as (product, topic). Once 5 different customers ask the same thing, it diagnoses the gap,
-proposes one fix and checks it against the seller's rules. Then it A/B tests the fix on simulated shoppers and keeps it only if it wins.
+proposes one fix and checks it against the seller's rules. A failed check rejects the proposal. Every supported
+change that passes goes straight to A/B testing, including new bundle SKUs and options. When the evaluator
+promotes a change and its control version is still live, the store publishes it as a new version. The seller
+can roll back from the Products page.
 
 ```
 POST /api/agent/messages ─┐        (or an `ask` event from a shopper → tracking.question.asked)
@@ -141,7 +144,7 @@ export interface Rules {
   priceFloor: Record<ProductId, number>;  // nothing sells below this
   maxBundleDiscountPct: number;           // bundle price ≥ sum of its items × (1 − pct/100)
   bannedClaims: string[];                 // a page may never contain these ("waterproof", "-30°C")
-  needsApproval: PatchType[];             // wait for the merchant before A/B
+  needsApproval: PatchType[];             // legacy pack field, ignored by validation
   decision: DecisionRule;
   merchantNotes?: string;                 // free text the model checks against; it can only block
 }
@@ -162,7 +165,7 @@ export interface Proposal {
   id: string; trigger: Trigger; diagnosis: Diagnosis; hypothesis: string; patches: Patch[];
   attempt: number; createdAt: string;     // attempt 2+ means an earlier fix for this (product, topic) lost
 }
-export type VerdictStatus = 'pass' | 'fail' | 'needs_approval';
+export type VerdictStatus = 'pass' | 'fail' | 'needs_approval'; // needs_approval is retained for compatibility
 export interface Verdict { proposalId: string; status: VerdictStatus; violations: string[] }
 
 // ───── experiment.ts ─────
@@ -199,7 +202,7 @@ export const EVENTS = {
   questionAsked: 'tracking.question.asked',
   eventsAppended: 'tracking.events.appended',
   proposalValidated: 'agent.proposal.validated',
-  proposalNeedsApproval: 'agent.proposal.needs_approval',
+  proposalNeedsApproval: 'agent.proposal.needs_approval',  // legacy event retained for compatibility
   proposalRejected: 'agent.proposal.rejected',
   experimentStarted: 'abtest.experiment.started',
   experimentDecided: 'abtest.experiment.decided',
@@ -250,7 +253,7 @@ export abstract class ShopEventStore {
 | File | Content |
 |---|---|
 | `store-view.json` | Kabus Travel Wear, 4 products (`thermal_top`, `fleece_leggings`, `wool_socks`, `bundle_starter` with items), 2 policies |
-| `rules.json` | price floors for all 4, `maxBundleDiscountPct: 15`, 2 banned claims, `needsApproval: ['add_bundle']`, `decision: { alpha: 0.05, buyersPerArm: 100 }` |
+| `rules.json` | price floors for all 4, `maxBundleDiscountPct: 15`, 2 banned claims, `needsApproval: []`, `decision: { alpha: 0.05, buyersPerArm: 100 }` |
 | `messages.json` | 7 messages: 5 customers asking whether `thermal_top` is warm enough for Japan in January, plus 2 others |
 | `topics.json` | `TopicCount[]` for those messages |
 | `proposal.json` | `{ proposal, verdict }` adding warmth facts to `thermal_top`'s description |
@@ -309,8 +312,8 @@ Two rules keep one person's TODO from breaking another person's endpoint:
 | File | Skeleton content |
 |---|---|
 | `agent.module.ts` | provides `AgentService` |
-| `agent.service.ts` | State: `messages`, a `TriggerCounter`, `proposals: { proposal, verdict }[]`, `held: Set<ProductId>`. `ingest(messages)`: tag → `counter.add` for products not held → on `Trigger` → diagnose → propose (attempt = earlier proposals for the pair + 1) → validate → emit `validated` / `needs_approval` / `rejected`. `approve(id)` emits `validated`. Listens to `tracking.question.asked` (calls `ingest`), `abtest.experiment.started` (hold) and `abtest.experiment.decided` (unhold; on demote, `counter.reset`). **Uses the template functions; Brian adds the model versions** |
-| `agent.controller.ts` | `POST /api/agent/messages` (body `Message[]`) · `GET /api/agent/topics` · `GET /api/agent/proposals` · `POST /api/agent/proposals/:id/approve` |
+| `agent.service.ts` | State: `messages`, a `TriggerCounter`, `proposals: { proposal, verdict }[]`, `held: Set<ProductId>`. `ingest(messages)`: tag → `counter.add` for products not held → on `Trigger` → diagnose → propose (attempt = earlier proposals for the pair + 1) → validate → emit `proposalValidated` on pass to enter A/B testing, or `proposalRejected` on fail. Listens to `tracking.question.asked` (calls `ingest`), `abtest.experiment.started` (hold) and `abtest.experiment.decided` (unhold; on demote, `counter.reset`). **Uses the template functions; Brian adds the model versions** |
+| `agent.controller.ts` | `POST /api/agent/messages` (body `Message[]`) · `GET /api/agent/topics` · `GET /api/agent/proposals` |
 | `logic/tagger.ts` | `export function tagByKeywords(message: Message, products: Product[]): TagResult[]` |
 | `logic/trigger.ts` | `export class TriggerCounter { constructor(threshold: number); add(tag: TagResult): Trigger \| null; counts(): TopicCount[]; reset(productId: ProductId \| null, topic: Topic): void }` |
 | `logic/diagnose.ts` | `export function diagnoseFromTemplate(trigger: Trigger, messages: Message[], product: Product \| undefined): Diagnosis` |
@@ -374,13 +377,13 @@ npm i -w web -D vitest@4 @vitejs/plugin-react jsdom @testing-library/react @test
 | `web/tsconfig.json` | paths `"@/*": ["./*"]`, `"@contracts/*": ["../server/src/contracts/*"]`; `types: ["vitest/globals"]` |
 | `web/next.config.ts` | `turbopack.root` and `outputFileTracingRoot` = repo root (the contracts live outside `web/`); `rewrites: /api/:path* → ${SHLOOP_API ?? 'http://localhost:3000'}/api/:path*` |
 | `web/vitest.config.mts` | react plugin; aliases `@contracts` and `@`; `environment: 'jsdom'`, `globals: true`, include `test/**/*.test.tsx` |
-| `web/lib/api.ts` | **The only place that fetches.** `get`/`post` against `/api`. When `NEXT_PUBLIC_FIXTURES === '1'`, it returns `@contracts/fixtures/*.json` instead (`[]` for a list with no fixture, `{ ok: true }` for a POST). Typed `api` object: `overview`, `products`, `versions`, `rollback`, `topics`, `proposals`, `approve`, `experiments`, `experiment`, `experimentEvents`, `events` |
+| `web/lib/api.ts` | **The only place that fetches.** `get`/`post` against `/api`. When `NEXT_PUBLIC_FIXTURES === '1'`, it returns `@contracts/fixtures/*.json` instead (`[]` for a list with no fixture, `{ ok: true }` for a POST). Typed `api` object: `overview`, `products`, `versions`, `rollback`, `topics`, `proposals`, `experiments`, `experiment`, `experimentEvents`, `events` |
 | `web/lib/useApi.ts` | `useApi(fn, { pollMs? })` → `{ data, error, loading }` |
 | `web/components/Nav.tsx` | links to every page below |
 | `web/app/layout.tsx` | Nav + `<main>` |
 | `web/app/page.tsx` | Overview |
 | `web/app/topics/page.tsx` | (product, topic) counts vs threshold |
-| `web/app/suggestions/page.tsx` | proposals + verdict + Approve |
+| `web/app/suggestions/page.tsx` | proposals, validation results and linked experiment status |
 | `web/app/experiments/page.tsx` | list |
 | `web/app/experiments/[id]/page.tsx` | live A vs B, polls every 2 s |
 | `web/app/products/page.tsx` | products + version history + rollback |
@@ -476,7 +479,7 @@ Then swap `FakeStoreApi` → `StoreService` in `store.module.ts`. **By 12:00**; 
 
 **Dashboard** (on fixtures until the API is live). Build the pages in demo order:
 1. **Topics**: counts against the threshold, with the questions customers asked.
-2. **Suggestions**: before/after diff of the patches, the hypothesis, the verdict, and Approve.
+2. **Suggestions**: before/after diff of the patches, the hypothesis, any validation failures and the status of the linked A/B test.
 3. **Experiments/[id]**: live A vs B (finished shoppers, CVR, question rate, p-value, the decision). **This is the money shot.**
 4. **Products**: version history with reasons, plus rollback.
 5. **Overview**.
@@ -491,7 +494,7 @@ Folder: `server/src/agent/`.
 | `agent/logic/trigger.ts` | the same customer counts once · fires exactly when the threshold is reached, not again · `reset` lets it fire again · `counts()` sorted by customers |
 | `agent/logic/diagnose.ts` | evidence quotes come from the messages · rootCause names the product and topic |
 | `agent/logic/propose.ts` | description gap → `update_content` using `product.facts` only · bundle_swap → `add_option_group` · `add_bundle` price = sum × (1 − maxBundleDiscountPct/100), rounded to 2 decimals · **never a number that isn't in the catalog or rules** |
-| `agent/logic/validate.ts` | price under the floor → fail · banned claim → fail · type in `needsApproval` → needs_approval · clean → pass · lists every violation |
+| `agent/logic/validate.ts` | price under the floor → fail · banned claim → fail · valid new bundle SKU or option → pass, including with a legacy `needsApproval` entry · lists every violation |
 
 Then the model versions in `agent/logic/model.ts`: `tagWithModel`, `diagnoseWithModel`, `proposeWithModel` (the
 model writes only text; code fills prices), `ruleCheck` (the model can only block). Use them in `agent.service.ts`
@@ -549,8 +552,7 @@ Plan, folders, signatures and owners: docs/SKELETON.md.
 | 16:00–16:45 | 2 timed rehearsals (about 4 min + live demo) | | | |
 | 16:45–17:00 | tag `v1`, push, submit | | | |
 
-**If you fall behind, cut in this order:** model tagging (keywords are enough) → rollback UI → the `needs_approval`
-path → Overview charts. **Never cut the live A vs B screen.**
+**If you fall behind, cut in this order:** model tagging (keywords are enough) → rollback UI → Overview charts. **Never cut the live A vs B screen.**
 
 **Keep a Codex log.** The judges score "how effectively Codex was leveraged". Each person adds 2–3 prompts and
 screenshots to `docs/codex-log.md`.
