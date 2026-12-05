@@ -246,7 +246,10 @@ export default function AgenticLoop() {
 
   return (
     <>
-      <Heading title="Agentic Loop" />
+      <div className={styles.pageHeader}>
+        <Heading title="Agentic Loop" />
+        <Link className="secondary" href="/agentic-loop/history">View loop history</Link>
+      </div>
       <Notice errors={[error]} />
       {!data && !error && <Loading />}
       {data && (
