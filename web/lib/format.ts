@@ -1,4 +1,5 @@
 import type { Experiment, Product, Proposal, Suggestion, TopicGroup } from './types';
+import { experimentStatus } from './experiment-status';
 const money = new Intl.NumberFormat('en-MY', {
   style: 'currency',
   currency: 'MYR',
@@ -43,16 +44,9 @@ export function questionUrl(id: string, topic?: string, item?: string) {
   if (item) params.set('item', item);
   return '/enquiries/' + encodeURIComponent(id) + (params.size ? '?' + params.toString() : '');
 }
-export const statusLabels = {
-  running: 'Running',
-  promoted: 'Version B won · now live',
-  demoted: 'Version A kept · B sold less',
-  held: 'No clear winner · A kept',
-};
-
 export function suggestionLabel(suggestion: Suggestion, test?: Experiment) {
   if (suggestion.verdict?.status === 'fail') return 'Blocked by rules';
-  if (test) return statusLabels[test.status];
+  if (test) return experimentStatus(test.status).label;
   if (suggestion.proposal.topic === 'demand_gap') return 'Buyer request';
   return suggestion.verdict?.status === 'pass' ? 'Validated · awaiting test' : 'Awaiting validation';
 }

@@ -1,3 +1,5 @@
+import type { ExperimentStatus } from '@contracts/index';
+
 export type OptionGroup = { name: string; options: string[] };
 export type Product = {
   id: string;
@@ -82,7 +84,7 @@ export type Experiment = {
   id: string;
   proposal: Proposal;
   controlVersionId: string;
-  status: 'running' | 'promoted' | 'demoted' | 'held';
+  status: ExperimentStatus;
   buyersPerArm: { A: number; B: number } | null;
   finished?: { A: number; B: number };
   result: Comparison | null;

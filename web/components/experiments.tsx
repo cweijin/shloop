@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { experimentStatus } from '@/lib/experiment-status';
 import { useResource } from '@/lib/use-resource';
 import { productId, productName, date, rm, percent } from '@/lib/format';
 import type { ArmMetrics, Experiment } from '@/lib/types';
@@ -17,8 +18,8 @@ export function Experiments() {
       <Notice errors={[tests.error, store.error]} />
       {!tests.data && !tests.error && <Loading />}
       {tests.data &&
-        ['Running now', 'Past tests'].map((heading, i) => {
-          const rows = (tests.data || []).filter((e) => (e.status === 'running') === (i === 0));
+        ['Current tests', 'Past tests'].map((heading, i) => {
+          const rows = (tests.data || []).filter((e) => (experimentStatus(e.status).phase === 'finished') === (i === 1));
           return (
             <section className="list-section" key={heading}>
               <h2>{heading}</h2>
@@ -41,7 +42,7 @@ export function Experiments() {
                   </span>
                 </Link>
               ))}
-              {!rows.length && <Empty>{i === 0 ? 'No tests are running.' : 'No completed tests yet.'}</Empty>}
+              {!rows.length && <Empty>{i === 0 ? 'No current tests.' : 'No completed tests yet.'}</Empty>}
             </section>
           );
         })}
@@ -127,6 +128,7 @@ export function ExperimentDetail({ id }: { id: string }) {
   const detail = useResource(api.experiment, id),
     store = useResource(api.store);
   const e = detail.data,
+    phase = e && experimentStatus(e.status).phase,
     metrics = e?.result,
     idProduct = e ? productId(e.proposal) : '',
     p = store.data?.products.find((p) => p.id === idProduct);
@@ -155,10 +157,10 @@ export function ExperimentDetail({ id }: { id: string }) {
                   {p ? ' · ' + rm(p.base_price) : ''}
                 </span>
               </div>
-              {e.startedAt && (
+              {e.startedAt && phase !== 'queued' && (
                 <p className="muted">
                   {date(e.startedAt)}
-                  {e.status === 'running' ? ' – now' : ''}
+                  {phase === 'active' ? ' – now' : ''}
                 </p>
               )}
             </div>
@@ -216,11 +218,11 @@ export function ExperimentDetail({ id }: { id: string }) {
                 )}
                 {metrics.pValue !== null && <>p-value {metrics.pValue.toFixed(3)}. </>}
                 {e.decision?.reasons?.join(' ') ||
-                  (e.status === 'running' ? 'The test is still collecting shoppers.' : 'The test has ended.')}
+                  (phase === 'finished' ? 'The test has ended.' : experimentStatus(e.status).loopLabel)}
               </div>
             </>
           ) : (
-            <Empty>Waiting for A/B analytics.</Empty>
+            <Empty>{phase === 'queued' ? 'Waiting for the test to start.' : 'Waiting for A/B analytics.'}</Empty>
           )}
         </section>
       )}
