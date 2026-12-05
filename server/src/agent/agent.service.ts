@@ -3,7 +3,7 @@ import { EventEmitterReadinessWatcher, OnEvent } from '@nestjs/event-emitter';
 import { EventBusService } from '../common/event-bus.service.js';
 import { LlmService } from '../common/llm.service.js';
 import { EVENTS, StoreApi, type EventPayloads, type Message, type Proposal, type Rules, type Trigger, type Verdict } from '../contracts/index.js';
-import { AgentMemory, type Attempt } from './agent-memory.js';
+import { AgentMemory, type Attempt, type QuestionSource } from './agent-memory.js';
 import { diagnoseFromTemplate } from './logic/diagnose.js';
 import { unverifiedSellerNotes } from './logic/grounding.js';
 import { groundedCandidates, proposeFromTemplate } from './logic/propose.js';
@@ -143,6 +143,7 @@ export class AgentService implements OnApplicationBootstrap {
   }
 
   topics() { return this.memory.counter.counts(); }
+  questions(source: QuestionSource, limit: number, after?: string) { return this.memory.questions(source, limit, after); }
   proposals() { return [...this.memory.attempts.values()].map(({ proposal, verdict }) => ({ proposal, verdict })); }
   history(productId?: string, topic?: string) {
     return [...this.memory.attempts.values()].filter(({ proposal: { trigger } }) =>
