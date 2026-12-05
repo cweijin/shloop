@@ -1,4 +1,5 @@
 import type * as Contract from '@contracts/index';
+import { experimentStatus } from './experiment-status';
 import {
   variantLines,
   runningComparison,
@@ -46,6 +47,8 @@ async function experiment(id: string): Promise<Experiment | null> {
   });
   if (!row) return null;
   const detail = experimentView(row);
+  // Queued experiments have no arm snapshots until they start.
+  if (experimentStatus(row.status).phase === 'queued') return detail;
   const [a, b, events] = await Promise.all([
     request<Contract.StoreView>(path + '/store?arm=A'),
     request<Contract.StoreView>(path + '/store?arm=B'),

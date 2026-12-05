@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import { refreshData } from '@/lib/use-resource';
-import { statusLabels } from '@/lib/format';
+import { experimentStatus } from '@/lib/experiment-status';
 import type { Experiment, Verdict } from '@/lib/types';
 
 export function Heading({ title, children }: { title: string; children?: ReactNode }) {
@@ -16,10 +16,11 @@ export function Badge({ children, tone = 'neutral' }: { children: ReactNode; ton
   return <span className={'badge ' + tone}>{children}</span>;
 }
 export function Status({ status }: { status: Experiment['status'] }) {
+  const { tone, symbol, label } = experimentStatus(status);
   return (
-    <Badge tone={{ running: 'blue', promoted: 'green', demoted: 'red', held: 'neutral' }[status]}>
-      <span aria-hidden="true">{{ running: '●', promoted: '✓', demoted: '×', held: '≈' }[status]} </span>
-      {statusLabels[status]}
+    <Badge tone={tone}>
+      <span aria-hidden="true">{symbol} </span>
+      {label}
     </Badge>
   );
 }

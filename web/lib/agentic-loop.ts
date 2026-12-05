@@ -1,4 +1,5 @@
 import { productId } from './format';
+import { experimentStatus } from './experiment-status';
 import type { Experiment, Proposal, Suggestion, TopicGroup } from './types';
 
 export const triggerThreshold = 5;
@@ -17,10 +18,9 @@ export type Loop = {
 export function loopProgress(loop?: Loop) {
   if (loop?.verdict?.status === 'fail') return { completed: 3, label: 'Blocked by rules', rank: 0 };
   if (loop?.test) {
-    if (loop.test.status === 'running')
-      return { completed: steps.length - 1, label: 'Test running', rank: 2 };
-    const outcomes = { promoted: 'Change is live', demoted: 'Original kept', held: 'No clear winner' };
-    return { completed: steps.length, label: outcomes[loop.test.status], rank: 6 };
+    const { phase, loopLabel } = experimentStatus(loop.test.status);
+    if (phase === 'finished') return { completed: steps.length, label: loopLabel, rank: 6 };
+    return { completed: steps.length - 1, label: loopLabel, rank: phase === 'queued' ? 3 : 2 };
   }
   if (loop?.verdict?.status === 'pass')
     return { completed: steps.length - 1, label: 'Awaiting A/B test', rank: 3 };

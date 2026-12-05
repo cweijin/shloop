@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { experimentStatus } from '@/lib/experiment-status';
 import { useResource, refreshData } from '@/lib/use-resource';
 import {
   productId,
@@ -55,7 +56,7 @@ export function Products() {
               <div className="product-grid">
                 {group.map((p) => {
                   const running = tests.data?.some(
-                    (e) => e.status === 'running' && productId(e.proposal) === p.id,
+                    (e) => experimentStatus(e.status).phase === 'active' && productId(e.proposal) === p.id,
                   );
                   return (
                     <Link className="panel product-tile" key={p.id} href={productUrl(p.id)}>

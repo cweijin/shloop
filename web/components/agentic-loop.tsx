@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { api } from '@/lib/api';
+import { experimentStatus } from '@/lib/experiment-status';
 import {
   loopProgress,
   merchantLoops,
@@ -293,7 +294,7 @@ export default function AgenticLoop() {
               completed={completed}
               selected={selected}
               blocked={!!blocked}
-              testStarted={!!loop?.test}
+              testStarted={!!loop?.test && experimentStatus(loop.test.status).phase !== 'queued'}
               onSelect={(step) => setInspection({ id: loop?.id ?? '', step })}
             />
             <div className={styles.review}>
