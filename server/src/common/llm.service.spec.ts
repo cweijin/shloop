@@ -72,7 +72,7 @@ it('accepts a current selectable-option decision and rejects a retired choice re
   const current = new Set<string>(CURRENT_TOPICS);
   const retired = TOPICS.filter(topic => !current.has(topic));
   for (const choice of ['option_add', ...retired]) {
-    fetcher.mockResolvedValueOnce(Response.json({ answers: [{ type: 'choice', name: 'topic', choice, confidence: 0.91 }] }));
+    fetcher.mockImplementation(async () => Response.json({ answers: [{ type: 'choice', name: 'topic', choice, confidence: 0.91 }] }));
     const response = model.json('tagging policy', payload('top'), { route: 'decisions' });
     if (choice === 'option_add') await expect(response).resolves.toMatchObject({ topic: choice, productId: 'top' });
     else await expect(response).rejects.toThrow('Unknown Decisions topic');
