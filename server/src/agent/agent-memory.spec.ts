@@ -11,13 +11,21 @@ let memory: AgentMemory;
 const open = () => new AgentMemory('shop', 1, directory);
 const journal = () => join(directory, 'agent', 'shop.jsonl');
 
-function observe(id: string, arm?: 'A' | 'B', matchedFacts?: string[], customerId = 'customer_' + id, experimentId = 'exp_1',
+function observe(input: string | { id: string; at: string }, arm?: 'A' | 'B', matchedFacts?: string[], customerId?: string, experimentId = 'exp_1',
   topic: TagResult['topic'] = 'product_description_misleading') {
-  const message = { ...fixtures.messages[0], id, customerId, productId: 'thermal_top', text: 'Question ' + id,
+  const { id, at } = typeof input === 'string' ? { id: input, at: fixtures.messages[0].at } : input;
+  const message = { ...fixtures.messages[0], id, at, customerId: customerId ?? 'customer_' + id, productId: 'thermal_top', text: 'Question ' + id,
     ...(arm && { experimentId, arm }) };
   const tag: TagResult = { messageId: id, customerId: message.customerId, productId: message.productId,
     topic, confidence: 1 };
   memory.record({ type: 'messages', observations: [{ message, tags: [tag], matchedFacts }] });
+}
+
+function tracking(id: string, customerId: string, enquiryId = customerId, at = fixtures.messages[0].at) {
+  const message = { ...fixtures.messages[0], productId: 'thermal_top', experimentId: null, arm: null, id, customerId, enquiryId, at };
+  memory.record({ type: 'messages', observations: [{ message, matchedFacts: ['warmth'], tags: [{
+    messageId: id, customerId, productId: message.productId, topic: 'product_description_misleading', confidence: 1 }] }] });
+  return message;
 }
 
 function propose(status: VerdictStatus = 'pass') {
@@ -146,6 +154,52 @@ describe('agent journal', () => {
     expect(readFileSync(journal(), 'utf8').endsWith('\n')).toBe(true);
   });
 
+  it('archives held demand from before a promotion and counts buyers from the decision instant on, including after replay', () => {
+    const reopen = () => new AgentMemory('shop', 2, directory);
+    memory = reopen();
+    observe('original_buyer');
+    const { id, trigger } = propose();
+    const experimentId = 'exp_1';
+    memory.record({ type: 'started', id, experimentId });
+    const before = '2026-12-04T23:59:59.999Z';
+    const at = '2026-12-05T00:00:00Z';
+    const after = '2026-12-05T00:00:00.001Z';
+    observe({ id: 'before_1', at: before });
+    observe({ id: 'after', at: after }, undefined, undefined, 'returning_buyer');
+    observe({ id: 'before_2', at: before });
+    // This offset timestamp is exactly the decision instant.
+    observe({ id: 'boundary', at: '2026-12-05T08:00:00+08:00' }, undefined, undefined, 'returning_buyer');
+    tracking('event_simulated', 'sim_3_42', 'sim_3_42', after);
+    memory = reopen();
+    memory.record({ type: 'outcome', id, lesson: { experimentId, comparison: null, at,
+      decision: { outcome: 'promote', reasons: [] } } });
+    for (const state of [memory, reopen()]) {
+      expect(state.ready.size).toBe(0);
+      expect(state.counter.counts()).toMatchObject([{ customers: 1 }]);
+      expect(state.realTrigger(trigger)).toMatchObject({ customers: 1, messageIds: ['after', 'boundary'] });
+      const attempt = state.attempts.get(id)!;
+      expect(attempt.proposal.trigger).toEqual(trigger);
+      expect(attempt.prePromotionMessageIds?.map(key => state.messages.get(key)?.message.text))
+        .toEqual(['Question before_1', 'Question before_2']);
+    }
+    memory = reopen();
+    observe({ id: 'next_buyer', at: after });
+    expect([...memory.ready.values()]).toMatchObject([{ customers: 2, messageIds: ['after', 'boundary', 'next_buyer'] }]);
+  });
+
+  it.each(['hold', 'demote'] as const)('recounts earlier held buyers on %s with the original evidence', outcome => {
+    const { id } = propose();
+    const experimentId = 'exp_1';
+    memory.record({ type: 'started', id, experimentId });
+    observe({ id: 'held', at: '2026-12-04T23:59:59Z' });
+    memory.record({ type: 'outcome', id, lesson: { experimentId, comparison: null, at: '2026-12-05T00:00:00Z',
+      decision: { outcome, reasons: [] } } });
+    const restored = open();
+    expect(restored.counter.counts()).toMatchObject([{ customers: 1 }]);
+    expect([...restored.ready.values()]).toMatchObject([{ customers: 2, messageIds: ['origin', 'held'] }]);
+    expect(restored.attempts.get(id)?.prePromotionMessageIds).toBeUndefined();
+  });
+
   it('assigns test demand only to its experiment and arm, including before start and after the decision', () => {
     for (let i = 0; i < 7; i++) observe('early_' + i, 'A', ['care', 'care']);
     observe('orphan', 'A', ['size'], 'other', 'exp_other');
@@ -172,13 +226,6 @@ describe('agent journal', () => {
   });
 
   it('recognizes exact unassigned simulator tracking sessions while keeping similarly named real buyers', () => {
-    const base = { ...fixtures.messages[0], productId: 'thermal_top', experimentId: null, arm: null };
-    function tracking(id: string, customerId: string, enquiryId = customerId) {
-      const message = { ...base, id, customerId, enquiryId };
-      memory.record({ type: 'messages', observations: [{ message, matchedFacts: ['warmth'], tags: [{
-        messageId: id, customerId, productId: message.productId, topic: 'product_description_misleading', confidence: 1 }] }] });
-      return message;
-    }
     expect(isRealBuyer(tracking('event_plain', 'sim_1_43'))).toBe(false);
     expect(isRealBuyer(tracking('event_left', 'sim_neg_12_345_left'))).toBe(false);
     expect(isRealBuyer(tracking('event_right', 'sim_100_0_right'))).toBe(false);

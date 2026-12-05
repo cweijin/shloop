@@ -74,7 +74,7 @@ Set `OPENAI_API_KEY` in the server environment and put the Codex CLI on PATH. Op
 | --- | --- | --- |
 | `SHLOOP_ASTRA_MODEL` | `gpt-6.2-astra` | `gpt-6.2-sol` |
 | `SHLOOP_ASTRA_EFFORT` | `xhigh` | `high` for planning, seller checks and lessons |
-| `SHLOOP_ASTRA_JUDGE_EFFORT` | Inherits `SHLOOP_ASTRA_EFFORT` | `low` for shopper page judgments |
+| `SHLOOP_ASTRA_JUDGE_EFFORT` | Inherits `SHLOOP_ASTRA_EFFORT` | Inherit the global effort |
 | `SHLOOP_MEASURE_GATE` | Enabled | `off` to bypass the pre-test forecast and the launcher's baseline seeding |
 | `SHLOOP_PLAN_TOP` | `0` (unlimited) | `6` largest groups by distinct real buyers |
 

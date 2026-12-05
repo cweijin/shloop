@@ -190,6 +190,21 @@ function ProposalDetail({ loop, store }: { loop: Loop; store: StoreView }) {
   );
 }
 
+function AgentChange({ loop, store }: { loop: Loop; store: StoreView }) {
+  const [open, setOpen] = useState(false);
+  const change = loop.proposal?.patches.map(patch => patch.type === 'update_content'
+    ? 'Update ' + patch.payload.field : patch.type.replaceAll('_', ' ')).join(', ');
+  const name = productName(store.products, loop.product);
+  return (
+    <details onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary title={name}>{name} · {change} · {loopProgress(loop).label}</summary>
+      {open && <ProposalDetail loop={loop} store={store} />}
+      {loop.test && <Link href={'/experiments/' + encodeURIComponent(loop.test.id)}>Compare original and proposed versions</Link>}
+      {loop.verdict?.status === 'fail' && <BlockingRules verdict={loop.verdict} />}
+    </details>
+  );
+}
+
 function StepDetail({ step, loop, store }: { step: Step; loop?: Loop; store: StoreView }) {
   const { group, proposal, verdict, test } = loop ?? {};
   const count = proposal?.buyerCount ?? group?.count;
@@ -393,13 +408,7 @@ export default function AgenticLoop() {
         <section className={'panel ' + styles.changes} aria-label="Agent changes">
           <h2>Agent changes</h2>
           {data.loops.filter(item => item.proposal?.patches.length).map(item => (
-            <details key={item.id}>
-              <summary>{productName(data.products, item.product)} · {item.proposal!.patches.map(p => p.type === 'update_content'
-                ? 'Update ' + p.payload.field : p.type.replaceAll('_', ' ')).join(', ')} · {loopProgress(item).label}</summary>
-              <ProposalDetail loop={item} store={data.store} />
-              {item.test && <Link href={'/experiments/' + encodeURIComponent(item.test.id)}>Compare original and proposed versions</Link>}
-              {item.verdict?.status === 'fail' && <BlockingRules verdict={item.verdict} />}
-            </details>
+            <AgentChange key={item.id} loop={item} store={data.store} />
           ))}
         </section>
       )}

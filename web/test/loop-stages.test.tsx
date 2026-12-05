@@ -30,6 +30,10 @@ it('groups running trials, finished trials by decision date, and ordinary gather
   expect(loops.map(loopGroup)).toEqual(['In progress', 'Finished', 'Finished', 'Gathering questions', 'Gathering questions']);
   expect(defaultLoop(loops)?.test?.id).toBe('run');
   expect(defaultLoop(merchantLoops(topics, [], [trials[0], trials[2]]))?.test?.id).toBe('recent');
+  const newerHold = test('latest-hold', 'held', '2027-01-01');
+  const finished = merchantLoops(topics, [], [...trials.filter(t => t.status !== 'running'), newerHold]);
+  expect(finished[0].test?.id).toBe('latest-hold');
+  expect(defaultLoop(finished)?.test?.id).toBe('recent');
   expect(topicName('option_add')).toBe('Wants a new option (colour, size)');
   expect(topicName('bundle_swap')).toBe(topicName('option_add'));
 });
