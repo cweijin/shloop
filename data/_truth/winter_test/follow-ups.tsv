@@ -23,3 +23,15 @@ ordinary	en	what would {qty} together run me?	total
 ordinary	ms	boleh repeat harga untuk satu {short} je?	price
 contents	ms	sarung tangan pun ada skali ya dalam tu?	Ya, sarung tangan termasuk dalam set.
 offer	en	and that is at the normal item prices?	Yes, the separate items total RM{basket:.2f}.
+hat_size	en	so I can buy the adult hat without picking S or M?	Yes, there's just one adult stretch size.
+hat_size	ms	topi tu memang satu saiz yang regang ya?	Betul, satu saiz dewasa yang boleh regang.
+glove_tips	en	the thumb works for scrolling too, just like the index?	Yes. Both the thumb and index have conductive tips.
+glove_tips	ms	jari manis tak ada hujung sensitif tu kan?	Betul, jari manis tiada bahagian itu.
+neck_fabric	en	so it's polyester in the neck tube, even though it feels like fleece?	That's right. The fleece itself is polyester.
+neck_fabric	ms	yang jenis poliester tu bahan sebenar pemanas tengkuk ya?	Ya, memang fleece poliester.
+fleece_care	en	so I can machine wash the zip fleece if I keep the water cold?	Yes, use the machine’s cold wash.
+fleece_care	ms	ok jaket zip tu boleh masuk mesin kalau pilih basuhan sejuk?	Boleh, guna air sejuk.
+layer_sizes	en	same set price for a medium neck and a small crew then?	Yes, the same price covers that combination of sizes.
+layer_sizes	ms	kalau dua helai saiz berlainan tu caj set tak naik kan?	Tak naik. Kedua-dua saiz tu boleh pilih ikut harga set asal.
+accessory_offer	en	would the separate prices add up to that much for the hat and warmer box?	Yes. At the listed prices, the two together cost RM{basket:.2f}.
+accessory_offer	ms	kalau beli topi dan kotak pemanas tu asing, berapa jumlah harga biasa?	Jumlah harga biasa untuk kedua-duanya RM{basket:.2f}.

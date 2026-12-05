@@ -23,3 +23,15 @@ ordinary	en	and how much would {qty} of those be?	total
 ordinary	ms	satu {short} tu berapa ringgit tadi?	price
 colour	en	so I send the colour before packing right?	Yes, let us know before we pack your duo.
 warmth	ms	so yg kat luar sekali kena jaket ya?	Ya, tambah jaket luar bila cuaca sejuk.
+hat_size	en	so the stretch hat comes in one adult size only?	That's right, one stretchy adult size.
+hat_size	ms	kalau untuk orang dewasa satu saiz je ya?	Ya, satu saiz dewasa yang boleh regang.
+glove_tips	en	so I should swipe with the index, not the middle finger?	Use your index finger. The thumb works too.
+glove_tips	ms	maknanya guna ibu jari atau telunjuk saja?	Betul, dua jari itu sahaja.
+neck_fabric	en	is polyester what the fleece tube is made of then?	Yes, the fleece is made of polyester.
+neck_fabric	ms	jadi fleece leher tu poliester juga?	Ya, bahannya poliester.
+fleece_care	en	is cold water the right machine setting for the jacket?	Yes, use cold water in the machine.
+fleece_care	ms	mesin basuh guna air sejuk untuk fleece ya?	Ya, pilih air sejuk.
+layer_sizes	en	would the bigger turtleneck change the set price?	The set price stays the same if you choose different sizes.
+layer_sizes	ms	kalau campur saiz harga duo masih sama?	Tak berubah, masih harga set.
+accessory_offer	en	is that total for the whole box of warmers as well as the hat?	Yes, that's one whole box and one beanie for RM{basket:.2f} together.
+accessory_offer	ms	jadi jumlah tu untuk beanie dan satu kotak penuh ya?	Ya, satu topi dan satu kotak penuh. Jumlah RM{basket:.2f}.

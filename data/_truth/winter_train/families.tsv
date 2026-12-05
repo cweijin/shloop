@@ -81,7 +81,7 @@ ordinary	ms	legging fleece ni tutup tapak kaki sekali?	Yang ini footless, panjan
 ordinary	en	is there a fly on these bottoms?	Full length with a fly at the front.	W05
 ordinary	ms	stoking buku lali tu satu paket berapa pasang	Satu pasang dalam setiap pek.	W06
 ordinary	en	are these crew socks knee high? I need shorter ones	The crew socks come up to the lower calf.	W07
-ordinary	ms	beanie ni pilih saiz mana? tak jumpa menu	Satu saiz dewasa, jenis regang.	W09
+hat_size	ms	beanie ni pilih saiz mana? tak jumpa menu	Satu saiz dewasa, jenis regang.	-
 ordinary	en	can I use my phone with these on?	The thumb and index fingertips work on a touchscreen.	W10
 ordinary	ms	pemanas tangan satu pack isi berapa?	Sepuluh pasang. Setiap pasang dibungkus sendiri.	W12
 ordinary	en	does the down jacket come with that little packing bag?	Yes, the packing pouch is included.	W14
@@ -135,12 +135,12 @@ ordinary	ms	satu pek stokin pendek = satu pair ya?	Satu pasang dalam setiap pek.
 ordinary	en	how far up my leg will the crew socks sit?	The crew socks come up to the lower calf.	W07
 ordinary	en	checking sock height. Do crews reach the knee?	The crew socks come up to the lower calf.	W07
 ordinary	en	are these a bit taller than ankle socks?	The crew socks come up to the lower calf.	W07
-ordinary	ms	size beanie ikut lilit kepala ke satu saiz?	Satu saiz dewasa, jenis regang.	W09
-ordinary	ms	beanie ni untuk dewasa kan	Satu saiz dewasa, jenis regang.	W09
-ordinary	ms	nak pilih size beanie tapi tak ada pilihan	Satu saiz dewasa, jenis regang.	W09
-ordinary	en	which fingers can I use to text with the gloves?	The thumb and index fingertips work on a touchscreen.	W10
-ordinary	en	can I scroll with the index finger on these?	The thumb and index fingertips work on a touchscreen.	W10
-ordinary	en	do I have to take the glove off to use my thumb on my phone?	The thumb and index fingertips work on a touchscreen.	W10
+hat_size	ms	size beanie ikut lilit kepala ke satu saiz?	Satu saiz dewasa, jenis regang.	-
+hat_size	ms	beanie ni untuk dewasa kan	Satu saiz dewasa, jenis regang.	-
+hat_size	ms	nak pilih size beanie tapi tak ada pilihan	Satu saiz dewasa, jenis regang.	-
+glove_tips	en	which fingers can I use to text with the gloves?	The thumb and index fingertips work on a touchscreen.	-
+glove_tips	en	can I scroll with the index finger on these?	The thumb and index fingertips work on a touchscreen.	-
+glove_tips	en	do I have to take the glove off to use my thumb on my phone?	The thumb and index fingertips work on a touchscreen.	-
 ordinary	ms	10 pasang ke 10 keping hand warmers tu?	Sepuluh pasang. Setiap pasang dibungkus sendiri.	W12
 ordinary	ms	dalam kotak hand warmers ada berapa pasang	Sepuluh pasang. Setiap pasang dibungkus sendiri.	W12
 ordinary	ms	bungkusan hand warmer ni satu-satu ke?	Sepuluh pasang. Setiap pasang dibungkus sendiri.	W12
@@ -150,3 +150,27 @@ ordinary	en	what does the down coat pack into?	Yes, the packing pouch is include
 ordinary	ms	saiz paling besar Thermal Duo XL ya?	Ya, pilihan saiz dari S sampai XL.	B01
 ordinary	ms	yang set duo boleh pilih size S ke	Ya, pilihan saiz dari S sampai XL.	B01
 ordinary	ms	thermal duo size apa je boleh pilih?	Ya, pilihan saiz dari S sampai XL.	B01
+hat_size	en	Would I order a different beanie size for an adult with a bigger head?	hat_size	-
+hat_size	en	I can see the cuff in the picture, but where does it say who the hat fits?	hat_size	-
+hat_size	ms	kalau nak beanie untuk abah kena pilih L ke?	hat_size	-
+hat_size	ms	topi ni satu saiz dewasa atau ada saiz budak juga?	hat_size	-
+glove_tips	en	Can I pinch the map with my thumb and index finger with these gloves on?	glove_tips	-
+glove_tips	en	It says conductive tips. Does that include the middle finger?	glove_tips	-
+glove_tips	ms	Kat gambar nampak hujung jari sama semua. Jari mana boleh tekan skrin?	glove_tips	-
+glove_tips	ms	Kalau nak zoom peta guna ibu jari dan telunjuk, dua-dua boleh?	glove_tips	-
+neck_fabric	en	Is the neck tube wool or synthetic fleece? The listing just calls it fleece.	neck_fabric	-
+neck_fabric	en	Trying to choose a neck warmer for {place}. What's the fibre content?	neck_fabric	-
+neck_fabric	ms	Yang sarung leher tu fleece daripada bulu atau poliester?	neck_fabric	-
+neck_fabric	ms	Keterangan tulis fleece je. Kain pemanas leher ni sebenarnya apa?	neck_fabric	-
+fleece_care	en	My laundrette has a cold cycle. Can the fleece jacket go in the machine?	fleece_care	-
+fleece_care	en	Looking for wash instructions for the zip fleece before I pack for {place}.	fleece_care	-
+fleece_care	ms	Jaket fleece ni boleh basuh mesin ke kena basuh tangan?	fleece_care	-
+fleece_care	ms	Saya tak nampak cara basuh jaket fleece. Pakai air sejuk ya?	fleece_care	-
+layer_sizes	en	I take an M crew and an L turtleneck. Can I pick one of each in the Layer Duo?	layer_sizes	-
+layer_sizes	en	The Layer Duo size button changes both shirts. Can I choose the pieces separately?	layer_sizes	-
+layer_sizes	ms	Layer Duo ni boleh pilih crew S dengan turtleneck M sekali?	layer_sizes	-
+layer_sizes	ms	Nak set Layer Duo tapi dua baju kena saiz lain. Ada pilihan masa checkout?	layer_sizes	-
+accessory_offer	en	Could you sell a knit beanie and one box of hand warmers together as a kit?	accessory_offer	-
+accessory_offer	en	For {place} I need a beanie plus a box of hand warmers. Is there one listing for both?	accessory_offer	-
+accessory_offer	ms	Boleh buat set satu beanie dengan sekotak pemanas tangan?	accessory_offer	-
+accessory_offer	ms	Nak hadiah satu topi rajut dan satu kotak hand warmer. Ada harga pakej?	accessory_offer	-
