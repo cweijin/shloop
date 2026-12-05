@@ -14,7 +14,11 @@ export class StoreController {
 
   @Post('preview') preview(@Body() body: { patches: Patch[] }) {
     if (!Array.isArray(body?.patches)) throw new BadRequestException('Expected a patches array');
-    return this.store.preview(body.patches);
+    try {
+      return this.store.preview(body.patches);
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error ? error.message : 'Invalid patches');
+    }
   }
 
   @Get('versions') versions() { return this.store.versions(); }

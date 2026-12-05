@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const config: NextConfig = {
   agentRules: false,
+  devIndicators: false,
   experimental: { agentUpgrade: false },
   turbopack: { root },
   outputFileTracingRoot: root,

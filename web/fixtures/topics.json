@@ -1,0 +1,1287 @@
+[
+  {
+    "id": "B01-bundle_swap",
+    "productId": "B01",
+    "topic": "bundle_swap",
+    "count": 14,
+    "messageIds": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9",
+      "m10",
+      "m11",
+      "m12",
+      "m13",
+      "m14",
+      "m15"
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "enquiryId": "q1",
+        "customerId": "c_101",
+        "productId": "B01",
+        "text": "Can I choose colour for the Thermal Duo or only grey?",
+        "at": "2026-12-03T05:00:00.000Z"
+      },
+      {
+        "id": "m2",
+        "enquiryId": "q2",
+        "customerId": "c_102",
+        "productId": "B01",
+        "text": "Can I get one grey and one beige in the Thermal Duo?",
+        "at": "2026-12-01T00:00:00.000Z"
+      },
+      {
+        "id": "m3",
+        "enquiryId": "q3",
+        "customerId": "c_103",
+        "productId": "B01",
+        "text": "Duo can mix sizes? One M one L",
+        "at": "2026-11-28T19:00:00.000Z"
+      },
+      {
+        "id": "m4",
+        "enquiryId": "q4",
+        "customerId": "c_104",
+        "productId": "B01",
+        "text": "Hi, Thermal Duo got other colour? Grey a bit dull for my photos",
+        "at": "2026-11-26T14:00:00.000Z"
+      },
+      {
+        "id": "m5",
+        "enquiryId": "q5",
+        "customerId": "c_105",
+        "productId": "B01",
+        "text": "One grey one black can or not?",
+        "at": "2026-11-24T09:00:00.000Z"
+      },
+      {
+        "id": "m6",
+        "enquiryId": "q6",
+        "customerId": "c_106",
+        "productId": "B01",
+        "text": "Can I change both tops to navy?",
+        "at": "2026-11-22T04:00:00.000Z"
+      },
+      {
+        "id": "m7",
+        "enquiryId": "q7",
+        "customerId": "c_107",
+        "productId": "B01",
+        "text": "Boleh tukar satu top jadi hitam?",
+        "at": "2026-11-19T23:00:00.000Z"
+      },
+      {
+        "id": "m8",
+        "enquiryId": "q8",
+        "customerId": "c_108",
+        "productId": "B01",
+        "text": "Any chance to get the Duo in navy + grey?",
+        "at": "2026-11-17T18:00:00.000Z"
+      },
+      {
+        "id": "m9",
+        "enquiryId": "q9",
+        "customerId": "c_109",
+        "productId": "B01",
+        "text": "Black black combo available? Going Hokkaido next week",
+        "at": "2026-11-15T13:00:00.000Z"
+      },
+      {
+        "id": "m10",
+        "enquiryId": "q10",
+        "customerId": "c_110",
+        "productId": "B01",
+        "text": "Want two black tops for my husband, can use the Duo price?",
+        "at": "2026-11-13T08:00:00.000Z"
+      },
+      {
+        "id": "m11",
+        "enquiryId": "q11",
+        "customerId": "c_111",
+        "productId": "B01",
+        "text": "Is white available in the duo?",
+        "at": "2026-11-11T03:00:00.000Z"
+      },
+      {
+        "id": "m12",
+        "enquiryId": "q12",
+        "customerId": "c_112",
+        "productId": "B01",
+        "text": "Can swap one Warm top to Extra Warm? I pay the difference",
+        "at": "2026-11-08T22:00:00.000Z"
+      },
+      {
+        "id": "m13",
+        "enquiryId": "q13",
+        "customerId": "c_113",
+        "productId": "B01",
+        "text": "If cannot, can I buy two black separately at the same price?",
+        "at": "2026-11-06T17:00:00.000Z"
+      },
+      {
+        "id": "m14",
+        "enquiryId": "q14",
+        "customerId": "c_114",
+        "productId": "B01",
+        "text": "Can the Duo be black + black instead of grey?",
+        "at": "2026-11-04T12:00:00.000Z"
+      },
+      {
+        "id": "m15",
+        "enquiryId": "q15",
+        "customerId": "c_114",
+        "productId": "B01",
+        "text": "Sis can I swap the grey to black, grey shows sweat stain",
+        "at": "2026-12-02T07:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "B01-product_name_misleading",
+    "productId": "B01",
+    "topic": "product_name_misleading",
+    "count": 4,
+    "messageIds": [
+      "m16",
+      "m17",
+      "m18",
+      "m19"
+    ],
+    "messages": [
+      {
+        "id": "m16",
+        "enquiryId": "q16",
+        "customerId": "c_116",
+        "productId": "B01",
+        "text": "Duo means two pieces or two layers?",
+        "at": "2026-11-26T08:00:00.000Z"
+      },
+      {
+        "id": "m17",
+        "enquiryId": "q17",
+        "customerId": "c_117",
+        "productId": "B01",
+        "text": "Are both tops Warm in this set?",
+        "at": "2026-11-24T03:00:00.000Z"
+      },
+      {
+        "id": "m18",
+        "enquiryId": "q18",
+        "customerId": "c_118",
+        "productId": "B01",
+        "text": "Is this one top with a lining?",
+        "at": "2026-11-21T22:00:00.000Z"
+      },
+      {
+        "id": "m19",
+        "enquiryId": "q19",
+        "customerId": "c_119",
+        "productId": "B01",
+        "text": "Does Thermal Duo include a bottom?",
+        "at": "2026-11-19T17:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "B02-bundle_swap",
+    "productId": "B02",
+    "topic": "bundle_swap",
+    "count": 6,
+    "messageIds": [
+      "m20",
+      "m21",
+      "m22",
+      "m23",
+      "m24",
+      "m25",
+      "m26"
+    ],
+    "messages": [
+      {
+        "id": "m20",
+        "enquiryId": "q20",
+        "customerId": "c_120",
+        "productId": "B02",
+        "text": "Can I change the socks to knee-high instead?",
+        "at": "2026-11-24T12:00:00.000Z"
+      },
+      {
+        "id": "m21",
+        "enquiryId": "q21",
+        "customerId": "c_121",
+        "productId": "B02",
+        "text": "Have one pair of socks in beige?",
+        "at": "2026-11-22T07:00:00.000Z"
+      },
+      {
+        "id": "m22",
+        "enquiryId": "q22",
+        "customerId": "c_122",
+        "productId": "B02",
+        "text": "Can change the crew socks to ankle socks?",
+        "at": "2026-11-20T02:00:00.000Z"
+      },
+      {
+        "id": "m23",
+        "enquiryId": "q23",
+        "customerId": "c_123",
+        "productId": "B02",
+        "text": "Could I pick white for the second pair?",
+        "at": "2026-11-17T21:00:00.000Z"
+      },
+      {
+        "id": "m24",
+        "enquiryId": "q24",
+        "customerId": "c_124",
+        "productId": "B02",
+        "text": "Are two different sock sizes possible?",
+        "at": "2026-11-15T16:00:00.000Z"
+      },
+      {
+        "id": "m25",
+        "enquiryId": "q25",
+        "customerId": "c_125",
+        "productId": "B02",
+        "text": "Can I swap a grey pair for white?",
+        "at": "2026-11-13T11:00:00.000Z"
+      },
+      {
+        "id": "m26",
+        "enquiryId": "q26",
+        "customerId": "c_125",
+        "productId": "B02",
+        "text": "Do you have lighter socks for the snow trip?",
+        "at": "2026-11-11T06:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "B02-product_description_misleading",
+    "productId": "B02",
+    "topic": "product_description_misleading",
+    "count": 5,
+    "messageIds": [
+      "m27",
+      "m28",
+      "m29",
+      "m30",
+      "m31"
+    ],
+    "messages": [
+      {
+        "id": "m27",
+        "enquiryId": "q27",
+        "customerId": "c_127",
+        "productId": "B02",
+        "text": "Are the leggings also fleece-lined?",
+        "at": "2026-11-21T07:00:00.000Z"
+      },
+      {
+        "id": "m28",
+        "enquiryId": "q28",
+        "customerId": "c_128",
+        "productId": "B02",
+        "text": "What sock length comes in the set?",
+        "at": "2026-11-19T02:00:00.000Z"
+      },
+      {
+        "id": "m29",
+        "enquiryId": "q29",
+        "customerId": "c_129",
+        "productId": "B02",
+        "text": "Is the price for one or two pairs?",
+        "at": "2026-11-16T21:00:00.000Z"
+      },
+      {
+        "id": "m30",
+        "enquiryId": "q30",
+        "customerId": "c_130",
+        "productId": "B02",
+        "text": "Which colours are included?",
+        "at": "2026-11-14T16:00:00.000Z"
+      },
+      {
+        "id": "m31",
+        "enquiryId": "q31",
+        "customerId": "c_131",
+        "productId": "B02",
+        "text": "Does the set have a size chart?",
+        "at": "2026-11-12T11:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "B03-product_description_misleading",
+    "productId": "B03",
+    "topic": "product_description_misleading",
+    "count": 7,
+    "messageIds": [
+      "m32",
+      "m33",
+      "m34",
+      "m35",
+      "m36",
+      "m37",
+      "m38"
+    ],
+    "messages": [
+      {
+        "id": "m32",
+        "enquiryId": "q32",
+        "customerId": "c_132",
+        "productId": "B03",
+        "text": "Which one goes next to my skin?",
+        "at": "2026-11-19T00:00:00.000Z"
+      },
+      {
+        "id": "m33",
+        "enquiryId": "q33",
+        "customerId": "c_133",
+        "productId": "B03",
+        "text": "How is Light different from Warm?",
+        "at": "2026-11-16T19:00:00.000Z"
+      },
+      {
+        "id": "m34",
+        "enquiryId": "q34",
+        "customerId": "c_134",
+        "productId": "B03",
+        "text": "Can I wear both thermals together?",
+        "at": "2026-11-14T14:00:00.000Z"
+      },
+      {
+        "id": "m35",
+        "enquiryId": "q35",
+        "customerId": "c_135",
+        "productId": "B03",
+        "text": "Is the lighter top short sleeve?",
+        "at": "2026-11-12T09:00:00.000Z"
+      },
+      {
+        "id": "m36",
+        "enquiryId": "q36",
+        "customerId": "c_136",
+        "productId": "B03",
+        "text": "Is this a set of two separate tops?",
+        "at": "2026-11-10T04:00:00.000Z"
+      },
+      {
+        "id": "m37",
+        "enquiryId": "q37",
+        "customerId": "c_137",
+        "productId": "B03",
+        "text": "Will the Light top fit under a shirt?",
+        "at": "2026-11-07T23:00:00.000Z"
+      },
+      {
+        "id": "m38",
+        "enquiryId": "q38",
+        "customerId": "c_138",
+        "productId": "B03",
+        "text": "Is the neckline the same on both?",
+        "at": "2026-11-05T18:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "B03-bundle_swap",
+    "productId": "B03",
+    "topic": "bundle_swap",
+    "count": 3,
+    "messageIds": [
+      "m39",
+      "m40",
+      "m41"
+    ],
+    "messages": [
+      {
+        "id": "m39",
+        "enquiryId": "q39",
+        "customerId": "c_139",
+        "productId": "B03",
+        "text": "Can the grey crew top be black?",
+        "at": "2026-11-15T19:00:00.000Z"
+      },
+      {
+        "id": "m40",
+        "enquiryId": "q40",
+        "customerId": "c_140",
+        "productId": "B03",
+        "text": "Can I mix a black top and a navy one?",
+        "at": "2026-11-13T14:00:00.000Z"
+      },
+      {
+        "id": "m41",
+        "enquiryId": "q41",
+        "customerId": "c_141",
+        "productId": "B03",
+        "text": "Could I change the size of the Light top?",
+        "at": "2026-11-11T09:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "B04-bundle_swap",
+    "productId": "B04",
+    "topic": "bundle_swap",
+    "count": 5,
+    "messageIds": [
+      "m42",
+      "m43",
+      "m44",
+      "m45",
+      "m46"
+    ],
+    "messages": [
+      {
+        "id": "m42",
+        "enquiryId": "q42",
+        "customerId": "c_142",
+        "productId": "B04",
+        "text": "Could I swap the gloves for warmers?",
+        "at": "2026-11-14T10:00:00.000Z"
+      },
+      {
+        "id": "m43",
+        "enquiryId": "q43",
+        "customerId": "c_143",
+        "productId": "B04",
+        "text": "Can I choose a different beanie?",
+        "at": "2026-11-12T05:00:00.000Z"
+      },
+      {
+        "id": "m44",
+        "enquiryId": "q44",
+        "customerId": "c_144",
+        "productId": "B04",
+        "text": "Is there a socks option instead of gloves?",
+        "at": "2026-11-10T00:00:00.000Z"
+      },
+      {
+        "id": "m45",
+        "enquiryId": "q45",
+        "customerId": "c_145",
+        "productId": "B04",
+        "text": "Can I get two pairs of gloves?",
+        "at": "2026-11-07T19:00:00.000Z"
+      },
+      {
+        "id": "m46",
+        "enquiryId": "q46",
+        "customerId": "c_146",
+        "productId": "B04",
+        "text": "Do you offer the set without the hat?",
+        "at": "2026-11-05T14:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "B04-product_description_misleading",
+    "productId": "B04",
+    "topic": "product_description_misleading",
+    "count": 2,
+    "messageIds": [
+      "m47",
+      "m48"
+    ],
+    "messages": [
+      {
+        "id": "m47",
+        "enquiryId": "q47",
+        "customerId": "c_147",
+        "productId": "B04",
+        "text": "How many things are in the set?",
+        "at": "2026-11-12T03:00:00.000Z"
+      },
+      {
+        "id": "m48",
+        "enquiryId": "q48",
+        "customerId": "c_148",
+        "productId": "B04",
+        "text": "What type of leggings come with this?",
+        "at": "2026-11-09T22:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W01-product_name_misleading",
+    "productId": "W01",
+    "topic": "product_name_misleading",
+    "count": 3,
+    "messageIds": [
+      "m49",
+      "m50",
+      "m51"
+    ],
+    "messages": [
+      {
+        "id": "m49",
+        "enquiryId": "q49",
+        "customerId": "c_149",
+        "productId": "W01",
+        "text": "Crew top means round neck?",
+        "at": "2026-11-11T05:00:00.000Z"
+      },
+      {
+        "id": "m50",
+        "enquiryId": "q50",
+        "customerId": "c_150",
+        "productId": "W01",
+        "text": "Thermal crew top is for -10°C or not?",
+        "at": "2026-11-09T00:00:00.000Z"
+      },
+      {
+        "id": "m51",
+        "enquiryId": "q51",
+        "customerId": "c_151",
+        "productId": "W01",
+        "text": "Is this the same as heattech?",
+        "at": "2026-11-06T19:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W02-product_description_misleading",
+    "productId": "W02",
+    "topic": "product_description_misleading",
+    "count": 2,
+    "messageIds": [
+      "m52",
+      "m53"
+    ],
+    "messages": [
+      {
+        "id": "m52",
+        "enquiryId": "q52",
+        "customerId": "c_152",
+        "productId": "W02",
+        "text": "Is the neck close fitting?",
+        "at": "2026-11-09T20:00:00.000Z"
+      },
+      {
+        "id": "m53",
+        "enquiryId": "q53",
+        "customerId": "c_153",
+        "productId": "W02",
+        "text": "Can I fold the neck down?",
+        "at": "2026-11-07T15:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W03-product_name_misleading",
+    "productId": "W03",
+    "topic": "product_name_misleading",
+    "count": 2,
+    "messageIds": [
+      "m54",
+      "m55"
+    ],
+    "messages": [
+      {
+        "id": "m54",
+        "enquiryId": "q54",
+        "customerId": "c_154",
+        "productId": "W03",
+        "text": "What do you mean by long thermal?",
+        "at": "2026-11-08T22:00:00.000Z"
+      },
+      {
+        "id": "m55",
+        "enquiryId": "q55",
+        "customerId": "c_155",
+        "productId": "W03",
+        "text": "Are thumb holes part of the sleeves?",
+        "at": "2026-11-06T17:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W04-product_description_misleading",
+    "productId": "W04",
+    "topic": "product_description_misleading",
+    "count": 9,
+    "messageIds": [
+      "m56",
+      "m57",
+      "m58",
+      "m59",
+      "m60",
+      "m61",
+      "m62",
+      "m63",
+      "m64",
+      "m65"
+    ],
+    "messages": [
+      {
+        "id": "m56",
+        "enquiryId": "q56",
+        "customerId": "c_156",
+        "productId": "W04",
+        "text": "Snug means very tight ah? I usually wear S",
+        "at": "2026-11-08T00:00:00.000Z"
+      },
+      {
+        "id": "m57",
+        "enquiryId": "q57",
+        "customerId": "c_157",
+        "productId": "W04",
+        "text": "Size slim cut is it?",
+        "at": "2026-11-05T19:00:00.000Z"
+      },
+      {
+        "id": "m58",
+        "enquiryId": "q58",
+        "customerId": "c_158",
+        "productId": "W04",
+        "text": "Where is the size table?",
+        "at": "2026-11-03T14:00:00.000Z"
+      },
+      {
+        "id": "m59",
+        "enquiryId": "q59",
+        "customerId": "c_159",
+        "productId": "W04",
+        "text": "Does the waist stretch?",
+        "at": "2026-12-01T09:00:00.000Z"
+      },
+      {
+        "id": "m60",
+        "enquiryId": "q60",
+        "customerId": "c_160",
+        "productId": "W04",
+        "text": "How long is a full length M?",
+        "at": "2026-11-29T04:00:00.000Z"
+      },
+      {
+        "id": "m61",
+        "enquiryId": "q61",
+        "customerId": "c_161",
+        "productId": "W04",
+        "text": "Should I size up for layering?",
+        "at": "2026-11-26T23:00:00.000Z"
+      },
+      {
+        "id": "m62",
+        "enquiryId": "q62",
+        "customerId": "c_162",
+        "productId": "W04",
+        "text": "Are the measurements in cm?",
+        "at": "2026-11-24T18:00:00.000Z"
+      },
+      {
+        "id": "m63",
+        "enquiryId": "q63",
+        "customerId": "c_163",
+        "productId": "W04",
+        "text": "Is the fleece on the inside?",
+        "at": "2026-11-22T13:00:00.000Z"
+      },
+      {
+        "id": "m64",
+        "enquiryId": "q64",
+        "customerId": "c_164",
+        "productId": "W04",
+        "text": "Will ankle length fit a petite size?",
+        "at": "2026-11-20T08:00:00.000Z"
+      },
+      {
+        "id": "m65",
+        "enquiryId": "q65",
+        "customerId": "c_164",
+        "productId": "W04",
+        "text": "Is this cut the same as normal leggings?",
+        "at": "2026-11-18T03:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W04-bundle_offer",
+    "productId": "W04",
+    "topic": "bundle_offer",
+    "count": 6,
+    "messageIds": [
+      "m66",
+      "m67",
+      "m68",
+      "m69",
+      "m70",
+      "m71"
+    ],
+    "messages": [
+      {
+        "id": "m66",
+        "enquiryId": "q66",
+        "customerId": "c_166",
+        "productId": "W04",
+        "text": "If I buy leggings + 2 socks any discount?",
+        "at": "2026-11-03T10:00:00.000Z"
+      },
+      {
+        "id": "m67",
+        "enquiryId": "q67",
+        "customerId": "c_167",
+        "productId": "W04",
+        "text": "Can I buy two leggings as a set?",
+        "at": "2026-12-01T05:00:00.000Z"
+      },
+      {
+        "id": "m68",
+        "enquiryId": "q68",
+        "customerId": "c_168",
+        "productId": "W04",
+        "text": "Do leggings and a top come as a pair?",
+        "at": "2026-11-29T00:00:00.000Z"
+      },
+      {
+        "id": "m69",
+        "enquiryId": "q69",
+        "customerId": "c_169",
+        "productId": "W04",
+        "text": "Any family deal for three sizes?",
+        "at": "2026-11-26T19:00:00.000Z"
+      },
+      {
+        "id": "m70",
+        "enquiryId": "q70",
+        "customerId": "c_170",
+        "productId": "W04",
+        "text": "Got price for leggings with a beanie?",
+        "at": "2026-11-24T14:00:00.000Z"
+      },
+      {
+        "id": "m71",
+        "enquiryId": "q71",
+        "customerId": "c_171",
+        "productId": "W04",
+        "text": "Is there a base layer set?",
+        "at": "2026-11-22T09:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W05-bundle_offer",
+    "productId": "W05",
+    "topic": "bundle_offer",
+    "count": 2,
+    "messageIds": [
+      "m72",
+      "m73"
+    ],
+    "messages": [
+      {
+        "id": "m72",
+        "enquiryId": "q72",
+        "customerId": "c_172",
+        "productId": "W05",
+        "text": "Are there deals for a top and long johns?",
+        "at": "2026-11-30T16:00:00.000Z"
+      },
+      {
+        "id": "m73",
+        "enquiryId": "q73",
+        "customerId": "c_173",
+        "productId": "W05",
+        "text": "Can I bundle two pairs?",
+        "at": "2026-11-28T11:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W06-bundle_offer",
+    "productId": "W06",
+    "topic": "bundle_offer",
+    "count": 6,
+    "messageIds": [
+      "m74",
+      "m75",
+      "m76",
+      "m77",
+      "m78",
+      "m79"
+    ],
+    "messages": [
+      {
+        "id": "m74",
+        "enquiryId": "q74",
+        "customerId": "c_174",
+        "productId": "W06",
+        "text": "Mix 3 colours socks any deal?",
+        "at": "2026-11-29T18:00:00.000Z"
+      },
+      {
+        "id": "m75",
+        "enquiryId": "q75",
+        "customerId": "c_175",
+        "productId": "W06",
+        "text": "Socks got 5-pair pack?",
+        "at": "2026-11-27T13:00:00.000Z"
+      },
+      {
+        "id": "m76",
+        "enquiryId": "q76",
+        "customerId": "c_176",
+        "productId": "W06",
+        "text": "Buy 3 pairs socks cheaper?",
+        "at": "2026-11-25T08:00:00.000Z"
+      },
+      {
+        "id": "m77",
+        "enquiryId": "q77",
+        "customerId": "c_177",
+        "productId": "W06",
+        "text": "Any bundle for socks + beanie?",
+        "at": "2026-11-23T03:00:00.000Z"
+      },
+      {
+        "id": "m78",
+        "enquiryId": "q78",
+        "customerId": "c_178",
+        "productId": "W06",
+        "text": "Buy 10 pairs for my tour group, price?",
+        "at": "2026-11-20T22:00:00.000Z"
+      },
+      {
+        "id": "m79",
+        "enquiryId": "q79",
+        "customerId": "c_179",
+        "productId": "W06",
+        "text": "Buy ankle socks with the Duo got discount?",
+        "at": "2026-11-18T17:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W08-product_description_misleading",
+    "productId": "W08",
+    "topic": "product_description_misleading",
+    "count": 1,
+    "messageIds": [
+      "m80"
+    ],
+    "messages": [
+      {
+        "id": "m80",
+        "enquiryId": "q80",
+        "customerId": "c_180",
+        "productId": "W08",
+        "text": "How high is the cuff in cm?",
+        "at": "2026-11-27T00:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W09-bundle_offer",
+    "productId": "W09",
+    "topic": "bundle_offer",
+    "count": 2,
+    "messageIds": [
+      "m81",
+      "m82"
+    ],
+    "messages": [
+      {
+        "id": "m81",
+        "enquiryId": "q81",
+        "customerId": "c_181",
+        "productId": "W09",
+        "text": "Do two hats cost less?",
+        "at": "2026-11-26T13:00:00.000Z"
+      },
+      {
+        "id": "m82",
+        "enquiryId": "q82",
+        "customerId": "c_182",
+        "productId": "W09",
+        "text": "Any deal if I add the gloves?",
+        "at": "2026-11-24T08:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W10-product_description_misleading",
+    "productId": "W10",
+    "topic": "product_description_misleading",
+    "count": 3,
+    "messageIds": [
+      "m83",
+      "m84",
+      "m85"
+    ],
+    "messages": [
+      {
+        "id": "m83",
+        "enquiryId": "q83",
+        "customerId": "c_183",
+        "productId": "W10",
+        "text": "Do both thumbs work on a phone?",
+        "at": "2026-11-25T15:00:00.000Z"
+      },
+      {
+        "id": "m84",
+        "enquiryId": "q84",
+        "customerId": "c_184",
+        "productId": "W10",
+        "text": "Can I use my index finger on a screen?",
+        "at": "2026-11-23T10:00:00.000Z"
+      },
+      {
+        "id": "m85",
+        "enquiryId": "q85",
+        "customerId": "c_185",
+        "productId": "W10",
+        "text": "Is there a hand size guide?",
+        "at": "2026-11-21T05:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W11-product_description_misleading",
+    "productId": "W11",
+    "topic": "product_description_misleading",
+    "count": 1,
+    "messageIds": [
+      "m86"
+    ],
+    "messages": [
+      {
+        "id": "m86",
+        "enquiryId": "q86",
+        "customerId": "c_186",
+        "productId": "W11",
+        "text": "Does this cover my nose too?",
+        "at": "2026-11-24T06:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W12-policy_misleading",
+    "productId": "W12",
+    "topic": "policy_misleading",
+    "count": 2,
+    "messageIds": [
+      "m87",
+      "m88"
+    ],
+    "messages": [
+      {
+        "id": "m87",
+        "enquiryId": "q87",
+        "customerId": "c_187",
+        "productId": "W12",
+        "text": "Can these go in carry-on luggage?",
+        "at": "2026-11-23T19:00:00.000Z"
+      },
+      {
+        "id": "m88",
+        "enquiryId": "q88",
+        "customerId": "c_188",
+        "productId": "W12",
+        "text": "Can I return an unopened pack?",
+        "at": "2026-11-21T14:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W13-product_description_misleading",
+    "productId": "W13",
+    "topic": "product_description_misleading",
+    "count": 2,
+    "messageIds": [
+      "m89",
+      "m90"
+    ],
+    "messages": [
+      {
+        "id": "m89",
+        "enquiryId": "q89",
+        "customerId": "c_189",
+        "productId": "W13",
+        "text": "Should I wear this over the thermals?",
+        "at": "2026-11-22T21:00:00.000Z"
+      },
+      {
+        "id": "m90",
+        "enquiryId": "q90",
+        "customerId": "c_190",
+        "productId": "W13",
+        "text": "Does mid layer have a hood?",
+        "at": "2026-11-20T16:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "W14-product_description_misleading",
+    "productId": "W14",
+    "topic": "product_description_misleading",
+    "count": 5,
+    "messageIds": [
+      "m91",
+      "m92",
+      "m93",
+      "m94",
+      "m95",
+      "m96"
+    ],
+    "messages": [
+      {
+        "id": "m91",
+        "enquiryId": "q91",
+        "customerId": "c_191",
+        "productId": "W14",
+        "text": "Is the down jacket waterproof?",
+        "at": "2026-11-21T23:00:00.000Z"
+      },
+      {
+        "id": "m92",
+        "enquiryId": "q92",
+        "customerId": "c_192",
+        "productId": "W14",
+        "text": "Can I wear this in heavy rain?",
+        "at": "2026-11-19T18:00:00.000Z"
+      },
+      {
+        "id": "m93",
+        "enquiryId": "q93",
+        "customerId": "c_193",
+        "productId": "W14",
+        "text": "Is this a rain jacket as well?",
+        "at": "2026-11-17T13:00:00.000Z"
+      },
+      {
+        "id": "m94",
+        "enquiryId": "q94",
+        "customerId": "c_194",
+        "productId": "W14",
+        "text": "How small does it pack?",
+        "at": "2026-11-15T08:00:00.000Z"
+      },
+      {
+        "id": "m95",
+        "enquiryId": "q95",
+        "customerId": "c_195",
+        "productId": "W14",
+        "text": "Is the shell fully waterproof?",
+        "at": "2026-11-13T03:00:00.000Z"
+      },
+      {
+        "id": "m96",
+        "enquiryId": "q96",
+        "customerId": "c_195",
+        "productId": "W14",
+        "text": "Does it include a pouch?",
+        "at": "2026-11-10T22:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "store-policy_misleading",
+    "productId": "store",
+    "topic": "policy_misleading",
+    "count": 8,
+    "messageIds": [
+      "m97",
+      "m98",
+      "m99",
+      "m100",
+      "m101",
+      "m102",
+      "m103",
+      "m104",
+      "m105"
+    ],
+    "messages": [
+      {
+        "id": "m97",
+        "enquiryId": "q97",
+        "customerId": "c_197",
+        "productId": "store",
+        "text": "If I order today, will it reach before my flight?",
+        "at": "2026-11-19T05:00:00.000Z"
+      },
+      {
+        "id": "m98",
+        "enquiryId": "q98",
+        "customerId": "c_198",
+        "productId": "store",
+        "text": "Can I collect my order?",
+        "at": "2026-11-17T00:00:00.000Z"
+      },
+      {
+        "id": "m99",
+        "enquiryId": "q99",
+        "customerId": "c_199",
+        "productId": "store",
+        "text": "Do you ship to Sabah?",
+        "at": "2026-11-14T19:00:00.000Z"
+      },
+      {
+        "id": "m100",
+        "enquiryId": "q100",
+        "customerId": "c_200",
+        "productId": "store",
+        "text": "When is the last courier pickup?",
+        "at": "2026-11-12T14:00:00.000Z"
+      },
+      {
+        "id": "m101",
+        "enquiryId": "q101",
+        "customerId": "c_201",
+        "productId": "store",
+        "text": "Can I change my delivery address?",
+        "at": "2026-11-10T09:00:00.000Z"
+      },
+      {
+        "id": "m102",
+        "enquiryId": "q102",
+        "customerId": "c_202",
+        "productId": "store",
+        "text": "How does a size exchange work?",
+        "at": "2026-11-08T04:00:00.000Z"
+      },
+      {
+        "id": "m103",
+        "enquiryId": "q103",
+        "customerId": "c_203",
+        "productId": "store",
+        "text": "Do you ship on weekends?",
+        "at": "2026-11-05T23:00:00.000Z"
+      },
+      {
+        "id": "m104",
+        "enquiryId": "q104",
+        "customerId": "c_204",
+        "productId": "store",
+        "text": "Can I combine two orders?",
+        "at": "2026-11-03T18:00:00.000Z"
+      },
+      {
+        "id": "m105",
+        "enquiryId": "q105",
+        "customerId": "c_204",
+        "productId": "store",
+        "text": "How many days for standard delivery?",
+        "at": "2026-12-01T13:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "store-demand_gap",
+    "productId": "store",
+    "topic": "demand_gap",
+    "count": 10,
+    "messageIds": [
+      "m106",
+      "m107",
+      "m108",
+      "m109",
+      "m110",
+      "m111",
+      "m112",
+      "m113",
+      "m114",
+      "m115"
+    ],
+    "messages": [
+      {
+        "id": "m106",
+        "enquiryId": "q106",
+        "customerId": "c_206",
+        "productId": "store",
+        "text": "Do you sell ski pants?",
+        "at": "2026-11-15T02:00:00.000Z",
+        "requestedItem": "Ski pants"
+      },
+      {
+        "id": "m107",
+        "enquiryId": "q107",
+        "customerId": "c_207",
+        "productId": "store",
+        "text": "Got waterproof pants for snow?",
+        "at": "2026-11-12T21:00:00.000Z",
+        "requestedItem": "Ski pants"
+      },
+      {
+        "id": "m108",
+        "enquiryId": "q108",
+        "customerId": "c_208",
+        "productId": "store",
+        "text": "Are ski pants coming soon?",
+        "at": "2026-11-10T16:00:00.000Z",
+        "requestedItem": "Ski pants"
+      },
+      {
+        "id": "m109",
+        "enquiryId": "q109",
+        "customerId": "c_209",
+        "productId": "store",
+        "text": "Can I get snow pants in my size?",
+        "at": "2026-11-08T11:00:00.000Z",
+        "requestedItem": "Ski pants"
+      },
+      {
+        "id": "m110",
+        "enquiryId": "q110",
+        "customerId": "c_210",
+        "productId": "store",
+        "text": "Do you have trousers for skiing?",
+        "at": "2026-11-06T06:00:00.000Z",
+        "requestedItem": "Ski pants"
+      },
+      {
+        "id": "m111",
+        "enquiryId": "q111",
+        "customerId": "c_211",
+        "productId": "store",
+        "text": "Do you have kids thermals?",
+        "at": "2026-11-04T01:00:00.000Z",
+        "requestedItem": "Kids thermals"
+      },
+      {
+        "id": "m112",
+        "enquiryId": "q112",
+        "customerId": "c_212",
+        "productId": "store",
+        "text": "Any thermal tops for children?",
+        "at": "2026-12-01T20:00:00.000Z",
+        "requestedItem": "Kids thermals"
+      },
+      {
+        "id": "m113",
+        "enquiryId": "q113",
+        "customerId": "c_213",
+        "productId": "store",
+        "text": "Are there kids sizes?",
+        "at": "2026-11-29T15:00:00.000Z",
+        "requestedItem": "Kids thermals"
+      },
+      {
+        "id": "m114",
+        "enquiryId": "q114",
+        "customerId": "c_214",
+        "productId": "store",
+        "text": "Do you stock snow boots?",
+        "at": "2026-11-27T10:00:00.000Z",
+        "requestedItem": "Snow boots"
+      },
+      {
+        "id": "m115",
+        "enquiryId": "q115",
+        "customerId": "c_215",
+        "productId": "store",
+        "text": "Got boots for a snow trip?",
+        "at": "2026-11-25T05:00:00.000Z",
+        "requestedItem": "Snow boots"
+      }
+    ]
+  }
+]

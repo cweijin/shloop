@@ -1,0 +1,113 @@
+import store from '@/fixtures/store.json';
+import { overviewFromEvents } from './overview-events';
+import { demoDate, demoEvents } from './demo-traffic';
+import topics from '@/fixtures/topics.json';
+import suggestions from '@/fixtures/proposals.json';
+import experiments from '@/fixtures/experiments.json';
+import versions from '@/fixtures/versions.json';
+import type { Experiment, StoreVersion, StoreView, Suggestion, TopicGroup } from './types';
+
+type Restore = { id: string; parentId: string; source: string; createdAt: string };
+type DemoState = { restores: Restore[] };
+const key = 'shloop:demo:v1';
+function state(): DemoState {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || 'null');
+    if (Array.isArray(data?.restores)) return { restores: data.restores };
+  } catch {
+    /* A fresh browser can start with the original demo. */
+  }
+  return { restores: [] };
+}
+const demand = new Map<string, Set<string>>();
+for (const group of topics) {
+  for (const message of group.messages) {
+    if (!('requestedItem' in message) || !message.requestedItem) continue;
+    const customers = demand.get(message.requestedItem) ?? new Set<string>();
+    customers.add(message.customerId);
+    demand.set(message.requestedItem, customers);
+  }
+}
+const overview = {
+  ...overviewFromEvents(demoEvents, demoDate),
+  demand: Array.from(demand, ([name, customers]) => ({ name, count: customers.size })).sort(
+    (a, b) => b.count - a.count,
+  ),
+};
+export const readOverview = () => overview;
+export const readTopics = () => topics as TopicGroup[];
+export const readEvents = () => demoEvents;
+export const readSuggestions = () => suggestions as Suggestion[];
+
+// The demo has the same single test slot as the API. Recorded measurements belong
+// to their original proposal; a newly started test begins with zero finished sessions.
+export function demoExperiments(
+  proposals: Suggestion[],
+  recorded: Experiment[],
+  controlVersionId: string,
+): Experiment[] {
+  const history = recorded.filter((test) => test.status !== 'running');
+  const finished = new Set(history.map((test) => test.proposal.id));
+  const eligible = proposals.filter(
+    ({ proposal, verdict }) =>
+      verdict?.status === 'pass' && proposal.patches.length > 0 && !finished.has(proposal.id),
+  );
+  const running = recorded.find(
+    (test) => test.status === 'running' && eligible.some(({ proposal }) => proposal.id === test.proposal.id),
+  );
+  if (running) return [running, ...history];
+  const next = eligible.toSorted((a, b) => a.proposal.createdAt.localeCompare(b.proposal.createdAt))[0];
+  if (!next) return history;
+  return [
+    {
+      id: 'test_' + next.proposal.id.replaceAll('-', '_'),
+      proposal: next.proposal,
+      controlVersionId,
+      status: 'running',
+      buyersPerArm: null,
+      finished: { A: 0, B: 0 },
+      result: null,
+      decision: null,
+    },
+    ...history,
+  ];
+}
+
+const tests = demoExperiments(readSuggestions(), experiments as Experiment[], store.versionId);
+export const readExperiments = () => tests;
+export function readVersions(): StoreVersion[] {
+  const restores = state()
+    .restores.slice()
+    .reverse()
+    .map((r) => ({
+      id: r.id,
+      parentId: r.parentId,
+      createdAt: r.createdAt,
+      patches: [],
+      reason: 'Restored catalog from ' + r.source,
+    }));
+  return [...restores, ...(versions as StoreVersion[])];
+}
+export function readStore(): StoreView {
+  const result: StoreView = structuredClone(store);
+  const last = state().restores.at(-1);
+  if (last) {
+    result.versionId = last.id;
+    if (last.source === 'v1') result.products.find((p) => p.id === 'B03')!.page.option_groups = [];
+  }
+  return result;
+}
+export function restore(id: string) {
+  const s = state();
+  if (!readVersions().some((v) => v.id === id)) throw new Error('Unknown store version.');
+  const parentId = s.restores.at(-1)?.id || store.versionId;
+  if (id === parentId) return;
+  const source = s.restores.find((r) => r.id === id)?.source || id;
+  s.restores.push({
+    id: 'v' + (versions.length + s.restores.length + 1),
+    parentId,
+    source,
+    createdAt: new Date().toISOString(),
+  });
+  localStorage.setItem(key, JSON.stringify(s));
+}

@@ -1,0 +1,247 @@
+[
+  {
+    "proposal": {
+      "id": "ski-pants",
+      "triggerId": "store-demand_gap",
+      "productId": "store",
+      "hypothesis": "Five buyers asked whether the shop stocks ski pants.",
+      "patches": [],
+      "createdAt": "2026-11-27T02:00:00Z",
+      "buyerCount": 5,
+      "change": "Review whether to stock ski pants.",
+      "topic": "demand_gap"
+    }
+  },
+  {
+    "proposal": {
+      "id": "duo-name",
+      "triggerId": "B01-product_name_misleading",
+      "productId": "B01",
+      "hypothesis": "Buyers asked what “Thermal Duo” contains. A clearer name should answer that question on the product page.",
+      "patches": [
+        {
+          "id": "patch-duo-name",
+          "type": "update_content",
+          "target": "product:B01",
+          "payload": {
+            "title": "Thermal Duo — 2 Warm Thermal Tops"
+          },
+          "sourceRefs": [
+            "m16",
+            "m17",
+            "m18",
+            "m19"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-27T02:00:00Z",
+      "buyerCount": 4,
+      "change": "Rename to “Thermal Duo — 2 Warm Thermal Tops”."
+    },
+    "verdict": {
+      "proposalId": "duo-name",
+      "status": "pass",
+      "violations": []
+    }
+  },
+  {
+    "proposal": {
+      "id": "duo-colours",
+      "triggerId": "B01-bundle_swap",
+      "productId": "B01",
+      "hypothesis": "Offering the permitted navy second top may help buyers order the Thermal Duo without asking about colour swaps.",
+      "patches": [
+        {
+          "id": "patch-duo-colours",
+          "type": "add_option_group",
+          "target": "product:B01",
+          "payload": {
+            "name": "Second top colour",
+            "options": [
+              "charcoal",
+              "navy"
+            ]
+          },
+          "sourceRefs": [
+            "m1",
+            "m2",
+            "m3",
+            "m4",
+            "m5",
+            "m6",
+            "m7",
+            "m8",
+            "m9",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m14",
+            "m15"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-27T02:00:00Z",
+      "buyerCount": 14,
+      "change": "Let buyers choose navy for the second top at the same price."
+    },
+    "verdict": {
+      "proposalId": "duo-colours",
+      "status": "pass",
+      "violations": []
+    }
+  },
+  {
+    "proposal": {
+      "id": "legs-socks",
+      "triggerId": "B02-bundle_swap",
+      "productId": "B02",
+      "hypothesis": "Buyers going to snowy places asked for a lighter second pair. Swapping the grey crew socks for white may sell more Legs Warm Sets.",
+      "patches": [
+        {
+          "id": "patch-legs-socks",
+          "type": "add_option_group",
+          "target": "product:B02",
+          "payload": {
+            "name": "Second pair",
+            "options": [
+              "grey",
+              "white"
+            ]
+          },
+          "sourceRefs": [
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-27T02:00:00Z",
+      "buyerCount": 6,
+      "change": "Offer a white second pair of thermal crew socks."
+    },
+    "verdict": {
+      "proposalId": "legs-socks",
+      "status": "pass",
+      "violations": []
+    }
+  },
+  {
+    "proposal": {
+      "id": "leggings-fit",
+      "triggerId": "W04-product_description_misleading",
+      "productId": "W04",
+      "hypothesis": "9 buyers were unsure whether “snug” means tight. A size table in cm on the leggings page should answer this before they DM.",
+      "patches": [
+        {
+          "id": "patch-leggings-fit",
+          "type": "add_faq",
+          "target": "product:W04",
+          "payload": {
+            "question": "Where can I find sizing?",
+            "answer": "Check the garment measurements in the size guide before choosing a size."
+          },
+          "sourceRefs": [
+            "m56",
+            "m57",
+            "m58",
+            "m59",
+            "m60",
+            "m61",
+            "m62",
+            "m63",
+            "m64",
+            "m65"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-27T02:00:00Z",
+      "buyerCount": 9,
+      "change": "Add a size guide to Fleece-lined Leggings."
+    },
+    "verdict": {
+      "proposalId": "leggings-fit",
+      "status": "pass",
+      "violations": []
+    }
+  },
+  {
+    "proposal": {
+      "id": "delivery",
+      "triggerId": "store-policy_misleading",
+      "productId": "store",
+      "hypothesis": "Buyers asked whether an order would arrive before their flight. A delivery guarantee would exceed the shop’s shipping policy.",
+      "patches": [
+        {
+          "id": "patch-delivery",
+          "type": "update_content",
+          "target": "product:store",
+          "payload": {
+            "description": "Guaranteed arrival before your flight."
+          },
+          "sourceRefs": [
+            "m97",
+            "m98",
+            "m99",
+            "m100",
+            "m101",
+            "m102",
+            "m103",
+            "m104",
+            "m105"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-27T02:00:00Z",
+      "buyerCount": 8,
+      "change": "Publish a guaranteed arrival date."
+    },
+    "verdict": {
+      "proposalId": "delivery",
+      "status": "fail",
+      "violations": [
+        "Delivery estimates must follow the shipping policy."
+      ]
+    }
+  },
+  {
+    "proposal": {
+      "id": "waterproof",
+      "triggerId": "W14-product_description_misleading",
+      "productId": "W14",
+      "hypothesis": "Buyers asked if the down jacket is waterproof. The catalog only describes its packable design.",
+      "patches": [
+        {
+          "id": "patch-waterproof",
+          "type": "update_content",
+          "target": "product:W14",
+          "payload": {
+            "description": "Fully waterproof."
+          },
+          "sourceRefs": [
+            "m91",
+            "m92",
+            "m93",
+            "m94",
+            "m95",
+            "m96"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-27T02:00:00Z",
+      "buyerCount": 5,
+      "change": "Describe the jacket as fully waterproof."
+    },
+    "verdict": {
+      "proposalId": "waterproof",
+      "status": "fail",
+      "violations": [
+        "The catalog does not support a waterproof claim."
+      ]
+    }
+  }
+]

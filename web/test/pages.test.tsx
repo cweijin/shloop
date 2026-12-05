@@ -1,30 +1,74 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Overview from '../app/page';
-import Topics from '../app/topics/page';
-import Suggestions from '../app/suggestions/page';
-import Experiments from '../app/experiments/page';
-import Detail from '../app/experiments/[id]/page';
-import Products from '../app/products/page';
-import Events from '../app/events/page';
+import Overview from '../components/overview';
+import { Products, Versions } from '../components/products';
+import { ExperimentDetail } from '../components/experiments';
+import { Enquiries, EnquiryDetail, More } from '../components/enquiries';
+import Suggestions from '../components/suggestions';
+import Events from '../components/events';
 
-vi.mock('next/navigation', () => ({ useParams: () => ({ id: 'experiment_2' }) }));
-
-describe('fixture dashboard', () => {
+describe('merchant dashboard with demo data', () => {
   beforeEach(() => {
     vi.stubEnv('NEXT_PUBLIC_FIXTURES', '1');
-    vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Unexpected network request'); }));
+    localStorage.clear();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        throw new Error('Unexpected network request');
+      }),
+    );
   });
-  afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
-
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
   it.each([
-    ['Overview', Overview, 'revenue'], ['Topics', Topics, 'thermal_top'],
-    ['Suggestions', Suggestions, 'proposal_warmth'], ['Experiments', Experiments, 'experiment_2'],
-    ['Experiment details', Detail, 'running'], ['Products', Products, 'fleece_leggings'], ['Events', Events, '[]'],
-  ] as const)('renders %s without a server', async (title, Page, expected) => {
-    const { container } = render(<Page />);
-    expect(screen.getByRole('heading').textContent).toContain(title);
-    await waitFor(() => expect(container.querySelector('pre')?.textContent).toContain(expected));
+    ['Business overview', <Overview />, 'RM18,868.00'],
+    ['Products', <Products />, 'Fleece-lined Leggings'],
+    ['Buyer questions', <Enquiries />, 'Store-wide questions'],
+    ['AI suggestions', <Suggestions />, 'Validated changes'],
+    ['Shop events', <Events />, 'Latest events'],
+    ['More', <More />, 'Ski pants'],
+    ['A/B detail', <ExperimentDetail id="legs-warm-set" />, 'RM1,311.00'],
+    [
+      'Demand evidence',
+      <EnquiryDetail id="store" topic="demand_gap" item="Ski pants" />,
+      /Do you sell ski pants/,
+    ],
+  ] as const)('renders %s without network access', async (_, page, expected) => {
+    render(page);
+    expect((await screen.findAllByText(expected, { exact: false })).length).toBeGreaterThan(0);
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it('filters the catalog by product identifier', async () => {
+    render(<Products />);
+    await screen.findByText('Fleece-lined Leggings');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'W04' } });
+    expect(screen.getByText('Fleece-lined Leggings')).toBeDefined();
+    expect(screen.queryByText('Thermal Crew Top')).toBeNull();
+  });
+  it('shows automatic testing and keeps stock requests outside the test queue', async () => {
+    render(<Suggestions />);
+    const demand = (await screen.findByRole('heading', { name: /Unmet demand/ })).closest('article')!;
+    expect(within(demand).queryByRole('link', { name: /View A.B test/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /approve|review/i })).toBeNull();
+    expect(await screen.findByRole('link', { name: /View A.B test/ })).toBeDefined();
+    expect(screen.getByText('The catalog does not support a waterproof claim.')).toBeDefined();
+  });
+
+  it('confirms a catalog restore and shows the new live demo version', async () => {
+    render(<Versions />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Restore this version' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm restore' }));
+    await screen.findByText('Restored the catalog from v1.');
+    expect(await screen.findByRole('heading', { name: 'v3 Live' })).toBeDefined();
   });
 });

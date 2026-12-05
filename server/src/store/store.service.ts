@@ -29,7 +29,7 @@ export class StoreService implements StoreApi {
     this.live = applyPatches(this.live, patches, version.id);
     this.history.push(version);
     this.bus.emit(EVENTS.versionCreated, { version });
-    return version;
+    return structuredClone(version);
   }
 
   rollback(versionId: string) {

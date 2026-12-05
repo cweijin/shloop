@@ -1,0 +1,69 @@
+import { productId } from './format';
+import type { Experiment, Proposal, Suggestion, TopicGroup } from './types';
+
+export const triggerThreshold = 5;
+export const steps = ['Trigger', 'Diagnose', 'Propose', 'Validate', 'A/B test'] as const;
+export type Step = (typeof steps)[number];
+
+export type Loop = {
+  id: string;
+  product: string;
+  group?: TopicGroup;
+  proposal?: Proposal;
+  verdict?: Suggestion['verdict'];
+  test?: Experiment;
+};
+
+export function loopProgress(loop?: Loop) {
+  if (loop?.verdict?.status === 'fail') return { completed: 3, label: 'Blocked by rules', rank: 0 };
+  if (loop?.test) {
+    if (loop.test.status === 'running')
+      return { completed: steps.length - 1, label: 'Test running', rank: 2 };
+    const outcomes = { promoted: 'Change is live', demoted: 'Original kept', held: 'No clear winner' };
+    return { completed: steps.length, label: outcomes[loop.test.status], rank: 6 };
+  }
+  if (loop?.verdict?.status === 'pass')
+    return { completed: steps.length - 1, label: 'Awaiting A/B test', rank: 3 };
+  if (loop?.proposal) return { completed: 3, label: 'Awaiting validation', rank: 3 };
+  if ((loop?.group?.count ?? 0) >= triggerThreshold)
+    return { completed: 1, label: 'Threshold reached', rank: 4 };
+  return { completed: 0, label: 'Gathering questions', rank: 5 };
+}
+
+export function merchantLoops(groups: TopicGroup[], suggestions: Suggestion[], tests: Experiment[]): Loop[] {
+  const topics = new Map(groups.map((group) => [group.id, group]));
+  const byProposal = new Map<string, Loop>();
+  function add(proposal: Proposal, details: Pick<Loop, 'verdict' | 'test'>) {
+    const group = topics.get(proposal.triggerId);
+    // Stock requests have their own follow-up in Suggestions. They do not test a page change.
+    if (proposal.topic === 'demand_gap' || group?.topic === 'demand_gap' || group?.topic === 'none') return;
+    // Untested suggestions below the threshold stay visible on the Suggestions page.
+    const buyers = proposal.buyerCount ?? group?.count;
+    if (!details.test && buyers !== undefined && buyers < triggerThreshold) return;
+    byProposal.set(proposal.id, {
+      id: 'proposal:' + proposal.id,
+      product: productId(proposal),
+      group,
+      proposal,
+      ...byProposal.get(proposal.id),
+      ...details,
+    });
+  }
+  for (const { proposal, verdict } of suggestions) add(proposal, { verdict });
+  for (const test of tests) add(test.proposal, { test });
+
+  const loops = [...byProposal.values()];
+  const represented = new Set(
+    loops.filter((loop) => loop.test?.status !== 'demoted').map((loop) => loop.group?.id),
+  );
+  for (const group of groups) {
+    if (group.topic !== 'none' && group.topic !== 'demand_gap' && !represented.has(group.id))
+      loops.push({ id: 'topic:' + group.id, product: group.productId, group });
+  }
+  return loops.sort(
+    (a, b) =>
+      loopProgress(a).rank - loopProgress(b).rank ||
+      (b.proposal?.createdAt ?? '').localeCompare(a.proposal?.createdAt ?? '') ||
+      (b.group?.count ?? 0) - (a.group?.count ?? 0),
+  );
+}

@@ -1,0 +1,248 @@
+.workspace {
+  max-width: 1180px;
+  padding: 0;
+  overflow: hidden;
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 26px;
+  border-bottom: 1px solid var(--line);
+}
+.header h2 {
+  margin: 7px 0 4px;
+  font-size: 1.25rem;
+}
+.context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.context span + span::before {
+  content: '·';
+  margin-right: 8px;
+}
+.picker {
+  display: grid;
+  gap: 5px;
+  max-width: 100%;
+  width: 260px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.picker select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(270px, 1.1fr) minmax(250px, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 44px);
+  padding: 12px 26px 22px;
+}
+.diagram {
+  position: relative;
+  width: 100%;
+  max-width: 510px;
+  aspect-ratio: 360 / 310;
+  margin: auto;
+}
+.track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #d6dbe5;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.track .traveled {
+  stroke: #73a99a;
+}
+.counter {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: nowrap;
+}
+.counter strong {
+  display: block;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.counter strong span {
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--muted);
+}
+.counter small {
+  display: block;
+  margin-top: 5px;
+}
+.node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  color: #626b7b;
+}
+.symbol {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1.5px dashed #b6bdc9;
+  border-radius: 50%;
+  background: #fafbfc;
+}
+.symbol svg {
+  width: 22px;
+  height: 22px;
+}
+.nodeLabel {
+  position: absolute;
+  top: calc(100% + 4px);
+  padding: 0 3px;
+  background: white;
+  border-radius: 3px;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.node[data-state='Complete'] .symbol {
+  border: 1px solid #96c3b6;
+  background: #eef7f3;
+  color: #286952;
+}
+.check {
+  position: absolute;
+  bottom: -2px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #367a64;
+  color: white;
+  font: bold 10px/1 sans-serif;
+}
+.node[data-state='Current'] .symbol,
+.node[data-state='Blocked'] .symbol {
+  background: var(--brand);
+  color: white;
+  border: 1px solid var(--brand);
+}
+.node[data-state='Blocked'] .symbol {
+  background: #94463f;
+  border-color: #94463f;
+}
+.node[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 5px #a4afd0;
+}
+.node[aria-pressed='true'] .nodeLabel,
+.node:hover .nodeLabel {
+  color: var(--brand);
+}
+.review {
+  background: #f7f8fb;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: clamp(16px, 2vw, 26px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.detail {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.detail h3 {
+  margin-top: -8px;
+  font-size: 1.2rem;
+}
+.description {
+  color: var(--muted);
+}
+.fact,
+.change {
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.change p,
+.fact small {
+  display: block;
+  margin-top: 4px;
+}
+.change :global(.change-lines) {
+  background: white;
+  border: 1px solid var(--line);
+}
+.detail blockquote {
+  margin: 0;
+  border-left: 3px solid #9caacb;
+  padding-left: 12px;
+}
+.arms {
+  display: flex;
+  gap: 24px;
+}
+.arms div {
+  display: grid;
+}
+@media (max-width: 940px) {
+  .body {
+    gap: 14px;
+    padding: 10px 16px 20px;
+  }
+  .header {
+    padding: 18px;
+  }
+}
+@media (max-width: 800px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .diagram {
+    max-width: 380px;
+  }
+}
+@media (max-width: 480px) {
+  .header {
+    gap: 12px;
+    padding: 16px;
+  }
+  .picker {
+    width: 100%;
+  }
+  .body {
+    padding: 6px 10px 12px;
+  }
+  .node {
+    width: 40px;
+    height: 40px;
+  }
+}
