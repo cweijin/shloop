@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
 
-function cost(attempts, price) {
-  if (!price?.trim()) return null;
-  const perAttempt = Number(price);
-  assert.ok(Number.isFinite(perAttempt) && perAttempt >= 0, 'invalid per-attempt USD estimate');
-  return attempts * perAttempt;
+export function hostedCostRates(env) {
+  function read(key) {
+    const raw = env[key];
+    assert.ok(raw?.trim(), 'Missing hosted cost estimate: ' + key);
+    const rate = Number(raw);
+    assert.ok(Number.isFinite(rate) && rate >= 0, 'Invalid per-attempt USD estimate: ' + key);
+    return rate;
+  }
+  return { decisions: read('SMOKE_DECISIONS_USD_PER_ATTEMPT'), codex: read('SMOKE_ASTRA_USD_PER_ATTEMPT') };
 }
 
-export async function engineEvidence(api, { hosted, trial, messages, history, preflight }) {
+export async function engineEvidence(api, { hosted, trial, messages, history, preflight, rates }) {
   const diagnostics = await api('/llm/diagnostics');
   const counts = await api('/experiments/' + trial.id + '/page-answers');
   const ids = new Set(messages.map(m => m.id));
@@ -40,10 +44,10 @@ export async function engineEvidence(api, { hosted, trial, messages, history, pr
     assert.ok([attribution.plans, attribution.validations, attribution.lessons].every(list =>
       list.length === 1 && list[0] === 'codex_astra'), 'missing Astra stage evidence or unexpected fallback');
   } else assert.ok(counts.keyword > 0 && counts.astra === 0, 'expected only offline page judgments');
-  const decisions = hosted ? cost(engines.decisions.attempts, process.env.SMOKE_DECISIONS_USD_PER_ATTEMPT) : 0;
-  const codex = hosted ? cost(engines.codex.attempts, process.env.SMOKE_ASTRA_USD_PER_ATTEMPT) : 0;
+  const estimated = hosted ? engines.decisions.attempts * rates.decisions + engines.codex.attempts * rates.codex : 0;
+  assert.ok(Number.isFinite(estimated), 'missing finite model cost estimate');
   return { routes: engines, judgments: counts, attribution, costUsd: {
-    charged: hosted ? null : 0, estimated: decisions === null || codex === null ? null : decisions + codex,
-    basis: hosted ? 'No provider billing receipt. Optional estimates use caller-supplied per-attempt USD rates.' : 'Models disabled',
+    charged: hosted ? null : 0, estimated,
+    basis: hosted ? 'Reported attempts multiplied by caller-supplied USD rates. Provider billing receipt unavailable.' : 'Models disabled',
   } };
 }

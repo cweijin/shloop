@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { engineEvidence } from './engines.mjs';
+import { engineEvidence, hostedCostRates } from './engines.mjs';
 
 function fixture() {
   const routes = Object.fromEntries(['decisions', 'codex', 'generic'].map(name => {
@@ -11,7 +11,7 @@ function fixture() {
     '/llm/diagnostics': { routes }, '/experiments/id/page-answers': { astra: 2, keyword: 0, generic: 0, failed: 0 },
     '/agent/tags': [{ messageId: 'message', by: 'openai_decisions' }], '/agent/issues': [],
   };
-  const args = { hosted: true, trial: { id: 'id' }, messages: [{ id: 'message' }],
+  const args = { hosted: true, rates: { decisions: 0.25, codex: 0.75 }, trial: { id: 'id' }, messages: [{ id: 'message' }],
     history: [{ planner: 'codex_astra', rulesCheckedBy: 'codex_astra', lesson: { reviewedBy: 'codex_astra' } }],
     preflight: { routes: Object.fromEntries(Object.keys(routes).map(name => [name, { calls: 0 }])) } };
   return { routes, responses, args, run: () => engineEvidence(async path => responses[path], args) };
@@ -22,6 +22,7 @@ test('strict smoke requires attributable decisions, plans, validation, judgment 
   const result = await run();
   assert.equal(result.judgments.astra, 2);
   assert.equal(result.costUsd.charged, null);
+  assert.equal(result.costUsd.estimated, 2);
 });
 
 test('each fallback, missing receipt and failed stage independently fails a strict run', async () => {
@@ -40,5 +41,16 @@ test('each fallback, missing receipt and failed stage independently fails a stri
     const f = fixture();
     corrupt(f);
     await assert.rejects(f.run);
+  }
+});
+
+
+test('cost preflight requires an explicit finite nonnegative rate for each hosted engine', () => {
+  const valid = { SMOKE_DECISIONS_USD_PER_ATTEMPT: '0', SMOKE_ASTRA_USD_PER_ATTEMPT: '0.2' };
+  assert.deepEqual(hostedCostRates(valid), { decisions: 0, codex: 0.2 });
+  for (const key of Object.keys(valid)) {
+    for (const invalid of [undefined, ' ', '-1', 'Infinity', 'unknown']) {
+      assert.throws(() => hostedCostRates({ ...valid, [key]: invalid }));
+    }
   }
 });
