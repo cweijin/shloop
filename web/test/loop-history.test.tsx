@@ -28,6 +28,10 @@ it('links from the loop to this month and shows older outcomes when the merchant
   fireEvent.click(screen.getByText('Packable Down Jacket'));
   expect(december[0].querySelector('details')?.open).toBe(true);
   expect(screen.getByText('The catalog does not support a waterproof claim.')).toBeDefined();
+  fireEvent.click(screen.getByText('Fleece-lined Leggings'));
+  const leggings = within(december[1].querySelector('details')!);
+  expect(leggings.getByText('Where can I find sizing?')).toBeDefined();
+  expect(leggings.getByText('Check the garment measurements in the size guide before choosing a size.')).toBeDefined();
 
   fireEvent.change(filter, { target: { value: 'November 2026' } });
   const november = screen.getByRole('list', { name: 'November 2026 loop attempts' });
@@ -38,6 +42,44 @@ it('links from the loop to this month and shows older outcomes when the merchant
   const details = within(winner.closest('details')!);
   expect(details.getByText(/Version B increased conversion/)).toBeDefined();
   expect(details.getByRole('link', { name: 'View A/B test' }).getAttribute('href')).toBe('/experiments/layer-duo');
+});
+
+it.each([
+  { status: 'fail', buyers: 3, label: 'Blocked by rules', reason: 'The seller disallowed this claim.' },
+  { status: 'needs_approval', buyers: 5, label: 'Approval required', reason: 'The seller must review this edit.' },
+])('shows a recorded $status verdict and the original patch in connected history', async ({ status, buyers, label, reason }) => {
+  vi.stubEnv('NEXT_PUBLIC_FIXTURES', '0');
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-05T04:00:00Z'));
+  const { proposal, verdict } = fixtures.proposal;
+  const recordedValue = 'Description recorded with the proposal';
+  const currentValue = 'Description edited after the proposal';
+  const endpoints = new Map<string, unknown>([
+    ['/api/agent/proposals', [{
+      proposal: {
+        ...proposal, trigger: { ...proposal.trigger, customers: buyers },
+        patches: [{ id: 'patch_text', type: 'update_content', productId: proposal.trigger.productId,
+          payload: { field: 'description', value: recordedValue } }],
+      },
+      verdict: { ...verdict, status, violations: [reason] },
+    }]],
+    ['/api/experiments', []],
+    ['/api/store', { ...fixtures.view, products: fixtures.view.products.map((p) => ({ ...p, description: currentValue })) }],
+  ]);
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (!endpoints.has(url)) return new Response(null, { status: 404 });
+    return Response.json(endpoints.get(url));
+  });
+  render(<LoopHistory />);
+  await screen.findByRole('combobox', { name: 'Month' });
+  expect(screen.getByRole('status').textContent).toBe('1 attempt');
+  const badge = screen.getByText(label, { selector: 'summary .badge' });
+  fireEvent.click(badge);
+  const row = badge.closest('details')!;
+  expect(within(row).getByText(buyers + ' distinct buyers at the trigger')).toBeDefined();
+  expect(within(row).getByText(reason)).toBeDefined();
+  expect(within(row).getByText(recordedValue)).toBeDefined();
+  expect(within(row).queryByText(currentValue)).toBeNull();
+  expect(within(row).queryByRole('button')).toBeNull();
 });
 
 it('uses Malaysia month boundaries and keeps years distinct when the current month is empty', async () => {

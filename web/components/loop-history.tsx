@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { experimentStatus } from '@/lib/experiment-status';
 import { date, productName } from '@/lib/format';
 import { useResource } from '@/lib/use-resource';
+import { PatchChanges } from './patch-changes';
 import { Badge, BlockingRules, Empty, Heading, Loading, Notice } from './ui';
 import styles from './loop-history.module.css';
 
@@ -39,6 +40,7 @@ function AttemptRow({ attempt, product }: { attempt: LoopAttempt; product: strin
   const outcome = test?.status === 'promoted' ? 'Change promoted' : loopProgress(attempt).label;
   const summary = proposal.change || proposal.hypothesis;
   const diagnosis = proposal.rootCause || proposal.hypothesis;
+  const approvalRequired = verdict?.status === 'needs_approval';
   return (
     <li>
       <details className={styles.attempt}>
@@ -48,7 +50,7 @@ function AttemptRow({ attempt, product }: { attempt: LoopAttempt; product: strin
             <strong>{product}</strong>
             <span>{summary}</span>
           </span>
-          <Badge tone={tone}>{outcome}</Badge>
+          <Badge tone={tone}>{approvalRequired && !test ? 'Approval required' : outcome}</Badge>
         </summary>
         <div className={styles.details}>
           {proposal.attempt !== undefined && <strong>Attempt {proposal.attempt}</strong>}
@@ -57,7 +59,9 @@ function AttemptRow({ attempt, product }: { attempt: LoopAttempt; product: strin
           )}
           {diagnosis && diagnosis !== summary && <p>{diagnosis}</p>}
           {proposal.evidence?.[0] && <blockquote>“{proposal.evidence[0]}”</blockquote>}
+          <PatchChanges patches={proposal.patches} />
           {blocked && <BlockingRules verdict={verdict} />}
+          {approvalRequired && <BlockingRules verdict={verdict} title="Approval required at validation" />}
           {verdict?.status === 'pass' && <p>Passed store rules</p>}
           {test?.decision?.reasons.map((reason) => <p key={reason}>{reason}</p>)}
           {test && <Link href={'/experiments/' + encodeURIComponent(test.id)}>View A/B test</Link>}
