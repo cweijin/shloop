@@ -152,3 +152,17 @@ describe('proposal measurability', () => {
     }
   });
 });
+
+it('caps a description forecast by incomplete evidence coverage and untouched independent needs', () => {
+  const rows = Array.from({ length: 100 }, (_, i) => [
+    event('v' + i, String(i), top.id, 'view'),
+    ...(i < 50 ? [event('q' + i, String(i), top.id, 'ask', { reason: i < 20 ? 'unclear:warmth' : 'unclear:size' })] : []),
+    event('l' + i, String(i), null, 'leave'),
+  ]).flat();
+  const patch: Patch = { id: 'edit', type: 'update_content', productId: top.id,
+    payload: { field: 'description', value: top.description + ' ' + top.facts.warmth } };
+  const simple = { ...buyer('one', 'a', 'Is this enough warmth?'), factKeys: ['warmth'] };
+  const mixed = { ...buyer('two', 'b', 'How warm is it and what material is it?'), factKeys: ['warmth', 'material'] };
+  const check = measureProposal(proposal('product_description_misleading', top.id, patch, [simple, mixed]), store, rows, 200);
+  expect(check).toMatchObject({ covered: 1, questions: 2, uncoveredAskers: 30, baselineRate: 0.5, predictedRate: 0.3 });
+});

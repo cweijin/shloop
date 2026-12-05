@@ -152,9 +152,9 @@ export class AbtestService implements OnApplicationBootstrap {
     this.deliverDecision(experiment);
   }
 
-  private release(id: string, terminalExperiment?: Experiment) {
+  private release(id: string, terminalExperiment: Experiment) {
     const test = this.journal.tests.get(id)!;
-    this.journal.save({ ...test, experiment: terminalExperiment ?? test.experiment });
+    this.journal.save({ ...test, experiment: terminalExperiment });
     this.audiences.delete(id);
   }
 
@@ -230,6 +230,18 @@ export class AbtestService implements OnApplicationBootstrap {
     const { views } = this.find(id);
     if (!views) throw new ConflictException('Experiment is queued');
     return views[arm];
+  }
+
+  judgingFor(id: string) {
+    if (this.find(id).experiment.status !== 'running') throw new ConflictException('Experiment is not running');
+    return { id, stop: (errorClass: string) => {
+      const current = this.journal.tests.get(id)!.experiment;
+      if (current.status !== 'running') return;
+      const stopped = { ...current, status: 'held' as const, finishedAt: new Date().toISOString(), decision: null,
+        modelFailure: { status: 'model_failed', stage: 'page_judgment', errorClass } };
+      this.release(id, stopped);
+      this.startReady();
+    } };
   }
 
   eventsFor(id: string) {

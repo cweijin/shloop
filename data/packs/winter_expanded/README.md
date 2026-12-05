@@ -24,12 +24,11 @@ Message shares use all 407 buyer messages. Each message has one offline topic. A
 | --- | ---: | ---: | ---: |
 | `product_description_misleading` | 47 (11.5%) | 35 | 33 |
 | `product_name_misleading` | 42 (10.3%) | 33 | 31 |
-| `bundle_swap` | 48 (11.8%) | 37 | 35 |
+| `option_add` | 48 (11.8%) | 37 | 35 |
 | `bundle_offer` | 38 (9.3%) | 32 | 29 |
-| `policy_misleading` | 39 (9.6%) | 28 | 26 |
-| `none` | 193 (47.4%) | 170 | 164 |
+| `none` | 232 (57.0%) | 198 | 190 |
 
-Of the `none` messages, 164 are routine shopping turns and 29 are missing-item requests across 27 conversations. Missing-item enquiries carry a null product ID. Examples include boot covers, electric hand warmers and a winter skirt. The four labelled groups below reach five distinct buyers for the same product and topic. Two other bundle-offer requests concern different products.
+Of the `none` messages, 164 are routine shopping turns, 39 are policy questions, and 29 are missing-item requests across 27 conversations. Missing-item enquiries carry a null product ID. Examples include boot covers, electric hand warmers and a winter skirt. The four labelled groups below reach five distinct buyers for the same product and topic. Two other bundle-offer requests concern different products.
 
 | Product and requested improvement | Conversations | Distinct buyers | Fifth distinct buyer reached on (MYT) | Message |
 | --- | ---: | ---: | --- | --- |
@@ -37,8 +36,6 @@ Of the `none` messages, 164 are routine shopping turns and 29 are missing-item r
 | W01 Thermal Crew Top · explain the warmth grade and layering | 35 | 33 | 18 November | `message_005_01` |
 | B04 Head-to-Toe Winter Set · clarify that the jacket is separate | 33 | 31 | 18 November | `message_006_01` |
 | W05 Thermal Long Johns · offer one pair with two pairs of W07 crew socks | 30 | 27 | 26 November | `message_327_01` |
-
-In a keyword-only replay at `f750587`, the tagger matched both product and topic on 304 of 407 messages. The agent detected all four intended groups and flagged two more description issues, on the fleece jacket and Head-to-Toe set. Seller validation blocked the fleece proposal and allowed the Head-to-Toe proposal, resulting in five experiments. The offline labels above give the expected result for comparing agent versions. [Agent version used for the replay](https://github.com/cweijin/shloop/commit/f75058709be855dd7ac3c2036f8f4733ad5398ead36be18822c7fe0cb8e51d7b)
 
 ## Tables and joins
 

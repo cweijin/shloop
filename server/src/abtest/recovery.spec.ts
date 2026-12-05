@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ExperimentJournal } from './experiment-journal.js';
+import { AbtestService } from './abtest.service.js';
 import { AppModule } from '../app.module.js';
 import { EventBusService } from '../common/event-bus.service.js';
 import { LlmService } from '../common/llm.service.js';
@@ -210,21 +210,33 @@ it.each(['running', 'promoted'] as const)('checks the actual tested page at boot
   }
 });
 
-it('restores a stopped model failure without holding assignments or replaying a verdict', async () => {
+it('stops a failed page judgment, durably releases the buyer to its successor and never replays a statistical verdict', async () => {
   const first = await startTrial();
   expect(await assign('previous_buyer', 'thermal_top')).toMatchObject({ experimentId: first.id });
-  await app.close();
-  const journal = new ExperimentJournal('kabus');
-  const test = journal.tests.get(first.id)!;
-  const failure = { status: 'model_failed', stage: 'page_judgment', errorClass: 'provider_error' };
-  const stopped = { ...test.experiment, status: 'held' as const, modelFailure: failure,
-    finishedAt: new Date().toISOString(), decision: null };
-  journal.save({ ...test, experiment: stopped });
-  expect(journal.pending.has(first.id)).toBe(false);
+  const abtest = app.get(AbtestService);
+  const next = abtest.create({ ...first.proposal, id: 'queued_sibling' });
+  expect(next.status).toBe('queued');
+  const decide = vi.spyOn(app.get(AnalyticsApi), 'decide');
   const decisions = vi.fn();
+  app.get(EventEmitter2).on(EVENTS.experimentDecided, decisions);
+  const json = vi.fn().mockRejectedValue(new Error('private model input'));
+  Object.assign(app.get(LlmService), { enabled: true, agentRoutes: true, mode: 'required', json });
+  await api().post('/experiments/page-answers')
+    .send({ experimentId: first.id, name: 'Thermal Crew Top', description: '', need: 'care' }).expect(503);
+  const failed = (await api().get('/experiments/' + first.id).expect(200)).body;
+  expect(failed).toMatchObject({ status: 'model_failed', decision: null, judging: { astra: 0, keywords: 0, failures: 1 },
+    modelFailure: { status: 'model_failed', stage: 'page_judgment', errorClass: 'provider_error' } });
+  expect((await trial(next.id)).status).toBe('running');
+  abtest.onEvents({ count: 1, experimentIds: [first.id] });
+  expect(decide).not.toHaveBeenCalled();
+  await app.close();
+
   await boot(instance => { instance.get(EventEmitter2).on(EVENTS.experimentDecided, decisions); });
-  expect(await trial(first.id)).toMatchObject({ id: first.id, modelFailure: failure, decision: null, finishedAt: stopped.finishedAt });
+  expect(await trial(first.id)).toMatchObject({ id: first.id, status: 'model_failed', modelFailure: failed.modelFailure,
+    decision: null, finishedAt: failed.finishedAt });
   expect((await history())[0].lesson).toBeUndefined();
+  expect(await assign('previous_buyer', 'thermal_top')).toMatchObject({ experimentId: next.id });
+  expect(app.get(StoreApi).versions()).toHaveLength(0);
   expect(decisions).not.toHaveBeenCalled();
-  expect(await assign('previous_buyer', 'thermal_top')).toMatchObject({ experimentId: null });
+  expect(json).toHaveBeenCalledTimes(1);
 });
