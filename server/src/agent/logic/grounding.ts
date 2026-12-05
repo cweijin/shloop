@@ -1,4 +1,4 @@
-import type { OptionGroup, Policy, Product, Rules, StoreView } from '../../contracts/index.js';
+import type { Arm, Diagnosis, OptionGroup, Policy, Product, Rules, StoreView, Trigger } from '../../contracts/index.js';
 
 export function words(text: string): string[] {
   return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -7,43 +7,85 @@ export function words(text: string): string[] {
 export const careTerms = /\b(?:wash\w*|care|dryers?|drying|(?:tumble|line|air|machine)[\s-]?dr(?:y|ying|ied)|launder\w*|clean\w*)\b/i;
 
 const terms: Record<string, RegExp> = {
-  warmth: /warm|layer|cold|jacket|fleece|winter|temperature|jaket/i,
-  material: /material|made of|fabric|polyester|composition/i,
+  warmth: /warm|layer|cold|jacket|fleece|winter|temperature|jaket|thickest thermal|light inner|only top|under (?:a|my) coat/i,
+  material: /material|made (?:of|from)|fabric|fib(?:re|er)s?|polyester|composition/i,
   care: careTerms,
-  size: /siz(e|ing)|measure|fit|waist/i,
+  size: /\b(?:sizes?|sizing|measurements?|measure|fits?|fitting|waist)\b/i,
   colours: /colou?r|navy|charcoal/i,
-  pack: /many|quantity|count|pairs?|pieces?|pack/i,
+  pack: /\b(?:how many|quantity|count|pairs?|pieces?|pack)\b/i,
   height: /height|ankle|length/i,
 };
 
 export interface Detail { key: string; text: string }
+export interface BuyerFacet { key: string; buyers: number; grounded: boolean }
+export type FacetQuote = Diagnosis['evidence'][number] & {
+  source?: 'buyer' | 'test'; customerId?: string; productId?: string | null; arm?: Arm;
+};
+
+export function matchingFacetKeys(product: Product, quote: string): string[] {
+  const aliases: Record<string, string> = { sizes: 'size', sizing: 'size', colors: 'colours', color: 'colours', colour: 'colours',
+    materials: 'material' };
+  const keys = Object.keys(product.facts).filter(key => product.facts[key]?.trim());
+  // Wash temperature describes garment care. A separate question about warmth can still match.
+  const question = quote.toLowerCase().replaceAll(product.name.toLowerCase(), ' ');
+  const sizeSelector = product.options.some(group => /^(?:sizes?|sizing)$/.test(group.id) && group.values.length);
+  const sizingQuestion = /[?？]|\b(?:need|want|unclear|wonder|unsure|can't tell)\b/.test(question) &&
+    /\b(?:sizes?|sizing|measurements?|waist|fit me|how (?:does|will|would) .{0,30}fit|run[a-z]* (?:small|large|true))\b/.test(question);
+  if (sizingQuestion && sizeSelector && !keys.some(key => /^(?:sizes?|sizing|fit)$/i.test(key))) keys.push('size');
+  const weather = question.replace(/\b(?:cold|warm|hot)[\s-]+(?:water|wash(?:ing)?|cycle|rinse)\b|\b(?:wash(?:ed)?|rinse)\s+(?:(?:it|in|on|with|the|a)\s+)*(?:cold|warm|hot)\b/gi, ' ');
+  return keys.filter(key => {
+    const name = aliases[key.toLowerCase()] ?? key.toLowerCase();
+    const text = name === 'warmth' ? weather : question;
+    return name !== 'sku' && ((name === 'size' && sizingQuestion) || terms[name]?.test(text) || words(text).includes(key.toLowerCase()));
+  });
+}
+
+export function rankedBuyerFacets(product: Product, evidence: readonly FacetQuote[]): BuyerFacet[] {
+  const voters = new Map<string, Set<string>>();
+  for (const row of evidence) {
+    if (row.source === 'test') continue;
+    for (const key of matchingFacetKeys(product, row.quote)) {
+      const buyers = voters.get(key) ?? new Set<string>();
+      // Legacy diagnoses retained one example per distinct triggering buyer and carried no customer ID.
+      buyers.add(row.customerId ?? row.messageId);
+      voters.set(key, buyers);
+    }
+  }
+  return [...voters].map(([key, buyers]) => ({ key, buyers: buyers.size, grounded: Boolean(product.facts[key]?.trim()) }))
+    .sort((a, b) => b.buyers - a.buyers || a.key.localeCompare(b.key));
+}
+
+export function buyerEvidence(diagnosis: Diagnosis, trigger: Trigger): FacetQuote[] {
+  const ids = new Set(trigger.messageIds);
+  const buyers = (diagnosis.evidence as FacetQuote[]).filter(e => e.source !== 'test' && !e.arm && e.quote.trim() &&
+    (ids.has(e.messageId) || (trigger.topic === 'product_description_misleading' &&
+      e.source === 'buyer' && e.customerId && e.productId === trigger.productId)));
+  return buyers.some(e => ids.has(e.messageId)) ? buyers : [];
+}
 
 export function matchingDetails(product: Product, questions: readonly string[]): Detail[] {
-  const details = Object.entries(product.facts)
-    .filter(([key, value]) => key !== 'sku' && value.trim())
-    .map(([key, text]) => ({ key, text }));
-  const size = product.options.find(group => /^(size|sizes)$/.test(group.id));
-  if (size && !details.some(detail => /^siz/.test(detail.key))) {
-    details.push({ key: 'size', text: size.values.map(value => value.label).join(', ') });
-  }
-  return details.map(detail => {
-    const key = detail.key.toLowerCase();
-    const score = questions.filter(q => terms[key]?.test(q) || words(q).includes(key)).length;
-    return { detail, score };
-  }).filter(row => row.score > 0).sort((a, b) => b.score - a.score).map(row => row.detail);
+  return rankedBuyerFacets(product, questions.map((quote, i) => ({ messageId: String(i), quote })))
+    .filter(f => f.grounded).map(f => ({ key: f.key, text: product.facts[f.key] }));
 }
 
 export function matchingPolicy(policies: Policy[], questions: readonly string[]): Policy | undefined {
   const aliases: Record<string, RegExp> = {
-    delivery: /deliver|dispatch|ship|courier/i, pickup: /pickup|pick.?up|collect/i,
+    delivery: /deliver|dispatch|ship|courier/i, same_day: /\bsame[- ]day\b/i, pickup: /pickup|pick.?up|collect/i,
     returns: /return|refund|exchange/i, bundle_colours: /colou?r|pack.*second|navy|charcoal/i,
   };
+  const cues = questions.map(question => {
+    const ids = new Set(Object.keys(aliases).filter(id => aliases[id].test(question)));
+    if (ids.has('same_day')) ids.delete('delivery');
+    return { ids, tokens: words(question) };
+  });
   const ranked = policies.map(policy => {
     const tokens = words([policy.id, policy.title].join(' ')).filter(token => token.length > 2);
-    const score = questions.filter(q => aliases[policy.id]?.test(q) || words(q).some(token => tokens.includes(token))).length;
-    return { policy, score };
-  }).filter(row => row.score).sort((a, b) => b.score - a.score);
-  return ranked.length > 0 && ranked[0].score !== ranked[1]?.score ? ranked[0].policy : undefined;
+    const explicit = cues.filter(cue => cue.ids.has(policy.id)).length;
+    const fallback = cues.filter(cue => !cue.ids.size && cue.tokens.some(token => tokens.includes(token))).length;
+    return { policy, explicit, fallback };
+  }).filter(row => row.explicit || row.fallback).sort((a, b) => b.explicit - a.explicit || b.fallback - a.fallback);
+  const [first, next] = ranked;
+  return first && (!next || first.explicit !== next.explicit || first.fallback !== next.fallback) ? first.policy : undefined;
 }
 
 export function bundleContents(product: Product, store: StoreView): string | undefined {

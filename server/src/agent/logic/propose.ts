@@ -1,6 +1,12 @@
 import type { Diagnosis, Patch, Product, Proposal, Rules, StoreView, Trigger } from '../../contracts/index.js';
 import { requestedSecondTopColours } from './swap-intent.js';
-import { bundleContents, matchingDetails, matchingPolicy, minimumBundlePrice, packingChoice, requestedBundleItems, roundMoney } from './grounding.js';
+import { bundleContents, buyerEvidence, matchingPolicy, minimumBundlePrice, packingChoice, rankedBuyerFacets, requestedBundleItems, roundMoney } from './grounding.js';
+
+function visibleAnswer(product: Product, answer: string): boolean {
+  const normalize = (value: string) => ' ' + value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+  const fact = normalize(answer);
+  return [product.name, product.description, ...product.faq.map(row => row.a)].some(text => normalize(text).includes(fact));
+}
 
 export function patchKey(patches: readonly Patch[]): string {
   // Patch IDs identify attempts. The content determines whether an intervention was already tried.
@@ -14,8 +20,8 @@ export function patchKey(patches: readonly Patch[]): string {
 
 export function groundedCandidates(diagnosis: Diagnosis, trigger: Trigger, store: StoreView, rules?: Rules,
   previous: readonly (readonly Patch[])[] = []): Patch[][] {
-  const sourceIds = new Set(trigger.messageIds);
-  const questions = diagnosis.evidence.filter(e => sourceIds.has(e.messageId) && e.quote.trim()).map(e => e.quote);
+  const buyers = buyerEvidence(diagnosis, trigger);
+  const questions = buyers.map(e => e.quote);
   if (!questions.length) return [];
   const product = store.products.find(p => p.id === trigger.productId);
   const options: Patch[][] = [];
@@ -25,18 +31,19 @@ export function groundedCandidates(diagnosis: Diagnosis, trigger: Trigger, store
   const faq = (p: Product, key: string, q: string, a: string): Patch =>
     ({ id: makeId(`${p.id}_${key}`), type: 'add_faq', productId: p.id, payload: { id: `info_${key}`, q, a } });
   const show = (p: Product, key: string, question: string, answer: string) => {
-    if (!p.description.includes(answer)) options.push([update(p, 'description', `${p.description} ${answer}`.trim())]);
-    if (!p.faq.some(row => row.id === `info_${key}` || row.a === answer)) options.push([faq(p, key, question, answer)]);
+    if (visibleAnswer(p, answer)) return;
+    options.push([update(p, 'description', `${p.description} ${answer}`.trim())]);
+    if (!p.faq.some(row => row.id === `info_${key}`)) options.push([faq(p, key, question, answer)]);
   };
 
   if (trigger.topic === 'policy_misleading') {
     const policy = matchingPolicy(store.policies, questions);
     if (policy) {
       const pages = product ? [product] : trigger.productId === null ? store.products : [];
-      const needed = pages.filter(p => !p.faq.some(row => row.a === policy.text || row.id === `info_${policy.id}`));
-      if (needed.length) options.push(needed.map(p => faq(p, policy.id, policy.title, policy.text)));
-      const descriptions = pages.filter(p => !p.description.includes(policy.text));
-      if (descriptions.length) options.push(descriptions.map(p => update(p, 'description', `${p.description} ${policy.text}`.trim())));
+      const missing = pages.filter(p => !visibleAnswer(p, policy.text));
+      if (missing.length) options.push(missing.map(p => update(p, 'description', `${p.description} ${policy.text}`.trim())));
+      const faqPages = missing.filter(p => !p.faq.some(row => row.id === `info_${policy.id}`));
+      if (faqPages.length) options.push(faqPages.map(p => faq(p, policy.id, policy.title, policy.text)));
     }
   } else if (trigger.topic === 'bundle_offer') {
     const items = requestedBundleItems(trigger.productId, questions, store);
@@ -64,16 +71,28 @@ export function groundedCandidates(diagnosis: Diagnosis, trigger: Trigger, store
     const policy = store.policies.find(p => p.title.toLowerCase().includes(product.name.toLowerCase()) && /pack/i.test(p.title));
     if (policy) show(product, policy.id, policy.title, policy.text);
   } else if (product && (trigger.topic === 'product_description_misleading' || trigger.topic === 'product_name_misleading')) {
-    const details = matchingDetails(product, questions);
+    const details = rankedBuyerFacets(product, buyers).filter(f => f.grounded)
+      .map(f => ({ key: f.key, text: product.facts[f.key] }));
     if (trigger.topic === 'product_name_misleading') {
-      const qualifier = bundleContents(product, store) ?? details[0]?.text ?? product.description;
+      const qualifier = bundleContents(product, store) ?? details[0]?.text;
       if (qualifier && !product.name.includes(qualifier)) options.push([update(product, 'name', `${product.name} — ${qualifier}`)]);
       if (product.bundle && qualifier) show(product, 'contents', 'What is included?', qualifier);
-      else if (qualifier && !details.length) show(product, 'product', 'What is this product?', qualifier);
     }
-    for (const detail of details) show(product, detail.key, `What should I know about ${detail.key}?`, detail.text);
+    const missing = details.filter(detail => !visibleAnswer(product, detail.text));
+    if (trigger.topic === 'product_description_misleading' && missing.length > 1) {
+      const facts = [...new Set(missing.map(detail => detail.text))];
+      if (facts.length > 1) options.push([update(product, 'description', [product.description, ...facts].filter(Boolean).join(' '))]);
+    }
+    for (const detail of missing) options.push([update(product, 'description', `${product.description} ${detail.text}`.trim())]);
+    for (const detail of missing) {
+      if (!product.faq.some(row => row.id === `info_${detail.key}`)) {
+        options.push([faq(product, detail.key, `What should I know about ${detail.key}?`, detail.text)]);
+      }
+    }
   }
 
+  // The shopper reads names and descriptions. Preserve issue-specific priority within the visible edits.
+  options.sort((a, b) => Number(a[0].type === 'add_faq') - Number(b[0].type === 'add_faq'));
   const seen = new Set(previous.map(patchKey));
   return options.filter(patches => {
     const key = patchKey(patches);
