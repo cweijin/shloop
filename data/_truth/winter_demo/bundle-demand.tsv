@@ -1,0 +1,13 @@
+thread	customer	sku	case	buyer	seller
+61		W05	offer	I need one pair of thermal long johns and two pairs of crew socks. Can I get a set price for those three?	One pair of long johns is RM49 and each pair of crew socks is RM17. The separate total is RM83.
+62		W05	offer	One pair of these long johns plus two pairs of the crew socks for a ski weekend. Is that sold as a set?	You can add the long johns and the crew socks individually.
+62		W05	offer	Just the one bottom and both pairs of crew socks. Is there a single listing for all of them?	Those quantities are available on the individual listings.
+63		W05	offer	Kalau beli satu thermal long johns dengan dua pasang crew socks, ada harga set tak?	Harga sekarang RM49 untuk long johns dan RM17 sepasang untuk crew socks.
+64		W05	offer	Can I get a deal on the long johns with two pairs of crew socks for my trip? Not looking for fleece leggings.	The long johns and crew socks are sold separately at their listed prices.
+65	buyer_063	W05	offer	Ada pakej satu long johns dan dua pasang stoking crew? Saya masih cari yang itu.	Buat masa ini satu long johns dan dua pasang stoking crew berjumlah RM83.
+66		W05	offer	Trying to keep a gift under RM70. Is there a set with one pair of thermal long johns and two pairs of crew socks?	The three items currently total RM83 when bought individually.
+67		W05	offer	Do you sell the long johns with two changes of crew socks in one pack?	You can buy one pair of long johns and two pairs of crew socks from their separate listings.
+68		B01	colour	For the Thermal Duo, can I swap one charcoal top for navy and keep the other charcoal?	Yes. The first top stays charcoal and the second can be navy for the same price.
+69		-	missing	Do you have a balaclava with a face opening? I need that shape rather than a beanie.	We carry a knit beanie and a fleece neck warmer. We do not carry a balaclava.
+70		W05	ordinary	Are the thermal long johns RM49 per pair?	Yes, one pair of thermal long johns is RM49.
+71		W05	offer	Two pairs of mid-calf crew socks would get me through the weekend. Can I buy those together with one pair of long johns as a set?	At the moment those are separate items. Each pair of crew socks is RM17.

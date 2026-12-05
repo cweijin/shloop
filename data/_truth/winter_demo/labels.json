@@ -460,5 +460,77 @@
     "case": "ordinary",
     "topic": "none",
     "productId": "touchscreen_gloves"
+  },
+  {
+    "messageId": "message_061_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "message_062_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "message_062_02",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "message_063_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "message_064_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "message_065_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "message_066_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "message_067_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "message_068_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "message_069_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "message_070_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "message_071_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
   }
 ]

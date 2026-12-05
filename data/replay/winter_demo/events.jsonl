@@ -1466,3 +1466,102 @@
 {"id":"event_visitor_480_02","sessionId":"visitor_480","experimentId":null,"arm":null,"type":"click","productId":"crew_socks","value":0,"at":"2026-11-29T12:36:46Z"}
 {"id":"event_visitor_480_03","sessionId":"visitor_480","experimentId":null,"arm":null,"type":"add_to_cart","productId":"crew_socks","value":0,"at":"2026-11-29T12:37:22Z"}
 {"id":"event_visitor_480_04","sessionId":"visitor_480","experimentId":null,"arm":null,"type":"leave","productId":"crew_socks","value":0,"at":"2026-11-29T12:39:00Z","reason":"left_cart"}
+{"id":"event_visitor_481_01","sessionId":"visitor_481","experimentId":null,"arm":null,"type":"view","productId":"fleece_jacket","value":0,"at":"2026-11-30T01:02:59Z"}
+{"id":"event_visitor_481_02","sessionId":"visitor_481","experimentId":null,"arm":null,"type":"leave","productId":"fleece_jacket","value":0,"at":"2026-11-30T01:04:15Z","reason":"finished_browsing"}
+{"id":"event_buyer_063_01","sessionId":"buyer_063","experimentId":null,"arm":null,"type":"view","productId":"thermal_long_johns","value":0,"at":"2026-11-30T01:43:02Z"}
+{"id":"event_buyer_063_02","sessionId":"buyer_063","experimentId":null,"arm":null,"type":"click","productId":"thermal_long_johns","value":0,"at":"2026-11-30T01:43:38Z"}
+{"id":"event_buyer_063_03","sessionId":"buyer_063","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T01:44:07Z","text":"Kalau beli satu thermal long johns dengan dua pasang crew socks, ada harga set tak?"}
+{"id":"event_buyer_063_04","sessionId":"buyer_063","experimentId":null,"arm":null,"type":"leave","productId":"thermal_long_johns","value":0,"at":"2026-11-30T01:46:27Z","reason":"finished_browsing"}
+{"id":"event_buyer_067_01","sessionId":"buyer_067","experimentId":null,"arm":null,"type":"view","productId":"thermal_long_johns","value":0,"at":"2026-11-30T01:52:41Z"}
+{"id":"event_buyer_067_02","sessionId":"buyer_067","experimentId":null,"arm":null,"type":"click","productId":"thermal_long_johns","value":0,"at":"2026-11-30T01:53:09Z"}
+{"id":"event_buyer_067_03","sessionId":"buyer_067","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T01:54:17Z","text":"Do you sell the long johns with two changes of crew socks in one pack?"}
+{"id":"event_buyer_067_04","sessionId":"buyer_067","experimentId":null,"arm":null,"type":"leave","productId":"thermal_long_johns","value":0,"at":"2026-11-30T01:57:08Z","reason":"finished_browsing"}
+{"id":"event_visitor_484_01","sessionId":"visitor_484","experimentId":null,"arm":null,"type":"view","productId":"ankle_socks","value":0,"at":"2026-11-30T02:37:12Z"}
+{"id":"event_visitor_484_02","sessionId":"visitor_484","experimentId":null,"arm":null,"type":"click","productId":"ankle_socks","value":0,"at":"2026-11-30T02:38:45Z"}
+{"id":"event_visitor_484_03","sessionId":"visitor_484","experimentId":null,"arm":null,"type":"leave","productId":"ankle_socks","value":0,"at":"2026-11-30T02:39:45Z","reason":"finished_browsing"}
+{"id":"event_visitor_485_01","sessionId":"visitor_485","experimentId":null,"arm":null,"type":"view","productId":"legs_warm_set","value":0,"at":"2026-11-30T02:50:17Z"}
+{"id":"event_visitor_486_01","sessionId":"visitor_486","experimentId":null,"arm":null,"type":"view","productId":"knit_beanie","value":0,"at":"2026-11-30T02:50:38Z"}
+{"id":"event_visitor_485_02","sessionId":"visitor_485","experimentId":null,"arm":null,"type":"click","productId":"legs_warm_set","value":0,"at":"2026-11-30T02:51:34Z"}
+{"id":"event_visitor_486_02","sessionId":"visitor_486","experimentId":null,"arm":null,"type":"click","productId":"knit_beanie","value":0,"at":"2026-11-30T02:52:16Z"}
+{"id":"event_visitor_485_03","sessionId":"visitor_485","experimentId":null,"arm":null,"type":"leave","productId":"legs_warm_set","value":0,"at":"2026-11-30T02:52:41Z","reason":"finished_browsing"}
+{"id":"event_visitor_486_03","sessionId":"visitor_486","experimentId":null,"arm":null,"type":"leave","productId":"knit_beanie","value":0,"at":"2026-11-30T02:53:38Z","reason":"finished_browsing"}
+{"id":"event_visitor_487_01","sessionId":"visitor_487","experimentId":null,"arm":null,"type":"view","productId":"knee_socks","value":0,"at":"2026-11-30T02:56:04Z"}
+{"id":"event_visitor_487_02","sessionId":"visitor_487","experimentId":null,"arm":null,"type":"leave","productId":"knee_socks","value":0,"at":"2026-11-30T02:57:44Z","reason":"finished_browsing"}
+{"id":"event_buyer_069_01","sessionId":"buyer_069","experimentId":null,"arm":null,"type":"view","productId":null,"value":0,"at":"2026-11-30T02:58:05Z"}
+{"id":"event_buyer_069_02","sessionId":"buyer_069","experimentId":null,"arm":null,"type":"ask","productId":null,"value":0,"at":"2026-11-30T02:59:26Z","text":"Do you have a balaclava with a face opening? I need that shape rather than a beanie."}
+{"id":"event_buyer_069_03","sessionId":"buyer_069","experimentId":null,"arm":null,"type":"leave","productId":null,"value":0,"at":"2026-11-30T03:01:32Z","reason":"finished_browsing"}
+{"id":"event_visitor_489_01","sessionId":"visitor_489","experimentId":null,"arm":null,"type":"view","productId":"knee_socks","value":0,"at":"2026-11-30T03:42:54Z"}
+{"id":"event_visitor_489_02","sessionId":"visitor_489","experimentId":null,"arm":null,"type":"click","productId":"knee_socks","value":0,"at":"2026-11-30T03:44:10Z"}
+{"id":"event_visitor_489_03","sessionId":"visitor_489","experimentId":null,"arm":null,"type":"leave","productId":"knee_socks","value":0,"at":"2026-11-30T03:45:47Z","reason":"finished_browsing"}
+{"id":"event_visitor_490_01","sessionId":"visitor_490","experimentId":null,"arm":null,"type":"view","productId":"thermal_turtleneck","value":0,"at":"2026-11-30T04:36:58Z"}
+{"id":"event_visitor_490_02","sessionId":"visitor_490","experimentId":null,"arm":null,"type":"leave","productId":"thermal_turtleneck","value":0,"at":"2026-11-30T04:37:14Z","reason":"finished_browsing"}
+{"id":"event_visitor_491_01","sessionId":"visitor_491","experimentId":null,"arm":null,"type":"view","productId":"layer_duo","value":0,"at":"2026-11-30T04:44:27Z"}
+{"id":"event_visitor_491_02","sessionId":"visitor_491","experimentId":null,"arm":null,"type":"leave","productId":"layer_duo","value":0,"at":"2026-11-30T04:45:42Z","reason":"finished_browsing"}
+{"id":"event_visitor_492_01","sessionId":"visitor_492","experimentId":null,"arm":null,"type":"view","productId":"long_thermal_top","value":0,"at":"2026-11-30T04:46:51Z"}
+{"id":"event_visitor_492_02","sessionId":"visitor_492","experimentId":null,"arm":null,"type":"click","productId":"long_thermal_top","value":0,"at":"2026-11-30T04:48:08Z"}
+{"id":"event_visitor_492_03","sessionId":"visitor_492","experimentId":null,"arm":null,"type":"leave","productId":"long_thermal_top","value":0,"at":"2026-11-30T04:49:05Z","reason":"finished_browsing"}
+{"id":"event_buyer_068_01","sessionId":"buyer_068","experimentId":null,"arm":null,"type":"view","productId":"thermal_duo","value":0,"at":"2026-11-30T05:47:15Z"}
+{"id":"event_visitor_494_01","sessionId":"visitor_494","experimentId":null,"arm":null,"type":"view","productId":"long_thermal_top","value":0,"at":"2026-11-30T05:48:29Z"}
+{"id":"event_buyer_068_02","sessionId":"buyer_068","experimentId":null,"arm":null,"type":"click","productId":"thermal_duo","value":0,"at":"2026-11-30T05:48:34Z"}
+{"id":"event_buyer_068_03","sessionId":"buyer_068","experimentId":null,"arm":null,"type":"ask","productId":"thermal_duo","value":0,"at":"2026-11-30T05:49:17Z","text":"For the Thermal Duo, can I swap one charcoal top for navy and keep the other charcoal?"}
+{"id":"event_visitor_494_02","sessionId":"visitor_494","experimentId":null,"arm":null,"type":"click","productId":"long_thermal_top","value":0,"at":"2026-11-30T05:49:42Z"}
+{"id":"event_visitor_494_03","sessionId":"visitor_494","experimentId":null,"arm":null,"type":"leave","productId":"long_thermal_top","value":0,"at":"2026-11-30T05:51:10Z","reason":"finished_browsing"}
+{"id":"event_buyer_068_04","sessionId":"buyer_068","experimentId":null,"arm":null,"type":"leave","productId":"thermal_duo","value":0,"at":"2026-11-30T05:52:24Z","reason":"finished_browsing"}
+{"id":"event_visitor_495_01","sessionId":"visitor_495","experimentId":null,"arm":null,"type":"view","productId":"thermal_duo","value":0,"at":"2026-11-30T06:08:47Z"}
+{"id":"event_visitor_495_02","sessionId":"visitor_495","experimentId":null,"arm":null,"type":"click","productId":"thermal_duo","value":0,"at":"2026-11-30T06:09:42Z"}
+{"id":"event_visitor_495_03","sessionId":"visitor_495","experimentId":null,"arm":null,"type":"leave","productId":"thermal_duo","value":0,"at":"2026-11-30T06:11:00Z","reason":"finished_browsing"}
+{"id":"event_visitor_496_01","sessionId":"visitor_496","experimentId":null,"arm":null,"type":"view","productId":"fleece_leggings","value":0,"at":"2026-11-30T06:22:36Z"}
+{"id":"event_visitor_496_02","sessionId":"visitor_496","experimentId":null,"arm":null,"type":"click","productId":"fleece_leggings","value":0,"at":"2026-11-30T06:23:42Z"}
+{"id":"event_visitor_496_03","sessionId":"visitor_496","experimentId":null,"arm":null,"type":"leave","productId":"fleece_leggings","value":0,"at":"2026-11-30T06:25:08Z","reason":"finished_browsing"}
+{"id":"event_visit_065_01","sessionId":"visit_065","experimentId":null,"arm":null,"type":"view","productId":"thermal_long_johns","value":0,"at":"2026-11-30T06:28:53Z"}
+{"id":"event_visit_065_02","sessionId":"visit_065","experimentId":null,"arm":null,"type":"click","productId":"thermal_long_johns","value":0,"at":"2026-11-30T06:30:25Z"}
+{"id":"event_visit_065_03","sessionId":"visit_065","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T06:31:59Z","text":"Ada pakej satu long johns dan dua pasang stoking crew? Saya masih cari yang itu."}
+{"id":"event_visit_065_04","sessionId":"visit_065","experimentId":null,"arm":null,"type":"leave","productId":"thermal_long_johns","value":0,"at":"2026-11-30T06:34:33Z","reason":"finished_browsing"}
+{"id":"event_buyer_061_01","sessionId":"buyer_061","experimentId":null,"arm":null,"type":"view","productId":"thermal_long_johns","value":0,"at":"2026-11-30T07:01:06Z"}
+{"id":"event_buyer_061_02","sessionId":"buyer_061","experimentId":null,"arm":null,"type":"click","productId":"thermal_long_johns","value":0,"at":"2026-11-30T07:01:47Z"}
+{"id":"event_buyer_061_03","sessionId":"buyer_061","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T07:03:25Z","text":"I need one pair of thermal long johns and two pairs of crew socks. Can I get a set price for those three?"}
+{"id":"event_buyer_061_04","sessionId":"buyer_061","experimentId":null,"arm":null,"type":"leave","productId":"thermal_long_johns","value":0,"at":"2026-11-30T07:06:23Z","reason":"finished_browsing"}
+{"id":"event_visitor_499_01","sessionId":"visitor_499","experimentId":null,"arm":null,"type":"view","productId":"thermal_turtleneck","value":0,"at":"2026-11-30T07:30:56Z"}
+{"id":"event_visitor_499_02","sessionId":"visitor_499","experimentId":null,"arm":null,"type":"leave","productId":"thermal_turtleneck","value":0,"at":"2026-11-30T07:31:39Z","reason":"finished_browsing"}
+{"id":"event_visitor_500_01","sessionId":"visitor_500","experimentId":null,"arm":null,"type":"view","productId":"head_to_toe","value":0,"at":"2026-11-30T07:55:20Z"}
+{"id":"event_visitor_500_02","sessionId":"visitor_500","experimentId":null,"arm":null,"type":"click","productId":"head_to_toe","value":0,"at":"2026-11-30T07:56:54Z"}
+{"id":"event_visitor_500_03","sessionId":"visitor_500","experimentId":null,"arm":null,"type":"leave","productId":"head_to_toe","value":0,"at":"2026-11-30T07:58:33Z","reason":"finished_browsing"}
+{"id":"event_visitor_501_01","sessionId":"visitor_501","experimentId":null,"arm":null,"type":"view","productId":"fleece_leggings","value":0,"at":"2026-11-30T08:35:13Z"}
+{"id":"event_visitor_501_02","sessionId":"visitor_501","experimentId":null,"arm":null,"type":"leave","productId":"fleece_leggings","value":0,"at":"2026-11-30T08:35:40Z","reason":"finished_browsing"}
+{"id":"event_visitor_502_01","sessionId":"visitor_502","experimentId":null,"arm":null,"type":"view","productId":"thermal_top","value":0,"at":"2026-11-30T08:37:28Z"}
+{"id":"event_visitor_502_02","sessionId":"visitor_502","experimentId":null,"arm":null,"type":"click","productId":"thermal_top","value":0,"at":"2026-11-30T08:38:26Z"}
+{"id":"event_visitor_502_03","sessionId":"visitor_502","experimentId":null,"arm":null,"type":"leave","productId":"thermal_top","value":0,"at":"2026-11-30T08:40:02Z","reason":"finished_browsing"}
+{"id":"event_buyer_071_01","sessionId":"buyer_071","experimentId":null,"arm":null,"type":"view","productId":"thermal_long_johns","value":0,"at":"2026-11-30T09:18:53Z"}
+{"id":"event_buyer_071_02","sessionId":"buyer_071","experimentId":null,"arm":null,"type":"click","productId":"thermal_long_johns","value":0,"at":"2026-11-30T09:20:18Z"}
+{"id":"event_buyer_071_03","sessionId":"buyer_071","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T09:21:39Z","text":"Two pairs of mid-calf crew socks would get me through the weekend. Can I buy those together with one pair of long johns as a set?"}
+{"id":"event_buyer_071_04","sessionId":"buyer_071","experimentId":null,"arm":null,"type":"add_to_cart","productId":"thermal_long_johns","value":0,"at":"2026-11-30T09:24:30Z"}
+{"id":"event_buyer_071_05","sessionId":"buyer_071","experimentId":null,"arm":null,"type":"leave","productId":"thermal_long_johns","value":0,"at":"2026-11-30T09:25:06Z","reason":"left_cart"}
+{"id":"event_visitor_504_01","sessionId":"visitor_504","experimentId":null,"arm":null,"type":"view","productId":"fleece_leggings","value":0,"at":"2026-11-30T09:38:10Z"}
+{"id":"event_visitor_504_02","sessionId":"visitor_504","experimentId":null,"arm":null,"type":"click","productId":"fleece_leggings","value":0,"at":"2026-11-30T09:38:57Z"}
+{"id":"event_visitor_504_03","sessionId":"visitor_504","experimentId":null,"arm":null,"type":"add_to_cart","productId":"fleece_leggings","value":0,"at":"2026-11-30T09:39:36Z"}
+{"id":"event_visitor_504_04","sessionId":"visitor_504","experimentId":null,"arm":null,"type":"buy","productId":"fleece_leggings","value":49,"at":"2026-11-30T09:40:41Z"}
+{"id":"event_visitor_505_01","sessionId":"visitor_505","experimentId":null,"arm":null,"type":"view","productId":"neck_warmer","value":0,"at":"2026-11-30T10:18:47Z"}
+{"id":"event_buyer_070_01","sessionId":"buyer_070","experimentId":null,"arm":null,"type":"view","productId":"thermal_long_johns","value":0,"at":"2026-11-30T10:18:55Z"}
+{"id":"event_visitor_505_02","sessionId":"visitor_505","experimentId":null,"arm":null,"type":"leave","productId":"neck_warmer","value":0,"at":"2026-11-30T10:19:15Z","reason":"finished_browsing"}
+{"id":"event_buyer_070_02","sessionId":"buyer_070","experimentId":null,"arm":null,"type":"click","productId":"thermal_long_johns","value":0,"at":"2026-11-30T10:20:31Z"}
+{"id":"event_buyer_070_03","sessionId":"buyer_070","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T10:22:01Z","text":"Are the thermal long johns RM49 per pair?"}
+{"id":"event_buyer_070_04","sessionId":"buyer_070","experimentId":null,"arm":null,"type":"leave","productId":"thermal_long_johns","value":0,"at":"2026-11-30T10:24:29Z","reason":"finished_browsing"}
+{"id":"event_visitor_507_01","sessionId":"visitor_507","experimentId":null,"arm":null,"type":"view","productId":"layer_duo","value":0,"at":"2026-11-30T10:44:04Z"}
+{"id":"event_visitor_507_02","sessionId":"visitor_507","experimentId":null,"arm":null,"type":"leave","productId":"layer_duo","value":0,"at":"2026-11-30T10:44:36Z","reason":"finished_browsing"}
+{"id":"event_buyer_066_01","sessionId":"buyer_066","experimentId":null,"arm":null,"type":"view","productId":"thermal_long_johns","value":0,"at":"2026-11-30T10:57:46Z"}
+{"id":"event_buyer_066_02","sessionId":"buyer_066","experimentId":null,"arm":null,"type":"click","productId":"thermal_long_johns","value":0,"at":"2026-11-30T10:59:08Z"}
+{"id":"event_buyer_066_03","sessionId":"buyer_066","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T10:59:29Z","text":"Trying to keep a gift under RM70. Is there a set with one pair of thermal long johns and two pairs of crew socks?"}
+{"id":"event_buyer_066_04","sessionId":"buyer_066","experimentId":null,"arm":null,"type":"leave","productId":"thermal_long_johns","value":0,"at":"2026-11-30T11:02:09Z","reason":"finished_browsing"}
+{"id":"event_visitor_509_01","sessionId":"visitor_509","experimentId":null,"arm":null,"type":"view","productId":"layer_duo","value":0,"at":"2026-11-30T11:27:07Z"}
+{"id":"event_visitor_509_02","sessionId":"visitor_509","experimentId":null,"arm":null,"type":"leave","productId":"layer_duo","value":0,"at":"2026-11-30T11:27:44Z","reason":"finished_browsing"}
+{"id":"event_buyer_064_01","sessionId":"buyer_064","experimentId":null,"arm":null,"type":"view","productId":"thermal_long_johns","value":0,"at":"2026-11-30T11:48:43Z"}
+{"id":"event_buyer_064_02","sessionId":"buyer_064","experimentId":null,"arm":null,"type":"click","productId":"thermal_long_johns","value":0,"at":"2026-11-30T11:49:14Z"}
+{"id":"event_buyer_064_03","sessionId":"buyer_064","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T11:49:42Z","text":"Can I get a deal on the long johns with two pairs of crew socks for my trip? Not looking for fleece leggings."}
+{"id":"event_buyer_064_04","sessionId":"buyer_064","experimentId":null,"arm":null,"type":"leave","productId":"thermal_long_johns","value":0,"at":"2026-11-30T11:52:30Z","reason":"finished_browsing"}
+{"id":"event_buyer_062_01","sessionId":"buyer_062","experimentId":null,"arm":null,"type":"view","productId":"thermal_long_johns","value":0,"at":"2026-11-30T12:20:15Z"}
+{"id":"event_buyer_062_02","sessionId":"buyer_062","experimentId":null,"arm":null,"type":"click","productId":"thermal_long_johns","value":0,"at":"2026-11-30T12:21:34Z"}
+{"id":"event_buyer_062_03","sessionId":"buyer_062","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T12:22:38Z","text":"One pair of these long johns plus two pairs of the crew socks for a ski weekend. Is that sold as a set?"}
+{"id":"event_buyer_062_04","sessionId":"buyer_062","experimentId":null,"arm":null,"type":"ask","productId":"thermal_long_johns","value":0,"at":"2026-11-30T12:25:23Z","text":"Just the one bottom and both pairs of crew socks. Is there a single listing for all of them?"}
+{"id":"event_buyer_062_05","sessionId":"buyer_062","experimentId":null,"arm":null,"type":"leave","productId":"thermal_long_johns","value":0,"at":"2026-11-30T12:27:04Z","reason":"finished_browsing"}
+{"id":"event_visitor_512_01","sessionId":"visitor_512","experimentId":null,"arm":null,"type":"view","productId":"touchscreen_gloves","value":0,"at":"2026-11-30T12:43:47Z"}
+{"id":"event_visitor_512_02","sessionId":"visitor_512","experimentId":null,"arm":null,"type":"leave","productId":"touchscreen_gloves","value":0,"at":"2026-11-30T12:44:59Z","reason":"finished_browsing"}

@@ -1,0 +1,8 @@
+[
+  {"id": "test_11", "goal": "Pack one thermal bottom and a change of crew socks for each of two days.", "items": {"thermal_long_johns": 1, "crew_socks": 2}, "budgetMyr": 83},
+  {"id": "test_12", "goal": "Buy one thermal bottom and two pairs of crew socks with my remaining RM66.40.", "items": {"thermal_long_johns": 1, "crew_socks": 2}, "budgetMyr": 66.40},
+  {"id": "test_13", "goal": "Fit a thermal bottom and two pairs of crew socks into RM66.39.", "items": {"thermal_long_johns": 1, "crew_socks": 2}, "budgetMyr": 66.39},
+  {"id": "test_14", "goal": "Replace my two pairs of crew socks. I already have long johns.", "items": {"crew_socks": 2}, "budgetMyr": 34},
+  {"id": "test_15", "goal": "Buy just one thermal bottom for my child.", "items": {"thermal_long_johns": 1}, "budgetMyr": 49},
+  {"id": "test_16", "goal": "Take a thermal bottom and three pairs of crew socks for three days. I have RM84.", "items": {"thermal_long_johns": 1, "crew_socks": 3}, "budgetMyr": 84}
+]
