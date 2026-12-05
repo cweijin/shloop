@@ -1,38 +1,94 @@
-import { fixtures } from '@contracts/fixture-data';
-import type { Experiment, LoggedEvent, Overview, Product, Proposal, ShopEvent, StoreVersion,
-  StoreView, TopicCount, Verdict } from '@contracts/index';
+import type * as Contract from '@contracts/index';
+import {
+  variantLines,
+  runningComparison,
+  experimentView,
+  patchView,
+  proposalView,
+  storeView,
+  topicView,
+} from './contract-views';
+import { overviewFromEvents } from './overview-events';
+import type { Experiment, ShopEvent, StoreVersion, Suggestion } from './types';
 
-type Suggestion = { proposal: Proposal; verdict: Verdict };
+import { dataSource } from './source';
 
-async function get<T>(path: string, fixture: () => T): Promise<T> {
-  if (process.env.NEXT_PUBLIC_FIXTURES === '1') return structuredClone(fixture());
-  const response = await fetch('/api' + path, { cache: 'no-store' });
-  if (!response.ok) throw new Error('GET ' + path + ' returned ' + response.status);
-  return response.json();
+const isDemo = () => dataSource() === 'demo';
+const demo = () => import('./fixtures');
+
+class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    path: string,
+  ) {
+    super('The server returned ' + status + ' for ' + path + '.');
+  }
 }
 
-async function post(path: string): Promise<unknown> {
-  if (process.env.NEXT_PUBLIC_FIXTURES === '1') return { ok: true };
-  const response = await fetch('/api' + path, { method: 'POST' });
-  if (!response.ok) throw new Error('POST ' + path + ' returned ' + response.status);
-  return response.json();
+async function request<T>(path: string, method: 'GET' | 'POST' = 'GET'): Promise<T> {
+  const response = await fetch('/api/' + path, {
+    method,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.ok) throw new ApiError(response.status, path);
+  return response.json() as Promise<T>;
 }
-
+async function events() {
+  return isDemo() ? (await demo()).readEvents() : request<ShopEvent[]>('tracking/events');
+}
+async function experiment(id: string): Promise<Experiment | null> {
+  if (isDemo()) return (await demo()).readExperiments().find((e) => e.id === id) ?? null;
+  const path = 'experiments/' + encodeURIComponent(id);
+  const row = await request<Contract.Experiment>(path).catch((error) => {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  });
+  if (!row) return null;
+  const detail = experimentView(row);
+  const [a, b, events] = await Promise.all([
+    request<Contract.StoreView>(path + '/store?arm=A'),
+    request<Contract.StoreView>(path + '/store?arm=B'),
+    !row.comparison && row.status === 'running' ? request<ShopEvent[]>(path + '/events') : Promise.resolve([]),
+  ]);
+  detail.variants = { A: variantLines(a, row.proposal.patches), B: variantLines(b, row.proposal.patches) };
+  detail.result ??= runningComparison(events, row.kind);
+  return detail;
+}
 export const api = {
-  overview: () => get<Overview>('/analytics/overview', () => fixtures.overview),
-  products: async (): Promise<Product[]> => (await get<StoreView>('/store', () => fixtures.view)).products,
-  versions: () => get<StoreVersion[]>('/store/versions', () => []),
-  rollback: (id: string) => post('/store/versions/' + encodeURIComponent(id) + '/rollback'),
-  topics: () => get<TopicCount[]>('/agent/topics', () => fixtures.topics),
-  proposals: () => get<Suggestion[]>('/agent/proposals', () => [fixtures.proposal]),
-  approve: (id: string) => post('/agent/proposals/' + encodeURIComponent(id) + '/approve'),
-  experiments: () => get<Experiment[]>('/experiments', () => fixtures.experiments),
-  experiment: (id: string) => get<Experiment>('/experiments/' + encodeURIComponent(id), () => {
-    const match = fixtures.experiments.find(experiment => experiment.id === id);
-    if (!match) throw new Error('Unknown experiment');
-    return match;
-  }),
-  experimentEvents: (id: string) => get<ShopEvent[]>('/experiments/' + encodeURIComponent(id) + '/events',
-    () => fixtures.events.filter(event => event.experimentId === id)),
-  events: () => get<LoggedEvent[]>('/events', () => []),
+  overview: async () => (isDemo() ? (await demo()).readOverview() : overviewFromEvents(await events())),
+  store: async () =>
+    isDemo() ? (await demo()).readStore() : storeView(await request<Contract.StoreView>('store')),
+  topics: async () =>
+    isDemo()
+      ? (await demo()).readTopics()
+      : (await request<Contract.TopicCount[]>('agent/topics')).map(topicView),
+  suggestions: async (): Promise<Suggestion[]> => {
+    if (isDemo()) return (await demo()).readSuggestions();
+    const rows = await request<{ proposal: Contract.Proposal; verdict: Contract.Verdict }[]>('agent/proposals');
+    return rows.map(({ proposal, verdict }) => ({ proposal: proposalView(proposal), verdict }));
+  },
+  experiments: async () =>
+    isDemo()
+      ? (await demo()).readExperiments()
+      : (await request<Contract.Experiment[]>('experiments')).map(experimentView),
+  experiment,
+  versions: async (): Promise<StoreVersion[]> => {
+    if (isDemo()) return (await demo()).readVersions();
+    const rows = await request<Contract.StoreVersion[]>('store/versions');
+    const versions = rows
+      .slice()
+      .reverse()
+      .map((row) => ({ ...row, patches: row.patches.map(patchView) }));
+    return [...versions, { id: 'v0', parentId: null, createdAt: '', reason: 'Original catalog', patches: [] }];
+  },
+  events,
+  approve: async (id: string) =>
+    isDemo()
+      ? (await demo()).approve(id)
+      : request('agent/proposals/' + encodeURIComponent(id) + '/approve', 'POST'),
+  rollback: async (id: string) =>
+    isDemo()
+      ? (await demo()).restore(id)
+      : request('store/versions/' + encodeURIComponent(id) + '/rollback', 'POST'),
 };

@@ -1,9 +1,5 @@
-'use client';
-
-import { Placeholder } from '@/components/Placeholder';
-import { api } from '@/lib/api';
-import { useApi } from '@/lib/useApi';
+import { redirect } from 'next/navigation';
 
 export default function Topics() {
-  return <Placeholder title="Topics" result={useApi(api.topics)} />;
+  redirect('/enquiries');
 }

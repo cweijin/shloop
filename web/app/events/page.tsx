@@ -1,9 +1,5 @@
-'use client';
-
-import { Placeholder } from '@/components/Placeholder';
-import { api } from '@/lib/api';
-import { useApi } from '@/lib/useApi';
-
-export default function Events() {
-  return <Placeholder title="Events" result={useApi(api.events)} />;
+import Events from '@/components/events';
+export const metadata = { title: 'Shop events' };
+export default function Page() {
+  return <Events />;
 }

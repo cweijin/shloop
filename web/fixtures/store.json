@@ -1,0 +1,295 @@
+{
+  "versionId": "v2",
+  "store": {
+    "name": "Kabus Travel Wear"
+  },
+  "products": [
+    {
+      "id": "B01",
+      "name": "Thermal Duo (2 Warm tops)",
+      "base_price": 89,
+      "category": "Bundles & Sets",
+      "page": {
+        "title": "Thermal Duo (2 Warm tops)",
+        "description": "Two Warm thermal tops, packed together for winter trips.",
+        "option_groups": [],
+        "faq": []
+      },
+      "components": [
+        "W01",
+        "W01"
+      ]
+    },
+    {
+      "id": "B02",
+      "name": "Legs Warm Set (leggings + 2 pairs socks)",
+      "base_price": 69,
+      "category": "Bundles & Sets",
+      "page": {
+        "title": "Legs Warm Set (leggings + 2 pairs socks)",
+        "description": "Fleece-lined leggings with two pairs of thermal crew socks.",
+        "option_groups": [],
+        "faq": []
+      },
+      "components": [
+        "W04",
+        "W07",
+        "W07"
+      ]
+    },
+    {
+      "id": "B03",
+      "name": "Layer Duo (1 Warm + 1 Light top)",
+      "base_price": 79,
+      "category": "Bundles & Sets",
+      "page": {
+        "title": "Layer Duo (1 Warm + 1 Light top)",
+        "description": "One Warm top and one Light top for layering on the move.",
+        "option_groups": [
+          {
+            "name": "Crew top colour",
+            "options": [
+              "black"
+            ]
+          }
+        ],
+        "faq": []
+      },
+      "components": [
+        "W01",
+        "W01"
+      ]
+    },
+    {
+      "id": "B04",
+      "name": "Head-to-Toe Winter Set",
+      "base_price": 199,
+      "category": "Bundles & Sets",
+      "page": {
+        "title": "Head-to-Toe Winter Set",
+        "description": "A thermal top, fleece-lined leggings and winter accessories in one set.",
+        "option_groups": [],
+        "faq": []
+      },
+      "components": [
+        "W01",
+        "W04",
+        "W10",
+        "W09"
+      ]
+    },
+    {
+      "id": "W01",
+      "name": "Thermal Crew Top",
+      "base_price": 39,
+      "category": "Thermal Tops",
+      "page": {
+        "title": "Thermal Crew Top",
+        "description": "A soft crew-neck thermal base layer.",
+        "option_groups": [
+          {
+            "name": "Colour",
+            "options": [
+              "grey",
+              "black",
+              "navy"
+            ]
+          },
+          {
+            "name": "Size",
+            "options": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ]
+          }
+        ],
+        "faq": []
+      }
+    },
+    {
+      "id": "W02",
+      "name": "Thermal Turtleneck",
+      "base_price": 55,
+      "category": "Thermal Tops",
+      "page": {
+        "title": "Thermal Turtleneck",
+        "description": "A high-neck thermal top for layering.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W03",
+      "name": "Long Thermal Top (hip-length, thumb holes)",
+      "base_price": 59,
+      "category": "More",
+      "page": {
+        "title": "Long Thermal Top (hip-length, thumb holes)",
+        "description": "A longer thermal base layer with thumb holes in the cuffs.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W04",
+      "name": "Fleece-lined Leggings",
+      "base_price": 49,
+      "category": "Leggings & Bottoms",
+      "page": {
+        "title": "Fleece-lined Leggings",
+        "description": "Brushed fleece inside, snug fit.",
+        "option_groups": [
+          {
+            "name": "Length",
+            "options": [
+              "Full length",
+              "Ankle length"
+            ]
+          },
+          {
+            "name": "Colour",
+            "options": [
+              "black",
+              "grey"
+            ]
+          },
+          {
+            "name": "Size",
+            "options": [
+              "XS",
+              "S",
+              "M",
+              "L",
+              "XL",
+              "XXL"
+            ]
+          }
+        ],
+        "faq": []
+      }
+    },
+    {
+      "id": "W05",
+      "name": "Men’s Thermal Long Johns",
+      "base_price": 49,
+      "category": "Leggings & Bottoms",
+      "page": {
+        "title": "Men’s Thermal Long Johns",
+        "description": "A fitted thermal layer to wear under trousers.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W06",
+      "name": "Thermal Ankle Socks (1 pair)",
+      "base_price": 15,
+      "category": "Socks & Accessories",
+      "page": {
+        "title": "Thermal Ankle Socks (1 pair)",
+        "description": "One pair of warm ankle-length socks.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W07",
+      "name": "Thermal Crew Socks (1 pair)",
+      "base_price": 17,
+      "category": "Socks & Accessories",
+      "page": {
+        "title": "Thermal Crew Socks (1 pair)",
+        "description": "One pair of crew-length thermal socks.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W08",
+      "name": "Thermal Knee-high Socks (1 pair)",
+      "base_price": 20,
+      "category": "Socks & Accessories",
+      "page": {
+        "title": "Thermal Knee-high Socks (1 pair)",
+        "description": "One pair of thermal socks with a knee-high cuff.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W09",
+      "name": "Knit Beanie",
+      "base_price": 29,
+      "category": "Socks & Accessories",
+      "page": {
+        "title": "Knit Beanie",
+        "description": "A rib-knit beanie with a folded brim.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W10",
+      "name": "Touchscreen Gloves",
+      "base_price": 35,
+      "category": "Socks & Accessories",
+      "page": {
+        "title": "Touchscreen Gloves",
+        "description": "Knit gloves with touchscreen fingertips.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W11",
+      "name": "Fleece Neck Warmer",
+      "base_price": 25,
+      "category": "Socks & Accessories",
+      "page": {
+        "title": "Fleece Neck Warmer",
+        "description": "A pull-on fleece neck warmer.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W12",
+      "name": "Hand Warmer Packs (10 pairs)",
+      "base_price": 22,
+      "category": "Socks & Accessories",
+      "page": {
+        "title": "Hand Warmer Packs (10 pairs)",
+        "description": "Ten pairs of individually packed hand warmers.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W13",
+      "name": "Fleece Jacket (mid layer)",
+      "base_price": 129,
+      "category": "Jackets",
+      "page": {
+        "title": "Fleece Jacket (mid layer)",
+        "description": "A zip-up fleece for use as a mid layer.",
+        "option_groups": [],
+        "faq": []
+      }
+    },
+    {
+      "id": "W14",
+      "name": "Packable Down Jacket",
+      "base_price": 289,
+      "category": "Jackets",
+      "page": {
+        "title": "Packable Down Jacket",
+        "description": "A lightweight down jacket that packs into its own pouch.",
+        "option_groups": [],
+        "faq": []
+      }
+    }
+  ],
+  "policies": []
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "v2",
+    "parentId": "v1",
+    "createdAt": "2026-11-26T04:30:00Z",
+    "patches": [
+      {
+        "id": "layer-colour",
+        "type": "add_option_group",
+        "target": "product:B03",
+        "payload": {
+          "name": "Crew top colour",
+          "options": [
+            "black"
+          ]
+        },
+        "sourceRefs": []
+      }
+    ],
+    "reason": "Layer Duo · winning black crew top option"
+  },
+  {
+    "id": "v1",
+    "parentId": null,
+    "createdAt": "2026-11-04T01:00:00Z",
+    "patches": [],
+    "reason": "Original winter catalog"
+  }
+]

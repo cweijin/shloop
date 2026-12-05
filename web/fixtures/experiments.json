@@ -1,0 +1,251 @@
+[
+  {
+    "id": "legs-warm-set",
+    "proposal": {
+      "id": "legs-socks",
+      "triggerId": "B02-bundle_swap",
+      "productId": "B02",
+      "hypothesis": "Buyers going to snowy places asked for a lighter second pair. Swapping the grey crew socks for white may sell more Legs Warm Sets.",
+      "patches": [
+        {
+          "id": "patch-legs-socks",
+          "type": "add_option_group",
+          "target": "product:B02",
+          "payload": {
+            "name": "Second pair",
+            "options": [
+              "grey",
+              "white"
+            ]
+          },
+          "sourceRefs": [
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-27T02:00:00Z",
+      "buyerCount": 6,
+      "change": "Offer a white second pair of thermal crew socks."
+    },
+    "controlVersionId": "v1",
+    "status": "running",
+    "buyersPerArm": {
+      "A": 14,
+      "B": 19
+    },
+    "result": {
+      "a": {
+        "arm": "A",
+        "sessions": 184,
+        "buyers": 14,
+        "asks": 15,
+        "cvr": 0.07608695652173914,
+        "questionRate": 0.08152173913043478,
+        "revenue": 966
+      },
+      "b": {
+        "arm": "B",
+        "sessions": 184,
+        "buyers": 19,
+        "asks": 9,
+        "cvr": 0.10326086956521739,
+        "questionRate": 0.04891304347826087,
+        "revenue": 1311
+      },
+      "metric": "cvr",
+      "lift": 0.3571428571428572,
+      "pValue": 0.362
+    },
+    "decision": null,
+    "startedAt": "2026-11-27T02:00:00Z",
+    "targetPerArm": 300,
+    "variants": {
+      "A": [
+        "Fleece-lined Leggings · black",
+        "Thermal Crew Socks (1 pair) · black",
+        "Thermal Crew Socks (1 pair) · grey"
+      ],
+      "B": [
+        "Fleece-lined Leggings · black",
+        "Thermal Crew Socks (1 pair) · black",
+        "Thermal Crew Socks (1 pair) · white"
+      ]
+    }
+  },
+  {
+    "id": "layer-duo",
+    "proposal": {
+      "id": "layer-duo-p",
+      "productId": "B03",
+      "triggerId": "",
+      "hypothesis": "Test whether changing the bundle selection increases purchases.",
+      "patches": [],
+      "createdAt": "2026-11-12T02:00:00Z"
+    },
+    "controlVersionId": "v1",
+    "status": "promoted",
+    "buyersPerArm": {
+      "A": 27,
+      "B": 41
+    },
+    "result": {
+      "a": {
+        "arm": "A",
+        "sessions": 300,
+        "buyers": 27,
+        "asks": 15,
+        "cvr": 0.09,
+        "questionRate": 0.05,
+        "revenue": 2133
+      },
+      "b": {
+        "arm": "B",
+        "sessions": 300,
+        "buyers": 41,
+        "asks": 9,
+        "cvr": 0.13666666666666666,
+        "questionRate": 0.03,
+        "revenue": 3239
+      },
+      "metric": "cvr",
+      "lift": 0.5185185185185186,
+      "pValue": 0.036
+    },
+    "decision": {
+      "outcome": "promote",
+      "reasons": [
+        "Version B increased conversion and met the seller’s decision rule. The change is live."
+      ]
+    },
+    "startedAt": "2026-11-12T02:00:00Z",
+    "targetPerArm": 300,
+    "variants": {
+      "A": [
+        "Thermal Crew Top · grey",
+        "Light Thermal Top"
+      ],
+      "B": [
+        "Thermal Crew Top · black",
+        "Light Thermal Top"
+      ]
+    }
+  },
+  {
+    "id": "head-to-toe",
+    "proposal": {
+      "id": "head-to-toe-p",
+      "productId": "B04",
+      "triggerId": "",
+      "hypothesis": "Test whether changing the bundle selection increases purchases.",
+      "patches": [],
+      "createdAt": "2026-11-12T02:00:00Z"
+    },
+    "controlVersionId": "v1",
+    "status": "demoted",
+    "buyersPerArm": {
+      "A": 24,
+      "B": 15
+    },
+    "result": {
+      "a": {
+        "arm": "A",
+        "sessions": 300,
+        "buyers": 24,
+        "asks": 15,
+        "cvr": 0.08,
+        "questionRate": 0.05,
+        "revenue": 4776
+      },
+      "b": {
+        "arm": "B",
+        "sessions": 300,
+        "buyers": 15,
+        "asks": 9,
+        "cvr": 0.05,
+        "questionRate": 0.03,
+        "revenue": 2985
+      },
+      "metric": "cvr",
+      "lift": -0.375,
+      "pValue": 0.14
+    },
+    "decision": {
+      "outcome": "demote",
+      "reasons": [
+        "Version B sold less. The original bundle stays live."
+      ]
+    },
+    "startedAt": "2026-11-12T02:00:00Z",
+    "targetPerArm": 300,
+    "variants": {
+      "A": [
+        "Touchscreen Gloves · black"
+      ],
+      "B": [
+        "Hand Warmer Packs (10 pairs)"
+      ]
+    }
+  },
+  {
+    "id": "thermal-duo",
+    "proposal": {
+      "id": "thermal-duo-p",
+      "productId": "B01",
+      "triggerId": "",
+      "hypothesis": "Test whether changing the bundle selection increases purchases.",
+      "patches": [],
+      "createdAt": "2026-11-12T02:00:00Z"
+    },
+    "controlVersionId": "v1",
+    "status": "held",
+    "buyersPerArm": {
+      "A": 30,
+      "B": 33
+    },
+    "result": {
+      "a": {
+        "arm": "A",
+        "sessions": 300,
+        "buyers": 30,
+        "asks": 15,
+        "cvr": 0.1,
+        "questionRate": 0.05,
+        "revenue": 2670
+      },
+      "b": {
+        "arm": "B",
+        "sessions": 300,
+        "buyers": 33,
+        "asks": 9,
+        "cvr": 0.11,
+        "questionRate": 0.03,
+        "revenue": 2937
+      },
+      "metric": "cvr",
+      "lift": 0.10000000000000009,
+      "pValue": 0.69
+    },
+    "decision": {
+      "outcome": "hold",
+      "reasons": [
+        "The difference was inconclusive. Version A stays live."
+      ]
+    },
+    "startedAt": "2026-11-12T02:00:00Z",
+    "targetPerArm": 300,
+    "variants": {
+      "A": [
+        "Thermal Crew Top · grey"
+      ],
+      "B": [
+        "Thermal Crew Top · navy"
+      ]
+    }
+  }
+]
