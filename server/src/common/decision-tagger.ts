@@ -1,6 +1,6 @@
-import type OpenAI from 'openai';
 import { decisionsModel } from './engine-config.js';
 import { EngineFailure, type TokenUsage } from './engine-runner.js';
+import type OpenAI from 'openai';
 import { TOPICS, type Topic } from '../contracts/index.js';
 
 interface Turn { text: string; productId: string | null }
