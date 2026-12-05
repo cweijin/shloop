@@ -12,7 +12,7 @@ export class AnalyticsService implements AnalyticsApi {
     @Inject(StoreApi) private readonly store: StoreApi) {}
 
   summarize(events: ShopEvent[], arm: Arm) { return summarize(events, arm); }
-  compare(events: ShopEvent[], kind: TestKind) { return compare(events, kind); }
+  compare(events: ShopEvent[], kind: TestKind, targets?: readonly string[]) { return compare(events, kind, targets); }
   decide(comparison: Comparison, rule: DecisionRule) { return decide(comparison, rule); }
   overview() { return buildOverview(this.events.list(), this.store.versions().length); }
 }

@@ -6,6 +6,7 @@ export const SHOP_EVENT_TYPES = ['view', 'click', 'ask', 'add_to_cart', 'buy', '
 export type ShopEventType = (typeof SHOP_EVENT_TYPES)[number];
 export interface ShopEvent {
   id: string; sessionId: string; experimentId: string | null; arm: Arm | null; type: ShopEventType;
+  pairId?: string;                                 // matching key when a shopper has a twin in the other arm
   productId: ProductId | null; value: number;     // RM, > 0 only for buy
   text?: string;                                   // ask: the question
   reason?: string;                                 // leave: why
@@ -13,14 +14,36 @@ export interface ShopEvent {
 }
 export type ShopEventInput = Omit<ShopEvent, 'id' | 'at'> & { at?: string };
 export type TestKind = 'clarity' | 'conversion';   // clarity: fewer shoppers ask · conversion: more shoppers buy
-export type ExperimentStatus = 'running' | 'promoted' | 'demoted' | 'held';
+export type ExperimentStatus = 'queued' | 'running' | 'evaluating' | 'promoted' | 'demoted' | 'held';
+export const EVALUATION_LOOKS = 2;
 export interface ArmMetrics { arm: Arm; sessions: number; buyers: number; askers: number; cvr: number; questionRate: number; revenue: number }
-export interface Comparison { kind: TestKind; metric: 'cvr' | 'questionRate'; a: ArmMetrics; b: ArmMetrics; lift: number; pValue: number }
+export interface MetricEvidence {
+  a: number; b: number;
+  pValue: number | null;
+}
+export interface PrimaryEvidence extends MetricEvidence {
+  method: 'two_proportion_z' | 'exact_mcnemar';
+  pairs: number;
+  relativeChange: number | null;
+}
+export interface GuardrailEvidence extends MetricEvidence {
+  metric: 'cvr' | 'questionRate' | 'revenuePerSession';
+  allowance: number;
+  differencePValue?: number | null; // two-sided difference from zero; pValue tests one-sided harm beyond the allowance
+}
+export interface Comparison {
+  kind: TestKind; metric: 'cvr' | 'questionRate'; a: ArmMetrics; b: ArmMetrics; lift: number; pValue: number;
+  primary?: PrimaryEvidence; guardrails?: GuardrailEvidence[]; // optional for existing saved comparisons
+}
 export type DecisionOutcome = 'promote' | 'demote' | 'hold';
 export interface Decision { outcome: DecisionOutcome; reasons: string[] }
+export interface Evaluation {
+  look: number; alpha: number; comparison: Comparison; decision: Decision; final: boolean;
+}
 export interface Experiment {
   id: string; proposal: Proposal; kind: TestKind; controlVersionId: string; status: ExperimentStatus;
   target: number;                                  // finished shoppers needed per arm
   finished: { A: number; B: number };              // a shopper is finished after `buy` or `leave`
   comparison: Comparison | null; decision: Decision | null; startedAt: string; finishedAt: string | null;
+  evaluations?: Evaluation[];
 }
