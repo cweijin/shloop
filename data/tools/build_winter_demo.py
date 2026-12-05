@@ -3,9 +3,9 @@ import argparse
 import csv
 import json
 import random
-from itertools import chain
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
+from itertools import chain
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

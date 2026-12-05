@@ -15,7 +15,7 @@ for (const name of ['winter', 'winter_demo', 'missing_pack_for_fixture_check']) 
   assert.deepEqual(new PackService().load().rules.needsApproval, [], name + ' must allow automatic testing');
 }
 const source = [
-  "import type { Store, Product, Policy, Rules } from './domain.js';",
+  "import type { Store, Product, Policy, Rules, Patch } from './domain.js';",
   "import type { Message, Topic } from './enquiry.js';",
   "import type { ShopEvent } from './experiment.js';",
 ];
@@ -34,6 +34,11 @@ for (const topic of new Set(labels.map((l: {topic: string}) => l.topic))) {
   source.push(JSON.stringify(topic) + ' satisfies Topic;');
 }
 
+for (const name of ['bundle-option.json', 'new-bundle.json']) {
+  const patch = readFileSync(resolve(data, '_truth/winter_demo', name), 'utf8');
+  source.push('(' + patch + ') satisfies Patch[];');
+}
+
 // Use a virtual file in the contracts directory so imports resolve against this checkout.
 const file = resolve(contractsDir, 'winter-demo-check.mts');
 const options = { module: ts.ModuleKind.NodeNext, strict: true, skipLibCheck: true, noEmit: true, types: [] };
@@ -43,4 +48,4 @@ const contents = source.join('\n');
 host.readFile = path => path === file ? contents : read(path);
 const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram([file], options, host));
 assert.deepEqual(diagnostics.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')), []);
-console.log('Demo loader, store, products, policies, rules, messages, events and topic contracts passed.');
+console.log('Demo loader, store, products, policies, rules, messages, events, topics and example patches passed.');
