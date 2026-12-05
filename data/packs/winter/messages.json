@@ -1,0 +1,82 @@
+[
+  {
+    "id": "message_01",
+    "enquiryId": "enquiry_01",
+    "customerId": "buyer_01",
+    "productId": "thermal_top",
+    "text": "Is the crew neck warm enough on its own for a winter trip to Seoul?",
+    "at": "2026-12-01T02:02:00Z"
+  },
+  {
+    "id": "message_02",
+    "enquiryId": "enquiry_01",
+    "customerId": "buyer_01",
+    "productId": "thermal_top",
+    "text": "I already have a fleece. Would this go underneath to keep warm?",
+    "at": "2026-12-01T02:04:00Z"
+  },
+  {
+    "id": "message_03",
+    "enquiryId": "enquiry_02",
+    "customerId": "buyer_02",
+    "productId": "thermal_top",
+    "text": "The crew top page mentions seams. How warm is the fabric?",
+    "at": "2026-12-01T02:06:00Z"
+  },
+  {
+    "id": "message_04",
+    "enquiryId": "enquiry_03",
+    "customerId": "buyer_03",
+    "productId": "thermal_duo",
+    "text": "Can I swap just the second turtleneck in the Duo from charcoal to navy?",
+    "at": "2026-12-01T02:08:00Z"
+  },
+  {
+    "id": "message_05",
+    "enquiryId": "enquiry_04",
+    "customerId": "buyer_04",
+    "productId": "thermal_top",
+    "text": "Is this a light base layer or a thick warm top? I am packing for Sapporo.",
+    "at": "2026-12-01T02:10:00Z"
+  },
+  {
+    "id": "message_06",
+    "enquiryId": "enquiry_05",
+    "customerId": "buyer_05",
+    "productId": null,
+    "text": "Does the delivery estimate start at checkout or after dispatch?",
+    "at": "2026-12-01T02:12:00Z"
+  },
+  {
+    "id": "message_07",
+    "enquiryId": "enquiry_06",
+    "customerId": "buyer_06",
+    "productId": "thermal_top",
+    "text": "Crew ni cukup warm kalau jalan kat luar, atau kena tambah jaket?",
+    "at": "2026-12-01T02:14:00Z"
+  },
+  {
+    "id": "message_08",
+    "enquiryId": "enquiry_07",
+    "customerId": "buyer_07",
+    "productId": "thermal_top",
+    "text": "How warm is the crew for a night market? I cannot tell if I need my fleece too.",
+    "at": "2026-12-01T02:16:00Z"
+  },
+  {
+    "id": "message_09",
+    "enquiryId": "enquiry_08",
+    "customerId": "buyer_08",
+    "productId": "ankle_socks",
+    "text": "Thanks, got the socks!",
+    "at": "2026-12-01T02:18:00Z"
+  },
+  {
+    "id": "message_10",
+    "enquiryId": "enquiry_09",
+    "customerId": "buyer_09",
+    "productId": "thermal_top",
+    "text": "How much warmth does the crew add under a jacket on a cold morning?",
+    "at": "2026-12-01T02:20:00Z"
+  }
+]

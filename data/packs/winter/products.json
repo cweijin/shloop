@@ -1,0 +1,173 @@
+[
+  {
+    "id": "thermal_top",
+    "name": "Thermal Crew Top",
+    "category": "Thermal Tops",
+    "price": 39,
+    "description": "A flat-seam crew neck that slips under a shirt. Packs into its own drawstring bag.",
+    "options": [
+      {
+        "id": "size",
+        "label": "Clothing size",
+        "required": true,
+        "values": [
+          {
+            "id": "s",
+            "label": "S",
+            "surcharge": 0
+          },
+          {
+            "id": "m",
+            "label": "M",
+            "surcharge": 0
+          },
+          {
+            "id": "l",
+            "label": "L",
+            "surcharge": 0
+          },
+          {
+            "id": "xl",
+            "label": "XL",
+            "surcharge": 0
+          }
+        ]
+      }
+    ],
+    "faq": [],
+    "facts": {
+      "sku": "W01",
+      "warmth": "Light base layer for active days. Add a mid layer and outer jacket in cold weather.",
+      "material": "Polyester and elastane jersey",
+      "care": "Machine wash cold and air dry."
+    }
+  },
+  {
+    "id": "thermal_turtleneck",
+    "name": "Thermal Turtleneck",
+    "category": "Thermal Tops",
+    "price": 55,
+    "description": "A brushed, high-neck base layer with a close fit.",
+    "options": [
+      {
+        "id": "size",
+        "label": "Clothing size",
+        "required": true,
+        "values": [
+          {
+            "id": "s",
+            "label": "S",
+            "surcharge": 0
+          },
+          {
+            "id": "m",
+            "label": "M",
+            "surcharge": 0
+          },
+          {
+            "id": "l",
+            "label": "L",
+            "surcharge": 0
+          },
+          {
+            "id": "xl",
+            "label": "XL",
+            "surcharge": 0
+          }
+        ]
+      },
+      {
+        "id": "colour",
+        "label": "Colour",
+        "required": true,
+        "values": [
+          {
+            "id": "charcoal",
+            "label": "Charcoal",
+            "surcharge": 0
+          },
+          {
+            "id": "navy",
+            "label": "Navy",
+            "surcharge": 0
+          }
+        ]
+      }
+    ],
+    "faq": [],
+    "facts": {
+      "sku": "W02",
+      "warmth": "Warm grade, brushed on the inside.",
+      "colours": "Charcoal or navy."
+    }
+  },
+  {
+    "id": "ankle_socks",
+    "name": "Thermal Ankle Socks",
+    "category": "Socks & Accessories",
+    "price": 15,
+    "description": "One pair of ankle-height thermal socks.",
+    "options": [],
+    "faq": [
+      {
+        "id": "socks_pack_size",
+        "q": "How many pairs come in a pack?",
+        "a": "One pair of ankle socks."
+      }
+    ],
+    "facts": {
+      "sku": "W06",
+      "pack": "One pair.",
+      "height": "Ankle."
+    }
+  },
+  {
+    "id": "thermal_duo",
+    "name": "Thermal Duo",
+    "category": "Bundles & Sets",
+    "price": 89,
+    "description": "Two Warm-grade turtlenecks packed together in charcoal.",
+    "options": [
+      {
+        "id": "size",
+        "label": "Clothing size",
+        "required": true,
+        "values": [
+          {
+            "id": "s",
+            "label": "S",
+            "surcharge": 0
+          },
+          {
+            "id": "m",
+            "label": "M",
+            "surcharge": 0
+          },
+          {
+            "id": "l",
+            "label": "L",
+            "surcharge": 0
+          },
+          {
+            "id": "xl",
+            "label": "XL",
+            "surcharge": 0
+          }
+        ]
+      }
+    ],
+    "faq": [],
+    "facts": {
+      "sku": "B01",
+      "colours": "The seller can pack the second top in navy or charcoal at the same price. The first top stays charcoal."
+    },
+    "bundle": {
+      "items": [
+        {
+          "productId": "thermal_turtleneck",
+          "quantity": 2
+        }
+      ]
+    }
+  }
+]
