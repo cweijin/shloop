@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import AgenticLoop from '../components/agentic-loop';
+import { api } from '../lib/api';
 import { loopProgress, merchantLoops } from '../lib/agentic-loop';
 import { readExperiments, readSuggestions, readTopics } from '../lib/fixtures';
 
@@ -80,4 +81,50 @@ it('shows the blocking rule before testing', async () => {
   expect(screen.getByText('The catalog does not support a waterproof claim.')).toBeDefined();
   expect(screen.queryByRole('link', { name: 'View A/B test' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Review suggestion' })).toBeNull();
+});
+
+it('replays questions, validation and the recorded A/B test across dashboard pages', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch');
+  vi.useFakeTimers();
+  sessionStorage.clear();
+  try {
+    const allEvents = await api.events();
+    const view = render(<AgenticLoop />);
+    await act(() => vi.dynamicImportSettled());
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start simulation' })));
+    expect(screen.getByRole('button', { name: 'Simulation running' }).hasAttribute('disabled')).toBe(true);
+    const trigger = () => api.topics().then(groups => groups.find(group => group.id === 'B02-bundle_swap')!);
+    expect((await trigger()).count).toBe(1);
+    expect((await api.events()).length).toBeLessThan(allEvents.length);
+    expect((await api.overview()).revenue).toBeLessThan(18868);
+    expect(await api.experiment('legs-warm-set')).toBeNull();
+    expect((await api.suggestions()).some(row => row.proposal.id === 'legs-socks')).toBe(false);
+
+    view.unmount();
+    await vi.advanceTimersByTimeAsync(8000);
+    render(<AgenticLoop />);
+    await act(() => vi.dynamicImportSettled());
+    expect((await trigger()).count).toBe(5);
+    expect(screen.getByText('Threshold reached')).toBeDefined();
+
+    await act(() => vi.advanceTimersByTimeAsync(3200));
+    expect((await api.suggestions()).find(row => row.proposal.id === 'legs-socks')?.verdict).toBeUndefined();
+    await act(() => vi.advanceTimersByTimeAsync(1600));
+    expect((await api.suggestions()).find(row => row.proposal.id === 'legs-socks')?.verdict?.status).toBe('pass');
+    await act(() => vi.advanceTimersByTimeAsync(1600));
+    expect((await api.experiment('legs-warm-set'))?.finished).toEqual({ A: 0, B: 0 });
+    await act(() => vi.advanceTimersByTimeAsync(1600));
+    expect(screen.getByRole('link', { name: 'View A/B test' })).toBeDefined();
+    expect((await api.experiment('legs-warm-set'))?.result?.a.sessions).toBe(184);
+    expect(await api.events()).toHaveLength(allEvents.length);
+    expect((await api.overview()).revenue).toBe(18868);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Run again' })));
+    expect((await trigger()).count).toBe(1);
+    expect(fetch).not.toHaveBeenCalled();
+  } finally {
+    cleanup();
+    sessionStorage.clear();
+    vi.useRealTimers();
+    fetch.mockRestore();
+  }
 });

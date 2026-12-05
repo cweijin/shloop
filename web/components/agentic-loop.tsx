@@ -13,7 +13,8 @@ import {
 } from '@/lib/agentic-loop';
 import { percent, productName, questionUrl, topicName } from '@/lib/format';
 import type { Product } from '@/lib/types';
-import { liveUpdates, useResource } from '@/lib/use-resource';
+import { replayTopic } from '@/lib/simulation';
+import { liveUpdates, refreshData, useResource } from '@/lib/use-resource';
 import { PatchChanges } from './patch-changes';
 import { Badge, BlockingRules, Heading, Loading, Notice } from './ui';
 import styles from './agentic-loop.module.css';
@@ -245,11 +246,31 @@ function topicAttempts(loops: Loop[], topicId: string) {
 
 export default function AgenticLoop() {
   const { data, error, source } = useResource(loadLoops, liveUpdates);
+  const simulation = useResource(api.simulation, liveUpdates);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState('');
   const [selection, setSelection] = useState<{
     id: string;
     step?: Step;
     knownAttempts?: Set<string>;
   }>();
+
+  const run = simulation.data;
+  const running = starting || run?.phase === 'running';
+
+  async function startSimulation() {
+    setStarting(true);
+    setStartError('');
+    try {
+      await api.startSimulation();
+      setSelection(undefined);
+      refreshData();
+    } catch {
+      setStartError('Could not start the simulation. Try again.');
+    } finally {
+      setStarting(false);
+    }
+  }
 
   function selectLoop(id: string, step?: Step) {
     const knownAttempts = data && id.startsWith('topic:')
@@ -265,7 +286,14 @@ export default function AgenticLoop() {
     .filter((attempt) => !knownAttempts.has(attempt.id))
     .sort((a, b) => (a.proposal?.attempt ?? Infinity) - (b.proposal?.attempt ?? Infinity))[0];
   const chosen = successor ?? data?.loops.find((item) => item.id === selection?.id);
-  const loop = chosen ?? data?.loops[0];
+  // Follow the demonstration even when an unrelated blocked loop sorts first.
+  const topic = source === 'demo' ? replayTopic : 'thermal_top-product_description_misleading';
+  const demoLoops = run && run.phase !== 'idle' ? data?.loops
+    .filter(item => item.group?.id === topic || item.proposal?.triggerId === topic)
+    .sort((a, b) => (b.proposal?.createdAt ?? '').localeCompare(a.proposal?.createdAt ?? '')) : undefined;
+  const startedAt = run?.phase === 'complete' ? run.startedAt : undefined;
+  const decision = demoLoops?.find(item => startedAt && item.test?.decision && (item.test.startedAt ?? '') >= startedAt);
+  const loop = chosen ?? decision ?? demoLoops?.[0] ?? data?.loops[0];
   useEffect(() => {
     if (successor) setSelection({ id: successor.id, step: selection?.step });
   }, [successor, selection?.step]);
@@ -281,9 +309,26 @@ export default function AgenticLoop() {
         <Heading title="Agentic Loop">
           {source === 'api' && (error ? 'Retrying the connection…' : 'Checking for updates every second')}
         </Heading>
-        <Link className="secondary" href="/agentic-loop/history">View loop history</Link>
+        <div className={styles.headerActions}>
+          <Link className="secondary" href="/agentic-loop/history">View loop history</Link>
+          <button className={'primary ' + styles.startButton} type="button" disabled={running || !run}
+            onClick={startSimulation}>
+            <span aria-hidden="true">▶</span>
+            {starting ? 'Starting…' : running ? 'Simulation running' : run?.phase === 'complete' ? 'Run again' : 'Start simulation'}
+          </button>
+        </div>
       </div>
-      <Notice errors={[error]} />
+      <Notice errors={[error, simulation.error]} />
+      {startError && <p className="notice" role="alert">{startError}</p>}
+      {run && run.phase !== 'idle' && (
+        <div className={styles.runStatus} role="status">
+          <span className={styles.runIndicator} data-phase={run.phase} aria-hidden="true" />
+          <strong>{run.phase === 'failed' ? 'Simulation interrupted' : source === 'demo' ? 'Demo replay'
+            : run.phase === 'complete' ? 'Traffic complete' : 'Live simulation'}</strong>
+          <span>{run.detail}</span>
+          <Link href="/events">View shop events</Link>
+        </div>
+      )}
       {!data && !error && <Loading />}
       {data && (
         <section className={'panel ' + styles.workspace}>

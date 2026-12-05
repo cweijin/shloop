@@ -1,4 +1,5 @@
 import days from '@/fixtures/traffic.json';
+import { lastFrame, replayFrame } from './simulation';
 import catalog from '@/fixtures/store.json';
 import type { ShopEvent } from './types';
 
@@ -47,3 +48,15 @@ function makeEvents(): ShopEvent[] {
   return events;
 }
 export const demoEvents = makeEvents();
+
+// Reveal the final trading day one cohort of complete shopper sessions at a time.
+const finalDay = days.at(-1)!;
+const opening = Date.parse(finalDay.day + 'T09:00:00+08:00');
+const arrivals = demoEvents.flatMap((event, index) =>
+  event.type === 'view' && Date.parse(event.at) >= opening ? [index] : [],
+);
+export function readTraffic() {
+  const frame = replayFrame();
+  if (frame === null || frame === lastFrame) return demoEvents;
+  return demoEvents.slice(0, arrivals[Math.floor(arrivals.length * frame / lastFrame)]);
+}

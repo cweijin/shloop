@@ -10,6 +10,40 @@
 .pageHeader :global(.page-heading) {
   margin-bottom: 0;
 }
+.headerActions, .runStatus {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.startButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.startButton:disabled {
+  cursor: default;
+  opacity: .7;
+}
+.runStatus {
+  box-sizing: border-box;
+  max-width: 1180px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font-size: .875rem;
+}
+.runStatus a { margin-left: auto; }
+.runIndicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4058ac;
+}
+.runIndicator[data-phase='complete'] { background: #367a64; }
+.runIndicator[data-phase='failed'] { background: #94463f; }
 .workspace {
   max-width: 1180px;
   padding: 0;
