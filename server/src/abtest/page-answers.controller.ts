@@ -20,10 +20,7 @@ export class PageAnswersController {
       throw new BadRequestException('Expected a product name, description and supported need');
     }
     const id = page.experimentId;
-    if (id != null) {
-      if (typeof id !== 'string' || !id.trim()) throw new BadRequestException('Invalid experiment id');
-      this.experiments.get(id);
-    }
-    return this.pages.judgment(page.name, page.description, page.need, id ?? null);
+    if (id != null && (typeof id !== 'string' || !id.trim())) throw new BadRequestException('Invalid experiment id');
+    return this.pages.judgment(page.name, page.description, page.need, id ? this.experiments.judgingFor(id) : null);
   }
 }

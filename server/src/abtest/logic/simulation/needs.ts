@@ -48,3 +48,7 @@ export function question(need: NeedId, name: string, phrasing: number): string {
 export function keywordAnswer(name: string, description: string, need: NeedId): boolean {
   return needs[need].answer.test(name + '\n' + description);
 }
+export function keywordQuote(name: string, description: string, need: NeedId): string | null {
+  const pattern = needs[need].answer;
+  return name.match(pattern)?.[0] ?? description.match(pattern)?.[0] ?? null;
+}
