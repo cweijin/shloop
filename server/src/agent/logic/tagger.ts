@@ -22,8 +22,19 @@ const enquiry = /[?？]|\b(?:want|need|wonder\w*|unclear|confus\w*|deciding|can'
 const contents = /\b(?:include[sd]?|inside|part of|termasuk|comes? (?:in|with)|also has|paying for .+ twice|cross .+ off my .+ list|do I need to order it too|is there .+ in (?:the|that|this))\b/i;
 const colour = /\b(?:colou?rs?|shades?|warna|navy|charcoal)\b/i;
 const split = /\b(?:one|second|first|both|two|plus|mixed|satu|and I want)\b/i;
-const offer = /\b(?:combo|bundle (?:price|deal)|set (?:price|with)|harga set|ada pakej|multi.?buy|buy both|sold as a set|in one pack|single listing for all|deal on)\b|\b(?:buy|get|take|order)\b.{0,85}\btogether\b/i;
-const description = /\b(?:warm\w*|cold|layer\w*|fleece|fit|siz\w*|fabric|material|description|made of|thick\w*|thin|jaket|light inner|wear(?:ing)? .{0,45}(?:top|alone))\b/i;
+const offer = /\b(?:combo|bundle (?:price|deal)|set (?:price|with)|harga set|ada pakej|multi.?buy|buy both|sold as a set|single listing for all|deal on)\b|\bwith\b.{1,85}\bin one pack\b|\b(?:buy|get|take|order)\b.{0,85}\btogether\b/i;
+const description = /\b(?:warm(?:th|est|ing|er than)?|cold|layer\w*|fleece|fit|siz\w*|fabric|material|description|made of|thick\w*|thin|jaket|light inner|wear(?:ing)? .{0,45}(?:top|alone))\b/i;
+
+// Read care methods in either the buyer's wording or the catalog's instructions.
+const coldWash = /\b(?:cold (?:wash|cycle)|wash(?:ing)?(?: it)? (?:in )?cold(?: water)?)\b/i;
+const careMethods = [
+  coldWash,
+  /\b(?:hot (?:wash|water|cycle)|wash(?:ing)?(?: it)? (?:in )?hot)\b/i,
+  /\b(?:washing machine|machine wash(?:ing)?)\b/i,
+  /\bair dry(?:ing)?\b/i,
+  /\b(?:tumble dry(?:ing)?|dryer)\b/i,
+  /\bhand wash(?:ing)?\b/i,
+];
 
 function keywordTopic(text: string, product: Product | undefined): Topic {
   if (!enquiry.test(text)) return 'none';
@@ -32,9 +43,20 @@ function keywordTopic(text: string, product: Product | undefined): Topic {
   if (product?.bundle && contents.test(text)) return 'product_name_misleading';
   if (product?.bundle && colour.test(text) && split.test(text)) return 'bundle_swap';
   if (offer.test(text)) return 'bundle_offer';
-  if (/\b(?:name|called|title|misnamed|single or|one item or|one or two|how many (?:pairs|pieces|items))\b/i.test(text)) return 'product_name_misleading';
+  if (/\b(?:name|called|title|misnamed|single or|one item or)\b/i.test(text)) return 'product_name_misleading';
+  if (product?.bundle && /\b(?:one or two|how many (?:pairs|pieces|items))\b/i.test(text)) return 'product_name_misleading';
   if (!product && /\b(?:sell|stock|carry|looking for)\b/i.test(text)) return 'none';
-  if (description.test(text) || careTerms.test(text)) return 'product_description_misleading';
+
+  // The product name itself can contain a feature such as "fleece" or "layer".
+  const question = ' ' + words(text) + ' ';
+  const detail = product ? question.replace(' ' + words(product.name) + ' ', ' ') : question;
+  const features = detail.replace(coldWash, ' ');
+  if (description.test(features)) return 'product_description_misleading';
+  if (careTerms.test(detail)) {
+    const requested = careMethods.filter(method => method.test(detail));
+    const instructions = words(product?.facts.care ?? '');
+    if (!requested.length || requested.some(method => !method.test(instructions))) return 'product_description_misleading';
+  }
   return 'none';
 }
 

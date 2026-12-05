@@ -31,7 +31,7 @@ The agent journal stores one file per store under `SHLOOP_STATE_DIR/agent/`. It 
 
 ## Winter demo regression
 
-With the bundled 89 messages and the model disabled, the tagger finds four groups at or above five distinct buyers.
+With the full 133-message winter pack and the model disabled, the tagger finds four groups at or above five distinct buyers.
 
 | Product | Topic | Customers |
 | --- | --- | ---: |
