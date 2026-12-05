@@ -4,12 +4,13 @@ import { EventEmitterReadinessWatcher, OnEvent } from '@nestjs/event-emitter';
 import { EventBusService } from '../common/event-bus.service.js';
 import { LlmService } from '../common/llm.service.js';
 import { EVENTS, ShopEventStore, StoreApi, type EventPayloads, type Message, type Proposal, type Rules, type ShopEvent, type StoreView, type Trigger, type Verdict } from '../contracts/index.js';
-import { AgentMemory, isRealBuyer, type Attempt } from './agent-memory.js';
-import { diagnoseFromTemplate } from './logic/diagnose.js';
+import { AgentMemory, isRealBuyer, type Attempt, type Observation } from './agent-memory.js';
+import { EngineCounts, StageError, astraModel, decisionsModel, invalidResponse, modeOf, modelError, receipt, type EngineReceipt } from './engines.js';
+import { plan } from './plan.js';
+import { issueKey } from './logic/trigger.js';
 import { matchingDetails, unverifiedSellerNotes } from './logic/grounding.js';
-import { groundedCandidates, proposeFromTemplate } from './logic/propose.js';
 import { baseline, forecast, measureProposal } from './logic/measurability.js';
-import { plannerPrompt, plannerSchema, sellerPrompt, sellerSchema, lessonPrompt, lessonSchema } from './prompts/planning.js';
+import { sellerPrompt, sellerSchema, lessonPrompt, lessonSchema } from './prompts/planning.js';
 import { tagMessage, type AgentModel } from './logic/tagger.js';
 import { validateProposal } from './logic/validate.js';
 import type { QuestionSource } from './question-feed.js';
@@ -17,7 +18,11 @@ import type { QuestionSource } from './question-feed.js';
 @Injectable()
 export class AgentService implements OnApplicationBootstrap {
   private readonly memory: AgentMemory;
-  private readonly tagCache = new Map<string, Awaited<ReturnType<typeof tagMessage>>>();
+  private readonly tagCache = new Map<string, Promise<Awaited<ReturnType<typeof tagMessage>>>>();
+  private readonly counts = new EngineCounts();
+  private readonly planning = new Map<string, Promise<void>>();
+  private readonly reviews = new Set<Promise<void>>();
+  private intake: Promise<unknown> = Promise.resolve();
   private tail: Promise<unknown> = Promise.resolve();
   private baselineEvents?: ShopEvent[];
   private readonly log = new Logger(AgentService.name);
@@ -31,15 +36,17 @@ export class AgentService implements OnApplicationBootstrap {
   }
 
   onApplicationBootstrap() {
-    void this.listeners.waitUntilReady().then(() => this.serial(async () => {
+    void this.listeners.waitUntilReady().then(async () => {
       for (const row of this.memory.attempts.values()) {
-        if (row.lesson?.reviewPending) await this.review(row);
+        if (row.lesson?.reviewPending) this.scheduleReview(row);
       }
+      await Promise.all(this.reviews);
       await this.drain();
-    })).catch(error => this.report(error));
+    }).catch(error => this.report(error));
   }
 
-  private serial<T>(task: () => Promise<T>): Promise<T> {
+  // Only synchronous commits run on the journal queue. Hosted work runs outside it.
+  private serial<T>(task: () => T): Promise<T> {
     const next = this.tail.then(task);
     this.tail = next.catch(() => undefined);
     return next;
@@ -49,8 +56,8 @@ export class AgentService implements OnApplicationBootstrap {
     this.log.error(error instanceof Error ? error.message : 'Agent event failed');
   }
 
-  ingest(messages: Message[]) {
-    return this.serial(async () => {
+  async ingest(messages: Message[]) {
+    const intake = this.intake.then(async () => {
       const seen = new Map<string, Message>();
       for (const m of messages) {
         if (!m || ![m.id, m.customerId, m.enquiryId, m.text, m.at].every(v => typeof v === 'string' && v.trim())
@@ -66,35 +73,73 @@ export class AgentService implements OnApplicationBootstrap {
         seen.set(m.id, m);
       }
       await this.observe([...seen.values()]);
-      await this.drain();
-      return this.proposals();
     });
+    this.intake = intake.catch(() => undefined);
+    await intake;
+    if (!messages.length) await Promise.all([...this.reviews, ...this.planning.values()]);
+    await this.drain();
+    return this.proposals();
   }
 
   private async observe(messages: Message[]) {
     const products = this.store.snapshot().products;
     const catalog = products.map(p => [p.id, p.name, p.facts.sku]);
-    const batch = [];
     const conversations = new Map<string, Message[]>();
-    for (const m of messages) {
-      if (this.memory.messages.has(m.id)) continue;
-      const key = JSON.stringify([m.customerId, m.enquiryId, m.experimentId ?? null, m.arm ?? null, isRealBuyer(m)]);
-      const prior = conversations.get(key) ?? this.memory.context(m);
-      const model = isRealBuyer(m) ? this.model : { enabled: false, json: this.model.json };
-      const cacheKey = JSON.stringify([model.enabled, catalog, m.text, m.productId, prior.map(p => [p.productId, p.text])]);
-      const cached = this.tagCache.get(cacheKey);
-      const tags = cached ? cached.map(t => ({ ...t, messageId: m.id, customerId: m.customerId })) :
-        await tagMessage(m, prior, products, model);
-      if (!cached && tags.every(t => t.by !== 'keywords_after_error')) {
-        if (this.tagCache.size >= 512) this.tagCache.delete(this.tagCache.keys().next().value!);
-        this.tagCache.set(cacheKey, tags);
+    const jobs = messages.filter(m => !this.memory.messages.has(m.id))
+      .sort((a,b) => Date.parse(a.at) - Date.parse(b.at))
+      .map(message => {
+        const key = JSON.stringify([message.customerId, message.enquiryId, message.experimentId ?? null, message.arm ?? null, isRealBuyer(message)]);
+        const prior = (conversations.get(key) ?? this.memory.context(message)).filter(m => Date.parse(m.at) <= Date.parse(message.at));
+        conversations.set(key, [...prior.slice(-5), message]);
+        return { message, prior };
+      });
+    const observations = new Array<Observation>(jobs.length);
+    let next = 0;
+    const worker = async () => {
+      while (next < jobs.length) {
+        const i = next++;
+        const { message, prior } = jobs[i];
+        const start = performance.now();
+        let tags: Observation['tags'] = [];
+        let failure: Observation['failure'];
+        try {
+          if (!isRealBuyer(message)) {
+            const engine = receipt('test_traffic', start);
+            tags = [{ messageId: message.id, customerId: message.customerId, productId: message.productId,
+              topic: 'none', confidence: 0, ...engine }];
+            this.counts.add('tagging', engine);
+          } else {
+            const required = modeOf(this.model) === 'required';
+            const cacheKey = JSON.stringify([catalog, message.text, message.productId, prior.map(p => [p.productId, p.text])]);
+            let request = required ? undefined : this.tagCache.get(cacheKey);
+            if (!request) {
+              request = tagMessage(message, prior, products, this.model);
+              if (!required) {
+                if (this.tagCache.size >= 512) this.tagCache.delete(this.tagCache.keys().next().value!);
+                this.tagCache.set(cacheKey, request);
+              }
+            }
+            const result = await request;
+            if (result.some(t => t.by === 'keywords_after_error')) this.tagCache.delete(cacheKey);
+            tags = result.map(t => {
+              const engine = receipt(t.by, start, t.by === 'openai_decisions' ? decisionsModel :
+                t.by === 'llm' ? process.env.LLM_MODEL ?? null : null);
+              this.counts.add('tagging', engine);
+              return { ...t, ...engine, messageId: message.id, customerId: message.customerId };
+            });
+          }
+        } catch (error) {
+          if (!(error instanceof StageError)) throw error;
+          failure = error.failure;
+          this.counts.add('tagging', failure);
+        }
+        const page = products.find(p => p.id === (message.productId ?? tags[0]?.productId));
+        observations[i] = { message, tags, ...(failure && { failure }),
+          matchedFacts: page ? matchingDetails(page, [message.text]).map(detail => detail.key) : [] };
       }
-      conversations.set(key, [...prior.slice(-5), m]);
-      const page = products.find(p => p.id === (m.productId ?? tags[0]?.productId));
-      const matchedFacts = page ? matchingDetails(page, [m.text]).map(detail => detail.key) : [];
-      batch.push({ message: m, tags, matchedFacts });
-    }
-    if (batch.length) this.memory.record({ type: 'messages', observations: batch });
+    };
+    await Promise.all(Array.from({ length: Math.min(8, jobs.length) }, worker));
+    if (observations.length) await this.serial(() => this.memory.record({ type: 'messages', observations }));
   }
 
   private events() { return this.baselineEvents ??= this.tracking.list().filter(e => e.experimentId == null); }
@@ -113,20 +158,27 @@ export class AgentService implements OnApplicationBootstrap {
       if (!m) return false;
       // Legacy journals pooled every question. Rebuild that forecast once from the current candidate and catalog.
       if (!m.questionScope) return true;
-      const current = baseline(this.events(), m.targets, m.questionScope);
+      const current = baseline(this.events(), m.targets, m.questionScope, m.answerableNeeds);
       if (current.sessions === m.sessions && current.askers === m.askers && current.buyers === m.buyers &&
-          current.contentsAskers === m.contentsAskers) return false;
+          current.contentsAskers === m.contentsAskers && current.uncoveredAskers === m.uncoveredAskers) return false;
       return (!m.sessions && current.sessions > 0) ||
         forecast(current, m.targets, m.kind, m.covered, m.questions, m.perArm).measurable;
     });
-    for (const trigger of [...this.memory.ready.values()]) await this.makeAttempt(this.memory.realTrigger(trigger));
+    const started: Promise<void>[] = [];
+    for (const trigger of this.memory.ready.values()) {
+      const key = issueKey(trigger.productId, trigger.topic);
+      if (this.planning.has(key) || this.memory.history(trigger).at(-1)?.lesson?.reviewPending) continue;
+      const job = this.makeAttempt(this.memory.realTrigger(trigger)).finally(() => this.planning.delete(key));
+      this.planning.set(key, job);
+      started.push(job);
+    }
+    await Promise.all(started);
   }
 
   private async makeAttempt(trigger: Trigger) {
     const view = this.store.snapshot();
     const rules = this.store.rules();
     const history = this.memory.history(trigger);
-    const previous = history.map(row => row.proposal.patches);
     const evidence = trigger.messageIds.flatMap(id => this.memory.messages.get(id)?.message ?? []).filter(isRealBuyer);
     if (!evidence.length) return;
     const page = view.products.find(product => product.id === trigger.productId);
@@ -137,83 +189,91 @@ export class AgentService implements OnApplicationBootstrap {
     const samples = last?.experimentId ? this.memory.retryResiduals(last.experimentId, 'B')
       .concat(this.memory.retryResiduals(last.experimentId, 'A')) : [];
     const testMessages = samples.flatMap(s => this.memory.messages.get(s.messageId)?.message ?? []);
-    const diagnosis = diagnoseFromTemplate(trigger, evidence, page, testMessages, related);
-    const candidates = groundedCandidates(diagnosis, trigger, view, rules, previous);
-    const state = { trigger, catalogSignature: this.catalogSignature(trigger, view),
-      coveredFacts: diagnosis.facets.filter(f => f.grounded).map(f => f.key) };
-    if (!candidates.length) {
-      this.memory.record({ type: 'blocked', state: { ...state, status: 'exhausted', reason: 'No untried grounded candidate remains.' } });
-      return;
+    const key = issueKey(trigger.productId, trigger.topic);
+    const state = { trigger, catalogSignature: this.catalogSignature(trigger, view), coveredFacts: [] as string[] };
+    const engines: Partial<Record<'planning' | 'seller_rules', EngineReceipt>> = {};
+    const stillCurrent = () => {
+      const latest = this.memory.ready.get(key);
+      if (!latest || latest.id !== trigger.id) return false;
+      if (view.versionId === this.store.snapshot().versionId && latest.messageIds.length === trigger.messageIds.length) return true;
+      this.planning.get(key)?.then(() => this.drain()).catch(error => this.report(error));
+      return false;
+    };
+    try {
+      const { diagnosis, proposal, engine } = await plan(this.model, trigger, evidence, page, testMessages, related, view, rules, history);
+      engines.planning = engine;
+      this.counts.add('planning', engine);
+      state.coveredFacts = diagnosis.facets.filter(f => f.grounded).map(f => f.key);
+      if (!proposal) {
+        await this.serial(() => { if (stillCurrent()) this.memory.record({ type: 'blocked', state: { ...state, engines, status: 'exhausted',
+          reason: 'No untried grounded candidate remains.' } }); });
+        return;
+      }
+      const checked = await this.check(proposal, view, rules);
+      engines.seller_rules = checked.engine;
+      this.counts.add('seller_rules', checked.engine);
+      await this.serial(() => {
+        if (!stillCurrent() || proposal.patches.some(p => p.type === 'update_content' &&
+          [...this.memory.active.values()].some(row => row.proposal.patches.some(other => other.type === 'update_content' &&
+            other.productId === p.productId && other.payload.field === p.payload.field)))) return;
+        const perArm = 2 * Number(process.env.SHLOOP_BUYERS_PER_ARM ?? rules.decision.buyersPerArm);
+        const measurement = measureProposal(proposal, view, this.events(), perArm);
+        proposal.hypothesis += ' ' + measurement.hypothesis;
+        const { verdict } = checked;
+        if (verdict.status === 'pass' && !measurement.measurable) {
+          this.memory.record({ type: 'blocked', state: { ...state, engines, status: 'not_measurable', measurement,
+            reason: measurement.sessions ? 'Predicted change is below the two-look detection threshold.' : measurement.hypothesis } });
+          return;
+        }
+        this.memory.record({ type: 'attempt', row: { proposal, verdict, baseVersion: view.versionId,
+          planner: engine.by as Attempt['planner'], rulesCheckedBy: checked.engine.by as Attempt['rulesCheckedBy'],
+          engines: { planning: engine, seller_rules: checked.engine }, measurement } });
+        this.bus.emit(verdict.status === 'pass' ? EVENTS.proposalValidated : EVENTS.proposalRejected, { proposal, verdict });
+      });
+    } catch (err) {
+      if (!(err instanceof StageError)) throw err;
+      this.counts.add(err.failure.stage, err.failure);
+      await this.serial(() => this.memory.record({ type: 'blocked', state: { ...state, engines, status: 'model_failed',
+        reason: err.failure.errorClass, failure: err.failure } }));
     }
-    let index = 0;
-    let hypothesis: string | undefined;
-    let planner: Attempt['planner'] = 'catalog';
-    if (this.model.enabled) {
-      try {
-        const choice = await this.model.json<{ index: number; rootCause: string; hypothesis: string }>(
-          plannerPrompt,
-          JSON.stringify({ evidence: diagnosis.evidence, page, candidates, rules, previous: history.slice(-8).map(row => ({
-            hypothesis: row.proposal.hypothesis, evaluations: row.evaluations, verdict: row.verdict, lesson: row.lesson })) }), this.model.agentRoutes ? { route: 'codex', schema: plannerSchema } : undefined);
-        if (!Number.isInteger(choice.index) || !candidates[choice.index] || typeof choice.rootCause !== 'string' ||
-            !choice.rootCause.trim() || typeof choice.hypothesis !== 'string' || !choice.hypothesis.trim()) throw new Error('Invalid plan');
-        // Preserve buyer-ranked description coverage and visible changes ahead of FAQs.
-        const rank = (i: number) => candidates[i].some(p => p.type !== 'add_faq');
-        if (trigger.topic !== 'product_description_misleading' && rank(choice.index) === rank(0)) index = choice.index;
-        diagnosis.rootCause += ' ' + choice.rootCause.trim().slice(0, 400);
-        hypothesis = choice.hypothesis.trim().slice(0, 700);
-        planner = this.model.agentRoutes ? 'codex_astra' : 'model';
-      } catch { planner = 'catalog_after_error'; }
-    }
-    const proposal = proposeFromTemplate(diagnosis, trigger, view, history.length + 1, rules, previous, index);
-    if (hypothesis) proposal.hypothesis = hypothesis;
-    if (proposal.patches.some(p => p.type === 'update_content' && [...this.memory.active.values()]
-      .some(row => row.proposal.patches.some(other => other.type === 'update_content' &&
-        other.productId === p.productId && other.payload.field === p.payload.field)))) return;
-    const { verdict, by: rulesCheckedBy } = await this.check(proposal, view, rules);
-    if (view.versionId !== this.store.snapshot().versionId) {
-      return; // The queued version event will plan against the updated page.
-    }
-    const perArm = 2 * Number(process.env.SHLOOP_BUYERS_PER_ARM ?? rules.decision.buyersPerArm);
-    const measurement = measureProposal(proposal, view, this.events(), perArm);
-    proposal.hypothesis += ' ' + measurement.hypothesis;
-    if (verdict.status === 'pass' && !measurement.measurable) {
-      this.memory.record({ type: 'blocked', state: { ...state, status: 'not_measurable', measurement,
-        reason: measurement.sessions ? 'Predicted change is below the two-look detection threshold.' : measurement.hypothesis } });
-      return;
-    }
-    this.memory.record({ type: 'attempt', row: { proposal, verdict, baseVersion: view.versionId, planner, rulesCheckedBy, measurement } });
-    this.bus.emit(verdict.status === 'pass' ? EVENTS.proposalValidated : EVENTS.proposalRejected, { proposal, verdict });
   }
 
   private async check(proposal: Proposal, view: StoreView, rules: Rules):
-    Promise<{ verdict: Verdict; by: NonNullable<Attempt['rulesCheckedBy']> }> {
+    Promise<{ verdict: Verdict; engine: EngineReceipt }> {
+    const start = performance.now();
+    const required = modeOf(this.model) === 'required';
     const unknown = unverifiedSellerNotes(rules);
-    const instructions = this.model.agentRoutes
+    const instructions = this.model.agentRoutes || required
       ? [...new Set((rules.merchantNotes ?? '').split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean))] : unknown;
-    if (instructions.length && this.model.enabled) {
+    if (instructions.length && (required || (this.model.enabled && modeOf(this.model) !== 'off'))) {
       try {
-        const reply = await this.model.json<{ assessments: { instruction: string; allowed: boolean }[] }>(
-          sellerPrompt, JSON.stringify({ instructions, patches: proposal.patches, catalog: view.products, rules }),
-          this.model.agentRoutes ? { route: 'codex', schema: sellerSchema } : undefined);
-        if (!Array.isArray(reply?.assessments)) throw new Error('Missing seller assessments');
+        if (required && !this.model.agentRoutes) throw Object.assign(new Error('Hosted route unavailable'), { errorClass: 'unavailable' });
+        type Reply = { assessments: { instruction: string; allowed: boolean }[] };
+        const validate = (v: Reply) => {
+          if (!Array.isArray(v?.assessments) || v.assessments.length !== instructions.length ||
+              !instructions.every(note => v.assessments.filter(a => a?.instruction === note && typeof a.allowed === 'boolean').length === 1)) invalidResponse();
+        };
+        const reply = await this.model.json<Reply>(sellerPrompt, JSON.stringify({ instructions, patches: proposal.patches, catalog: view.products, rules }),
+          this.model.agentRoutes ? { route: 'codex', schema: sellerSchema, validate } : undefined);
+        validate(reply);
         const verdict = validateProposal(proposal, view, rules, reply.assessments);
-        for (const note of instructions) {
-          const matches = reply.assessments.filter(a => a?.instruction === note);
-          if (matches.length !== 1 || matches[0].allowed !== true) {
-            verdict.status = 'fail';
-            const violation = 'Seller rule did not pass: ' + note;
-            if (!verdict.violations.includes(violation)) verdict.violations.push(violation);
-          }
+        for (const note of reply.assessments.filter(a => !a.allowed)) {
+          verdict.status = 'fail';
+          const violation = 'Seller rule did not pass: ' + note.instruction;
+          if (!verdict.violations.includes(violation)) verdict.violations.push(violation);
         }
-        return { verdict, by: this.model.agentRoutes ? 'codex_astra' : 'model' };
-      } catch {
-        this.log.warn('Written seller instructions could not be verified by the model');
-        return { verdict: validateProposal(proposal, view, rules), by: 'catalog_after_error' };
+        return { verdict, engine: receipt(this.model.agentRoutes ? 'codex_astra' : 'model', start,
+          this.model.agentRoutes ? astraModel : process.env.LLM_MODEL ?? null) };
+      } catch (error) {
+        if (required) throw modelError('seller_rules', start, error);
+        return { verdict: validateProposal(proposal, view, rules), engine: receipt('catalog_after_error', start) };
       }
     }
-    return { verdict: validateProposal(proposal, view, rules), by: 'catalog' };
+    return { verdict: validateProposal(proposal, view, rules), engine: receipt(required ? 'not_applicable' : 'catalog', start) };
   }
 
+  engines() { return { mode: modeOf(this.model), stages: this.counts.stages, fallbacks: this.counts.fallbacks,
+    failures: this.counts.failures, pending: this.planning.size + this.reviews.size }; }
   topics() { return this.memory.counter.counts(); }
   questions(source: QuestionSource, limit: number, after?: string) { return this.memory.questions.page(source, limit, after); }
   proposals() { return [...this.memory.attempts.values()].map(({ proposal, verdict }) => ({ proposal, verdict })); }
@@ -226,17 +286,21 @@ export class AgentService implements OnApplicationBootstrap {
   @OnEvent(EVENTS.eventsAppended)
   onTraffic() {
     this.baselineEvents = undefined;
-    if (this.memory.blocked.size) return this.serial(() => this.drain()).catch(error => this.report(error));
+    if (this.memory.blocked.size) return this.drain().catch(error => this.report(error));
   }
 
   @OnEvent(EVENTS.versionCreated)
-  onCatalog() { return this.serial(() => this.drain()).catch(error => this.report(error)); }
+  onCatalog() { return this.drain().catch(error => this.report(error)); }
 
   tags() { return [...this.memory.messages.values()].flatMap(item => item.tags); }
 
   @OnEvent(EVENTS.questionAsked)
   onQuestion({ message }: EventPayloads[typeof EVENTS.questionAsked]) {
-    if (!isRealBuyer(message)) return this.serial(() => this.observe([message])).catch(error => this.report(error));
+    if (!isRealBuyer(message)) {
+      const work = this.intake.then(() => this.observe([message]));
+      this.intake = work.catch(error => this.report(error));
+      return this.intake;
+    }
     return this.ingest([message]).catch(error => this.report(error));
   }
 
@@ -263,35 +327,62 @@ export class AgentService implements OnApplicationBootstrap {
     const result = structuredClone({ id: experiment.id, proposalId: experiment.proposal.id, comparison: experiment.comparison,
       controlVersionId: experiment.controlVersionId, finished: experiment.finished, target: experiment.target,
       at: experiment.finishedAt ?? new Date().toISOString(), decision });
-    return this.serial(async () => {
+    const work = this.serial(() => {
       const row = this.memory.attempts.get(result.proposalId);
       if (!row || row.lesson || row.experimentId !== result.id) return;
       const version = result.decision.outcome === 'promote'
         ? this.store.versions().find(v => v.reason === 'experiment ' + result.id + ' promoted') : undefined;
+      const metric = result.comparison?.metric;
+      const calibration = row.measurement && result.comparison && metric ? {
+        metric, predictedA: row.measurement.baselineRate, predictedB: row.measurement.predictedRate,
+        measuredA: result.comparison.a[metric], measuredB: result.comparison.b[metric],
+      } : undefined;
       this.memory.record({ type: 'outcome', id: result.proposalId, lesson: { experimentId: result.id,
         comparison: result.comparison, decision: result.decision, finished: result.finished, target: result.target,
-        controlVersionId: result.controlVersionId, publishedVersionId: version?.id, at: result.at,
-        takeaway: result.decision.reasons.join(' '), reviewedBy: 'metrics', reviewPending: this.model.enabled || undefined } });
-      if (this.model.enabled) await this.review(row);
-      await this.drain();
-    }).catch(error => this.report(error));
+        controlVersionId: result.controlVersionId, publishedVersionId: version?.id, at: result.at, calibration, reviewPending: true,
+        requiredReview: modeOf(this.model) === 'required' } });
+      return row;
+    }).then(async row => { if (row) await this.review(row); }).then(() => this.drain()).catch(error => this.report(error));
+    this.trackReview(work);
+    return work;
   }
+
+  private trackReview(work: Promise<void>) {
+    this.reviews.add(work);
+    void work.finally(() => this.reviews.delete(work)).catch(error => this.report(error));
+  }
+
+  private scheduleReview(row: Attempt) { this.trackReview(this.review(row)); }
 
   private async review(row: Attempt) {
     const lesson = row.lesson!;
-    let takeaway = lesson.decision.reasons.join(' ');
+    const start = performance.now();
+    const mode = modeOf(this.model);
+    if (mode === 'off' && lesson.requiredReview) return;
+    const required = lesson.requiredReview === true || mode === 'required';
+    let takeaway: string | undefined;
     let by: NonNullable<NonNullable<Attempt['lesson']>['reviewedBy']> = 'metrics';
-    if (this.model.enabled) {
+    let failure: Observation['failure'];
+    if (required || (modeOf(this.model) !== 'off' && this.model.enabled)) {
       try {
-        const result = await this.model.json<{ takeaway: string }>(
-          lessonPrompt,
+        if (required && !this.model.agentRoutes) throw Object.assign(new Error('Hosted route unavailable'), { errorClass: 'unavailable' });
+        type Review = { takeaway: string };
+        const validate = (v: Review) => { if (typeof v?.takeaway !== 'string' || !v.takeaway.trim()) invalidResponse(); };
+        const result = await this.model.json<Review>(lessonPrompt,
           JSON.stringify({ diagnosis: row.proposal.diagnosis, hypothesis: row.proposal.hypothesis,
-            patches: row.proposal.patches, evaluations: row.evaluations, lesson }), this.model.agentRoutes ? { route: 'codex', schema: lessonSchema } : undefined);
-        if (typeof result?.takeaway !== 'string' || !result.takeaway.trim()) throw new Error('Empty trial review');
+            patches: row.proposal.patches, evaluations: row.evaluations, lesson }),
+          this.model.agentRoutes ? { route: 'codex', schema: lessonSchema, validate } : undefined);
+        validate(result);
         takeaway = result.takeaway.trim().slice(0, 1200);
         by = this.model.agentRoutes ? 'codex_astra' : 'model';
-      } catch { by = 'metrics_after_error'; }
+      } catch (error) {
+        if (required) { failure = modelError('lesson', start, error).failure; by = 'model_failed'; }
+        else by = 'metrics_after_error';
+      }
     }
-    this.memory.record({ type: 'review', id: row.proposal.id, takeaway, by });
+    if (!takeaway && !failure) takeaway = lesson.decision.reasons.join(' ');
+    const engine = failure ?? receipt(by, start, by === 'codex_astra' ? astraModel : by === 'model' ? process.env.LLM_MODEL ?? null : null);
+    this.counts.add('lesson', engine);
+    await this.serial(() => this.memory.record({ type: 'review', id: row.proposal.id, takeaway, by, engine, failure }));
   }
 }
