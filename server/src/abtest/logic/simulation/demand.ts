@@ -2,6 +2,7 @@ import type { BundleItem, Product } from '../../../contracts/index.js';
 import { fnv1a } from '../assign.js';
 import { availableNeeds, type NeedId } from './needs.js';
 import { draw, drawProfile, type Mix, type Persona } from './profile.js';
+import { drawContentsNeed } from './set-contents.js';
 import { drawSecondTopColour, type ColourPreference } from './thermal-duo.js';
 
 export interface Wish extends BundleItem { unitValue: number }
@@ -54,7 +55,11 @@ export function drawShopper(products: Product[], landing: Product, rand: () => n
   });
   const budget = draw(p.budget, rand) * (p.persona === 'budget_buyer' ? 1 : retail);
   const needs = availableNeeds(landing);
-  const need = needs[Math.floor(rand() * needs.length)];
+  // Reserve one need slot for contents. Reuse the same seed draw and leave downstream dice untouched.
+  const ticket = rand() * (needs.length + (landing.bundle?.items.length ? 1 : 0));
+  const slot = Math.floor(ticket);
+  const need = landing.bundle?.items.length && slot === needs.length
+    ? drawContentsNeed(landing, products, ticket - slot) : needs[slot];
   const shopper: Shopper = { persona: p.persona, productId: landing.id, need, wishes, budget: Math.round(100 * budget) / 100,
     bonus: draw(p.bonus, rand), partial: draw(p.partial, rand), browse: draw(p.browse, rand),
     ask: draw(p.ask, rand), tolerate: draw(p.tolerate, rand), checkout: draw(p.checkout, rand),

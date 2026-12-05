@@ -1,5 +1,7 @@
 import type { Product } from '../../../contracts/index.js';
 
+import { answersContents, isContentsNeed, type ContentsNeed } from './set-contents.js';
+
 const needs = {
   size: {
     fact: /^(size(s|_chart)?|fit|sizing)$/i,
@@ -33,22 +35,36 @@ const needs = {
   },
 } as const;
 
-export type NeedId = keyof typeof needs;
+type FactNeed = keyof typeof needs;
+export type NeedId = FactNeed | ContentsNeed;
 export function isNeedId(value: unknown): value is NeedId {
-  return typeof value === 'string' && Object.hasOwn(needs, value);
+  return (typeof value === 'string' && Object.hasOwn(needs, value)) || isContentsNeed(value);
 }
-export function availableNeeds(product: Product): NeedId[] {
+export function availableNeeds(product: Product): FactNeed[] {
   const facts = Object.entries(product.facts).filter(([, value]) => value.trim()).map(([key]) => key);
-  return (Object.keys(needs) as NeedId[]).filter(id => facts.some(key => needs[id].fact.test(key))
+  return (Object.keys(needs) as FactNeed[]).filter(id => facts.some(key => needs[id].fact.test(key))
     || (id === 'size' && product.options.some(group => /^(size|sizes|sizing)$/i.test(group.id) && group.values.length)));
 }
 export function question(need: NeedId, name: string, phrasing: number): string {
+  if (typeof need !== 'string') {
+    const questions = [
+      `Does ${name} include ${need.item}?`, `Is ${need.item} sold separately from ${name}?`,
+      `Does ${need.item} come with ${name}?`, `Is ${need.item} included in ${name}?`,
+    ];
+    return questions[need.phrasing ?? Math.floor(phrasing * questions.length)];
+  }
   return needs[need].questions[Math.floor(phrasing * 4)].replace('{name}', () => name);
 }
 export function keywordAnswer(name: string, description: string, need: NeedId): boolean {
+  if (typeof need !== 'string') return answersContents(name, description, need);
   return needs[need].answer.test(name + '\n' + description);
 }
 export function keywordQuote(name: string, description: string, need: NeedId): string | null {
-  const pattern = needs[need].answer;
-  return name.match(pattern)?.[0] ?? description.match(pattern)?.[0] ?? null;
+  if (typeof need === 'string') {
+    const pattern = needs[need].answer;
+    return name.match(pattern)?.[0] ?? description.match(pattern)?.[0] ?? null;
+  }
+  // A catalog-dependent inquiry may require a whole list, and conflicting fields invalidate the evidence.
+  if (!keywordAnswer(name, description, need)) return null;
+  return [name, description].find(field => field.trim() && keywordAnswer(field, '', need)) ?? null;
 }

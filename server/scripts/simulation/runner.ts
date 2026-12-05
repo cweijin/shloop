@@ -1,6 +1,7 @@
 import type { Product, StoreView } from '../../src/contracts/index.js';
 import { visit } from '../../src/abtest/logic/shopper.js';
 import { drawShopper, findProduct, shopperRandom, type Shopper } from '../../src/abtest/logic/simulation/demand.js';
+import { contentsNeed, contentsOf } from '../../src/abtest/logic/simulation/set-contents.js';
 import type { Mix } from '../../src/abtest/logic/simulation/profile.js';
 
 import { ShopClient, type Arrival, type Assignment } from './shop-client.js';
@@ -42,6 +43,11 @@ async function simulateBatch(client: ShopClient, live: StoreView, batch: Visitor
     }
     const product = view.products.find(p => p.id === shopper.productId);
     if (!product) throw new Error('Landing product is missing from assigned page: ' + shopper.productId);
+    // Both twins ask about the same item. Each page must support its answer with the actual assigned components.
+    if (typeof shopper.need === 'object') {
+      const need = contentsNeed(product, shopper.need.item, contentsOf(product, view.products));
+      shopper = { ...shopper, need: { ...need, phrasing: Math.floor(shopper.dice.phrasing * 4) } };
+    }
     let answered = true;
     if (shopper.need && shopper.dice.browse < shopper.browse) {
       const page = { name: product.name, description: product.description, need: shopper.need };

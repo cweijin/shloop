@@ -7,7 +7,10 @@ import { secondTopSurcharge } from './simulation/thermal-duo.js';
 export interface Need { id: string; keywords: string[]; question: string }
 
 export function visit(sessionId: string, shopper: Shopper, landing: Product, products: Product[], answered: boolean,
-  doubt: Pick<Need, 'id' | 'question'> | undefined = shopper.need ? { id: shopper.need, question: question(shopper.need, landing.name, shopper.dice.phrasing) } : undefined) {
+  doubt: Pick<Need, 'id' | 'question'> | undefined = shopper.need ? {
+    id: typeof shopper.need === 'string' ? shopper.need : shopper.need.kind,
+    question: question(shopper.need, landing.name, shopper.dice.phrasing),
+  } : undefined) {
   const events: ShopEventInput[] = [];
   const emit = (type: ShopEventInput['type'], fields: Partial<ShopEventInput> = {}) => {
     events.push({ sessionId, experimentId: null, arm: null, productId: landing.id, type, value: 0, ...fields });
