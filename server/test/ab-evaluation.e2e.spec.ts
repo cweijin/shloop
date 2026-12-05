@@ -10,6 +10,7 @@ import { AppModule } from '../src/app.module.js';
 import { AgentModule } from '../src/agent/agent.module.js';
 import { EventBusService } from '../src/common/event-bus.service.js';
 import { LlmService } from '../src/common/llm.service.js';
+import { PackService } from '../src/common/pack.service.js';
 import { fixtures } from '../src/contracts/fixture-data.js';
 import { AnalyticsApi, EVENTS, StoreApi, type Arm, type Experiment, type LoggedEvent,
   type Patch, type ShopEventInput } from '../src/contracts/index.js';
@@ -24,6 +25,9 @@ beforeEach(async () => {
   vi.stubEnv('SHLOOP_BUYERS_PER_ARM', '4');
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideModule(AgentModule).useModule(ValidatedProposalTestModule)
+    .overrideProvider(PackService).useValue({ load: () => ({
+      ...structuredClone(fixtures.view), rules: fixtures.rules, messages: fixtures.messages,
+    }) })
     .overrideProvider(LlmService).useValue({ enabled: false }).compile();
   app = module.createNestApplication();
   app.setGlobalPrefix('api');
@@ -138,7 +142,7 @@ it('counts purchases once when a terminal batch is replayed before the other arm
 it('demotes a conversion win when revenue per shopper breaches the one-sided guardrail', async () => {
   vi.stubEnv('SHLOOP_BUYERS_PER_ARM', '100');
   const option: Patch = { type: 'add_option_group', id: 'patch', productId: 'thermal_top',
-    payload: { id: 'colour', label: 'Colour', values: [], required: false } };
+    payload: { id: 'colour', label: 'Colour', values: [{ id: 'blue', label: 'Blue', surcharge: 0 }], required: false } };
   const { id } = await start('offer', [option]);
   const apply = vi.spyOn(app.get(StoreApi), 'apply');
   const traffic = (['A', 'B'] as const).flatMap(arm => Array.from({ length: 100 }, (_, i) => {
