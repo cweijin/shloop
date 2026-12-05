@@ -1,0 +1,43 @@
+# Shloop improvement agent
+
+The agent turns repeated buyer questions into testable catalog changes. The shared services own experiment assignment, shopper demand, statistical evaluation and store publication.
+
+## Run with the winter demo
+
+Start the API from the repository root with an empty state directory for an independent run. With the model disabled, the keyword tagger and catalog-backed planner work locally.
+
+```sh
+SHLOOP_PACK=winter_demo SHLOOP_STATE_DIR="$(mktemp -d)" npm run dev:server
+```
+
+From a second terminal, send the public messages and inspect the agent’s evidence.
+
+```sh
+curl -sS -H 'Content-Type: application/json' --data-binary @data/packs/winter_demo/messages.json http://localhost:3000/api/agent/messages
+curl -sS http://localhost:3000/api/agent/topics
+curl -sS http://localhost:3000/api/agent/proposals
+curl -sS 'http://localhost:3000/api/agent/history?productId=thermal_long_johns&topic=bundle_offer'
+```
+
+## From intake to a lesson
+
+1. For each new message, the agent chooses one of six topics using the shared `LlmService` when enabled, with a local keyword fallback. Equal message IDs are idempotent. Five distinct customers with the same product and actionable topic open an issue. A neutral message contributes zero to the count.
+2. The agent diagnoses the gap from the triggering quotes and the current catalog. It builds grounded changes to a name, description, FAQ, bundle or option group. Both pricing and quantities come from the seller’s catalog and the requested basket. In the winter demo, one pair of long johns and two pairs of crew socks cost RM83 separately. At the permitted 20% discount, the proposed set costs RM66.40.
+3. Validation returns `pass` or `fail`. Each valid proposal emits `agent.proposal.validated` once for the shared A/B queue. A rejected proposal records its violations and emits `agent.proposal.rejected`. Hard seller constraints apply regardless of the model’s assessment. An additional written instruction whose compliance cannot be established blocks the change.
+4. The shared simulator supplies demand independently. Buyer quotes stay with diagnosis and regression checks. The agent saves every `abtest.experiment.evaluated` look with its experiment ID, look number, significance threshold, primary evidence, guardrails and provisional decision. A first-look hold leaves the same trial running.
+5. The shared evaluator invokes `AnalyticsApi.decide()` and emits `abtest.experiment.decided` when the trial is final. The agent records that decision and its rationale. A final hold or demotion allows a different grounded attempt. A promotion closes that cycle. The store owns publication. When available, agent history includes the published version ID.
+
+The agent journal stores one file per store under `SHLOOP_STATE_DIR/agent/`. It restores tags, counts, proposals, recorded looks and lessons. It deduplicates replayed events. An outstanding trial waits for its final shared event after a restart. The agent never infers a terminal decision from an intermediate look or starts a replacement experiment on boot.
+
+## Winter demo regression
+
+With the bundled 89 messages and the model disabled, the tagger finds four groups at or above five distinct buyers.
+
+| Product | Topic | Customers |
+| --- | --- | ---: |
+| Thermal Crew Top | Unclear product description | 11 |
+| Head-to-Toe Winter Set | Misleading product name | 11 |
+| Thermal Duo | Requested component swap | 13 |
+| Thermal Long Johns | New bundle offer | 7 |
+
+Use `GET /api/agent/tags` for individual classifications and `GET /api/agent/history` for proposals, validation, recorded looks and final lessons. Run `npm run test -w server -- src/agent` to exercise this path against the shared services.

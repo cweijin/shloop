@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Inject, Param, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
 import type { Message } from '../contracts/index.js';
 import { AgentService } from './agent.service.js';
 
@@ -11,5 +11,8 @@ export class AgentController {
   }
   @Get('topics') topics() { return this.agent.topics(); }
   @Get('proposals') proposals() { return this.agent.proposals(); }
-  @Post('proposals/:id/approve') approve(@Param('id') id: string) { return this.agent.approve(id); }
+  @Get('history') history(@Query('productId') productId?: string, @Query('topic') topic?: string) {
+    return this.agent.history(productId, topic);
+  }
+  @Get('tags') tags() { return this.agent.tags(); }
 }
