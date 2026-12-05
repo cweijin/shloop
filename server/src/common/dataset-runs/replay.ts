@@ -6,7 +6,8 @@ export const datasets = ['winter_test', 'winter_train', 'winter', 'winter_demo',
 export type Dataset = typeof datasets[number];
 export type RunProgress = { phase: 'checking' | 'running' | 'complete' | 'failed'; processed: number; total: number; detail: string; hasResults?: boolean; shoppers?: import('./simulate.js').ShopperProgress };
 type HostedTag = TagResult & { by: string; model: string | null };
-type Models = { mode: string; decisions: { ok: boolean; model: string }; astra: { ok: boolean; model: string } };
+type Probe = { ok: boolean; model: string; errorClass?: string };
+type Models = { mode: string; decisions: Probe; astra: Probe };
 export type DatasetRequest = <T>(path: string, body?: unknown) => Promise<T>;
 
 export class RunError extends Error {}
@@ -19,6 +20,10 @@ export async function replayDataset(messages: Message[], request: DatasetRequest
   const ordered = messages.toSorted((a, b) => Date.parse(a.at) - Date.parse(b.at));
   publish({ phase: 'checking', processed: 0, total, detail: 'Checking OpenAI Decisions and Codex Astra…' });
   const models = await request<Models>('/system/models');
+  if (models.astra.errorClass === 'quota_exceeded' || models.decisions.errorClass === 'quota_exceeded') {
+    const engine = models.astra.errorClass === 'quota_exceeded' ? 'Codex Astra' : 'OpenAI Decisions';
+    throw new RunError(engine + ' quota exceeded. Check the OpenAI project’s billing and available credits before retrying.');
+  }
   if (models.mode !== 'required' || !models.decisions.ok || models.decisions.model !== decisionsModel ||
       !models.astra.ok || models.astra.model !== astraModel()) {
     throw new RunError('OpenAI preflight failed. Check the API key and access to Decisions and Codex Astra.');

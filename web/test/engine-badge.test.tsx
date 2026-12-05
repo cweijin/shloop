@@ -38,11 +38,11 @@ it('rechecks a failed preflight after a minute without repeating a failed probe 
   const engines = { mode: 'auto', stages: { tagging: {}, planning: {} }, fallbacks: 0, failures: 0 };
   let working = false;
   const fetch = vi.fn(async (url: string) => Response.json(url === '/api/agent/engines' ? engines :
-    { mode: 'auto', decisions: { ok: true }, astra: { ok: working } }));
+    { mode: 'auto', decisions: { ok: true }, astra: { ok: working, errorClass: working ? undefined : 'quota_exceeded' } }));
   vi.stubGlobal('fetch', fetch);
-  expect(await api.engineBadge()).toContain('Hosted engines unavailable');
+  expect(await api.engineBadge()).toContain('Codex Astra quota exceeded');
   working = true;
-  expect(await api.engineBadge()).toContain('Hosted engines unavailable');
+  expect(await api.engineBadge()).toContain('Codex Astra quota exceeded');
   vi.advanceTimersByTime(60000);
   expect(await api.engineBadge()).toContain('Waiting for hosted activity');
   expect(fetch.mock.calls.filter(([url]) => url === '/api/system/models')).toHaveLength(2);

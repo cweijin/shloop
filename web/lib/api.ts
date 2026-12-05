@@ -49,8 +49,8 @@ export const eventPageSize = 100;
 type Mode = 'off' | 'auto' | 'required';
 interface ModelHealth {
   mode: Mode;
-  decisions: { ok: boolean; model: string };
-  astra: { ok: boolean; model: string };
+  decisions: { ok: boolean; model: string; errorClass?: string };
+  astra: { ok: boolean; model: string; errorClass?: string };
 }
 interface AgentEngines {
   mode: Mode;
@@ -84,7 +84,9 @@ async function engineBadge() {
   const status: string[] = [];
   if (engines.stages.tagging.openai_decisions > 0) status.push('Tagged by OpenAI Decisions');
   if (engines.stages.planning.codex_astra > 0) status.push('Planned by Codex Astra');
-  if (!health || health.mode !== engines.mode || !health.decisions.ok || !health.astra.ok) status.push('Hosted engines unavailable');
+  if (health?.astra.errorClass === 'quota_exceeded') status.push('Codex Astra quota exceeded');
+  else if (health?.decisions.errorClass === 'quota_exceeded') status.push('OpenAI Decisions quota exceeded');
+  else if (!health || health.mode !== engines.mode || !health.decisions.ok || !health.astra.ok) status.push('Hosted engines unavailable');
   else if (!status.length) status.push('Waiting for hosted activity');
   status.push(engines.fallbacks + (engines.fallbacks === 1 ? ' fallback' : ' fallbacks'));
   if (engines.failures) {

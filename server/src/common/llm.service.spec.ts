@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CURRENT_TOPICS, TOPICS } from '../contracts/index.js';
 import { codexVersion, runCodexJson } from './codex-harness.js';
+import { EngineFailure } from './engine-runner.js';
 import { LlmService } from './llm.service.js';
 
 vi.mock('./codex-harness.js', () => ({ runCodexJson: vi.fn(), codexVersion: vi.fn() }));
@@ -233,6 +234,15 @@ it('keeps provider diagnostics sanitized and counts both failed transports in th
   expect(model.counters().decisions).toMatchObject({ calls: 2, successes: 0, retries: 1, failures: 2 });
   expect(fetcher).toHaveBeenCalledTimes(2);
   expect(JSON.stringify([diagnostics, model.counters()])).not.toMatch(/hosted-unit|private|Is it warm/);
+});
+
+it('reports exhausted Astra quota in preflight after a single attempt', async () => {
+  vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
+  const model = new LlmService();
+  fetcher.mockResolvedValueOnce(Response.json({ answers: [{ name: 'topic', type: 'choice', choice: 'none', confidence: 1 }] }));
+  codex.mockRejectedValue(new EngineFailure('quota_exceeded', 'Codex quota exceeded'));
+  expect(await model.preflight()).toMatchObject({ decisions: { ok: true }, astra: { ok: false, errorClass: 'quota_exceeded' } });
+  expect(model.counters().astra).toMatchObject({ calls: 1, retries: 0 });
 });
 
 it('runs both real-route preflight adapters and exposes the version and provider-reported token counts', async () => {

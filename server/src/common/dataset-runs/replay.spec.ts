@@ -5,13 +5,14 @@ import { astraModel, decisionsModel } from '../engine-config.js';
 import { replayDataset } from './replay.js';
 
 const messages: Message[] = JSON.parse(readFileSync(new URL('../../../../data/packs/winter_test/messages.json', import.meta.url), 'utf8'));
-function stubApi(options: { missingId?: string; preflight?: boolean; failures?: number } = {}) {
+function stubApi(options: { missingId?: string; preflight?: boolean; astraQuotaExceeded?: boolean; failures?: number } = {}) {
   const submitted: string[] = [];
   const request = async <T>(path: string, body?: unknown): Promise<T> => {
     let reply: unknown;
     switch (path) {
       case '/system/models':
-        reply = { mode: 'required', decisions: { ok: options.preflight ?? true, model: decisionsModel }, astra: { ok: true, model: astraModel() } };
+        reply = { mode: 'required', decisions: { ok: options.preflight ?? true, model: decisionsModel },
+          astra: { ok: !options.astraQuotaExceeded, model: astraModel(), errorClass: options.astraQuotaExceeded ? 'quota_exceeded' : undefined } };
         break;
       case '/agent/messages':
         submitted.push(...(body as Message[]).map(m => m.id)); reply = []; break;
@@ -51,6 +52,11 @@ describe('hosted dataset replay', () => {
   it('stops before sending buyer data when the hosted preflight fails', async () => {
     const { request, submitted } = stubApi({ preflight: false });
     await expect(replayDataset(messages, request, vi.fn())).rejects.toThrow('preflight failed');
+    expect(submitted).toEqual([]);
+  });
+  it('explains exhausted Astra quota before intake', async () => {
+    const { request, submitted } = stubApi({ astraQuotaExceeded: true });
+    await expect(replayDataset(messages, request, vi.fn())).rejects.toThrow('Codex Astra quota exceeded');
     expect(submitted).toEqual([]);
   });
 });

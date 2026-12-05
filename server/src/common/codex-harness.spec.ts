@@ -70,6 +70,7 @@ describe(runCodexJson.name, () => {
   it.each([
     ['turn.failed', '429 Too Many Requests', 'rate_limit'],
     ['turn.failed', 'insufficient_quota', 'quota_exceeded'],
+    ['turn.failed', 'Quota exceeded. Check your plan and billing details.', 'quota_exceeded'],
     ['stderr', '401 Unauthorized', 'authentication'],
     ['stderr', '503 Service Unavailable', 'unavailable'],
   ])('classifies %s %s without exposing raw diagnostics', async (source, diagnostic, errorClass) => {

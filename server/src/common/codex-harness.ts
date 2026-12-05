@@ -24,7 +24,7 @@ function exitFailure(stdout: Buffer, stderr: Buffer) {
   }
   // CLI diagnostics may contain prompts or credentials. Only these fixed messages leave the harness.
   const message = diagnostics.join('\n');
-  if (/insufficient_quota|billing_hard_limit_reached|exceeded your current quota/i.test(message)) return new EngineFailure('quota_exceeded', 'Codex quota exceeded');
+  if (/insufficient_quota|billing_hard_limit_reached|exceeded your current quota|quota exceeded/i.test(message)) return new EngineFailure('quota_exceeded', 'Codex quota exceeded');
   if (/invalid_api_key|incorrect api key|unauthorized|\b(?:401|403) (?:unauthorized|forbidden)\b/i.test(message)) return new EngineFailure('provider_error', 'Codex authentication failed', 'authentication');
   if (/rate[_ -]?limit|too many requests|\b429\b/i.test(message)) return new EngineFailure('rate_limited', 'Codex rate limited');
   if (/timed? ?out|\b408\b/i.test(message)) return new EngineFailure('timeout', 'Codex request timed out');
