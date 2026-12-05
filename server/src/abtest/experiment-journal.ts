@@ -59,7 +59,8 @@ export class ExperimentJournal {
     const { id, finishedAt } = test.experiment;
     this.tests.set(id, test);
     if (finishedAt) {
-      this.pending.add(id);
+      if (test.experiment.decision) this.pending.add(id);
+      else this.pending.delete(id);
       this.assignments.release(id);
     }
   }

@@ -46,7 +46,7 @@ export class AbtestService implements OnApplicationBootstrap {
         for (const look of experiment.evaluations ?? []) {
           this.bus.emit(EVENTS.experimentEvaluated, { experiment, ...look });
         }
-        if (experiment.finishedAt && this.canReplayDecision(test)) {
+        if (experiment.finishedAt && experiment.decision && this.canReplayDecision(test)) {
           this.deliverDecision(experiment);
         }
       }
@@ -148,9 +148,14 @@ export class AbtestService implements OnApplicationBootstrap {
   private invalidate(test: LiveTest, reason: string) {
     const experiment: Experiment = { ...test.experiment, status: 'held', finishedAt: new Date().toISOString(),
       decision: { outcome: 'hold', reasons: [reason] } };
-    this.journal.save({ ...test, experiment });
-    this.audiences.delete(experiment.id);
+    this.release(experiment.id, experiment);
     this.deliverDecision(experiment);
+  }
+
+  private release(id: string, terminalExperiment?: Experiment) {
+    const test = this.journal.tests.get(id)!;
+    this.journal.save({ ...test, experiment: terminalExperiment ?? test.experiment });
+    this.audiences.delete(id);
   }
 
   private startIfFree(test: LiveTest) {
@@ -191,8 +196,8 @@ export class AbtestService implements OnApplicationBootstrap {
       evaluations: [...(test.experiment.evaluations ?? []), look],
       status: final ? status[decision.outcome] : 'running',
       finishedAt: final ? new Date().toISOString() : null };
-    this.journal.save({ ...test, experiment });
-    if (final) this.audiences.delete(id);
+    if (final) this.release(id, experiment);
+    else this.journal.save({ ...test, experiment });
     this.bus.emit(EVENTS.experimentEvaluated, { experiment, ...look });
     if (final) {
       this.deliverDecision(experiment);

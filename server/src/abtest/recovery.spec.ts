@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { ExperimentJournal } from './experiment-journal.js';
 import { AppModule } from '../app.module.js';
 import { EventBusService } from '../common/event-bus.service.js';
 import { LlmService } from '../common/llm.service.js';
@@ -207,4 +208,23 @@ it.each(['running', 'promoted'] as const)('checks the actual tested page at boot
     expect(decisions).toHaveBeenCalledTimes(1);
     expect(decisions.mock.calls[0][0].decision.outcome).toBe('promote');
   }
+});
+
+it('restores a stopped model failure without holding assignments or replaying a verdict', async () => {
+  const first = await startTrial();
+  expect(await assign('previous_buyer', 'thermal_top')).toMatchObject({ experimentId: first.id });
+  await app.close();
+  const journal = new ExperimentJournal('kabus');
+  const test = journal.tests.get(first.id)!;
+  const failure = { status: 'model_failed', stage: 'page_judgment', errorClass: 'provider_error' };
+  const stopped = { ...test.experiment, status: 'held' as const, modelFailure: failure,
+    finishedAt: new Date().toISOString(), decision: null };
+  journal.save({ ...test, experiment: stopped });
+  expect(journal.pending.has(first.id)).toBe(false);
+  const decisions = vi.fn();
+  await boot(instance => { instance.get(EventEmitter2).on(EVENTS.experimentDecided, decisions); });
+  expect(await trial(first.id)).toMatchObject({ id: first.id, modelFailure: failure, decision: null, finishedAt: stopped.finishedAt });
+  expect((await history())[0].lesson).toBeUndefined();
+  expect(decisions).not.toHaveBeenCalled();
+  expect(await assign('previous_buyer', 'thermal_top')).toMatchObject({ experimentId: null });
 });
