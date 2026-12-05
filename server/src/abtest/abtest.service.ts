@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { randomBytes } from 'node:crypto';
+import { EXPERIMENT_BOOT, newExperimentBoot } from './experiment-boot.js';
 import { EventBusService } from '../common/event-bus.service.js';
 import { StoreApi, ShopEventStore, EVENTS, type DecisionRule, type EventPayloads, type Experiment,
   type Arm, type Proposal, type StoreView } from '../contracts/index.js';
@@ -21,13 +21,13 @@ export class AbtestService {
   private readonly tests = new Map<string, LiveTest>();
   private readonly audiences = new Map<string, Set<string>>();
   private readonly assignments = new Assignments();
-  private readonly boot = randomBytes(3).toString('hex');
   private sequence = 0;
 
   constructor(@Inject(StoreApi) private readonly store: StoreApi,
     @Inject(EvaluationService) private readonly evaluation: EvaluationService,
     @Inject(ShopEventStore) private readonly events: ShopEventStore,
-    @Inject(EventBusService) private readonly bus: EventBusService) {}
+    @Inject(EventBusService) private readonly bus: EventBusService,
+    @Inject(EXPERIMENT_BOOT) private readonly boot: string = newExperimentBoot()) {}
 
   @OnEvent(EVENTS.proposalValidated)
   onProposal({ proposal }: EventPayloads[typeof EVENTS.proposalValidated]) {
@@ -65,7 +65,7 @@ export class AbtestService {
     const B = this.store.preview(test.experiment.proposal.patches);
     test.views = { A, B };
     test.experiment.controlVersionId = A.versionId;
-    this.audiences.set(test.experiment.id, audience(test.targets, B));
+    this.audiences.set(test.experiment.id, audience(test.targets, A, B));
   }
 
   @OnEvent(EVENTS.versionCreated)
@@ -98,7 +98,8 @@ export class AbtestService {
       const test = this.tests.get(id);
       if (test?.experiment.status !== 'running') continue;
       try {
-        this.evaluation.check(test.experiment, this.events.list({ experimentId: id }), test.targets, test.rule);
+        const events = this.events.list({ experimentId: id });
+        this.evaluation.check(test.experiment, events, test.targets, test.rule, this.audiences.get(id)!);
         if (test.experiment.finishedAt) {
           this.assignments.release(id);
           this.audiences.delete(id);

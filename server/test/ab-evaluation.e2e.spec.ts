@@ -124,6 +124,37 @@ it('retries the original look after an evaluation error, then waits for both arm
   expect((await result(id)).status).toBe('held');
 });
 
+it('retries a failed look on a fully skipped simulator replay without recording another question or sale', async () => {
+  const { id } = await start();
+  vi.spyOn(Logger, 'error').mockImplementation(() => {});
+  const compare = vi.spyOn(app.get(AnalyticsApi), 'compare').mockImplementationOnce(() => { throw new Error('temporary'); });
+  const traffic = (['A', 'B'] as const).flatMap(arm =>
+    Array.from({ length: 4 }, (_, i) => event(id, arm, arm + i, 'buy', 10)));
+  traffic.unshift({ ...event(id, 'A', 'A0', 'ask'), text: 'Which size?' });
+  const post = (rows: ShopEventInput[]) => api().post('/api/tracking/events?oncePerSession=true').send(rows).expect(200);
+  const stored = () => api().get('/api/experiments/' + id + '/events').expect(200);
+  const first = await post(traffic);
+  expect(first.body.accepted).toHaveLength(9);
+  expect(await result(id)).toMatchObject({ finished: { A: 4, B: 4 }, evaluations: [] });
+  const original = (await stored()).body;
+
+  // Assignment may have changed by the time the client retries these sessions.
+  const replay = await post(traffic.map(e => ({ ...e, experimentId: null, arm: null })));
+  expect(replay.body).toEqual({ accepted: [], rejected: [], skipped: traffic.length });
+  expect(compare).toHaveBeenCalledTimes(2);
+  expect(compare.mock.calls[1]).toEqual(compare.mock.calls[0]);
+  expect(await result(id)).toMatchObject({ evaluations: [{ look: 1, comparison: {
+    a: { sessions: 4, askers: 1, revenue: 40 }, b: { sessions: 4, askers: 0, revenue: 40 },
+  } }] });
+  await post(traffic);
+  expect(compare).toHaveBeenCalledTimes(2);
+  expect((await stored()).body).toEqual(original);
+  const log: LoggedEvent[] = (await api().get('/api/events')).body;
+  expect(log.filter(e => e.name === EVENTS.questionAsked)).toHaveLength(1);
+  expect(log.filter(e => e.name === EVENTS.experimentEvaluated)).toHaveLength(1);
+  expect(log.filter(e => e.name === EVENTS.eventsAppended).at(-1)?.payload).toEqual({ count: 0, experimentIds: [id] });
+});
+
 it('counts purchases once when a terminal batch is replayed before the other arm finishes', async () => {
   vi.stubEnv('SHLOOP_BUYERS_PER_ARM', '20');
   const { id } = await start();
