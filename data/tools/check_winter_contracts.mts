@@ -6,7 +6,7 @@ import ts from 'typescript';
 import { PackService } from '../../server/src/common/pack.service.js';
 
 const selected = process.argv[2] ?? 'winter_demo';
-assert.ok(['winter_demo', 'winter_expanded'].includes(selected), 'Unknown demo pack');
+assert.match(selected, /^winter(?:_[a-z0-9]+)?$/);
 process.env.SHLOOP_PACK = selected;
 const pack = new PackService().load();
 const data = resolve(import.meta.dirname, '..');

@@ -1,0 +1,3714 @@
+[
+  {
+    "id": "winter_test_message_001_01",
+    "enquiryId": "winter_test_enquiry_001",
+    "customerId": "winter_test_buyer_0001",
+    "productId": "head_to_toe",
+    "text": "nama tulis head to toe, tapi saya tak jumpa jaket dalam list?",
+    "at": "2026-10-31T23:04:59Z"
+  },
+  {
+    "id": "winter_test_message_002_01",
+    "enquiryId": "winter_test_enquiry_002",
+    "customerId": "winter_test_buyer_0002",
+    "productId": "knit_beanie",
+    "text": "Payment for Knit Beanie is ready. Which day counts as day one of shipping to Ipoh?",
+    "at": "2026-11-01T02:31:56Z"
+  },
+  {
+    "id": "winter_test_message_003_01",
+    "enquiryId": "winter_test_enquiry_003",
+    "customerId": "winter_test_buyer_0003",
+    "productId": "knee_socks",
+    "text": "price check for a single knee socks please",
+    "at": "2026-11-01T02:35:21Z"
+  },
+  {
+    "id": "winter_test_message_004_01",
+    "enquiryId": "winter_test_enquiry_004",
+    "customerId": "winter_test_buyer_0004",
+    "productId": "thermal_top",
+    "text": "Photo looks quite thick on my screen. Base layer thickness in person?",
+    "at": "2026-11-01T03:13:57Z"
+  },
+  {
+    "id": "winter_test_message_005_01",
+    "enquiryId": "winter_test_enquiry_005",
+    "customerId": "winter_test_buyer_0001",
+    "productId": "hand_warmers",
+    "text": "hand warmer tu semua sekali satu plastik ke?",
+    "at": "2026-11-01T03:23:00Z"
+  },
+  {
+    "id": "winter_test_message_006_01",
+    "enquiryId": "winter_test_enquiry_006",
+    "customerId": "winter_test_buyer_0006",
+    "productId": "head_to_toe",
+    "text": "does head to toe mean I can leave my jacket at home?",
+    "at": "2026-11-01T03:53:14Z"
+  },
+  {
+    "id": "winter_test_message_007_01",
+    "enquiryId": "winter_test_enquiry_007",
+    "customerId": "winter_test_buyer_0007",
+    "productId": "thermal_top",
+    "text": "ni sesuai utk jalan banyak je ke? malam diam kat luar mcm mana",
+    "at": "2026-11-01T04:01:59Z"
+  },
+  {
+    "id": "winter_test_message_008_01",
+    "enquiryId": "winter_test_enquiry_008",
+    "customerId": "winter_test_buyer_0008",
+    "productId": "thermal_long_johns",
+    "text": "Our group for Salzburg wants a single deal covering the thermal bottoms and two pairs of crew socks. Is there one?",
+    "at": "2026-11-01T05:07:33Z"
+  },
+  {
+    "id": "winter_test_message_008_02",
+    "enquiryId": "winter_test_enquiry_008",
+    "customerId": "winter_test_buyer_0008",
+    "productId": "thermal_long_johns",
+    "text": "does that total include both sock pairs?",
+    "at": "2026-11-01T05:09:42Z"
+  },
+  {
+    "id": "winter_test_message_008_03",
+    "enquiryId": "winter_test_enquiry_008",
+    "customerId": "winter_test_buyer_0008",
+    "productId": "thermal_long_johns",
+    "text": "right, I'll sort it out with my sister. thank you",
+    "at": "2026-11-01T05:26:09Z"
+  },
+  {
+    "id": "winter_test_message_009_01",
+    "enquiryId": "winter_test_enquiry_009",
+    "customerId": "winter_test_buyer_0009",
+    "productId": "neck_warmer",
+    "text": "what fabric is the neck warmer made of?",
+    "at": "2026-11-01T08:25:02Z"
+  },
+  {
+    "id": "winter_test_message_010_01",
+    "enquiryId": "winter_test_enquiry_010",
+    "customerId": "winter_test_buyer_0010",
+    "productId": "head_to_toe",
+    "text": "partner thinks this set covers the coat. can you settle this?",
+    "at": "2026-11-01T09:32:29Z"
+  },
+  {
+    "id": "winter_test_message_011_01",
+    "enquiryId": "winter_test_enquiry_011",
+    "customerId": "winter_test_buyer_0011",
+    "productId": "hand_warmers",
+    "text": "dlm kotak ada brp pasang heat pack ya",
+    "at": "2026-11-01T10:20:27Z"
+  },
+  {
+    "id": "winter_test_message_012_01",
+    "enquiryId": "winter_test_enquiry_012",
+    "customerId": "winter_test_buyer_0012",
+    "productId": "thermal_turtleneck",
+    "text": "My sister sent me this listing. price check for a single turtleneck please",
+    "at": "2026-11-01T10:40:32Z"
+  },
+  {
+    "id": "winter_test_message_013_01",
+    "enquiryId": "winter_test_enquiry_013",
+    "customerId": "winter_test_buyer_0013",
+    "productId": "thermal_top",
+    "text": "camne nak basuh thermal crew ya",
+    "at": "2026-11-01T10:40:49Z"
+  },
+  {
+    "id": "winter_test_message_014_01",
+    "enquiryId": "winter_test_enquiry_014",
+    "customerId": "winter_test_buyer_0014",
+    "productId": "thermal_top",
+    "text": "my coat's lined. what does this crew shirt add underneath?",
+    "at": "2026-11-01T10:49:05Z"
+  },
+  {
+    "id": "winter_test_message_014_02",
+    "enquiryId": "winter_test_enquiry_014",
+    "customerId": "winter_test_buyer_0014",
+    "productId": "thermal_top",
+    "text": "so the thicker piece would go on top of this one?",
+    "at": "2026-11-01T10:55:30Z"
+  },
+  {
+    "id": "winter_test_message_015_01",
+    "enquiryId": "winter_test_enquiry_015",
+    "customerId": "winter_test_buyer_0015",
+    "productId": "touchscreen_gloves",
+    "text": "Saya tengah survey dulu. glove tu touch kat telunjuk atau jari semua?",
+    "at": "2026-11-01T12:11:27Z"
+  },
+  {
+    "id": "winter_test_message_016_01",
+    "enquiryId": "winter_test_enquiry_016",
+    "customerId": "winter_test_buyer_0016",
+    "productId": "fleece_jacket",
+    "text": "Tengah pilih nak pos atau ambil sendiri. Saya kira hari sampai Fleece Jacket untuk Kuching. Tarikh pos yang jadi permulaan kiraan?",
+    "at": "2026-11-01T12:55:37Z"
+  },
+  {
+    "id": "winter_test_message_016_02",
+    "enquiryId": "winter_test_enquiry_016",
+    "customerId": "winter_test_buyer_0016",
+    "productId": "fleece_jacket",
+    "text": "maknanya hari saya bayar belum mula kira lah?",
+    "at": "2026-11-01T12:57:48Z"
+  },
+  {
+    "id": "winter_test_message_017_01",
+    "enquiryId": "winter_test_enquiry_017",
+    "customerId": "winter_test_buyer_0017",
+    "productId": "head_to_toe",
+    "text": "can you list which bits are actually in the head to toe box?",
+    "at": "2026-11-01T13:06:03Z"
+  },
+  {
+    "id": "winter_test_message_018_01",
+    "enquiryId": "winter_test_enquiry_018",
+    "customerId": "winter_test_buyer_0018",
+    "productId": "knit_beanie",
+    "text": "Which code do I give my sister for the beanie?",
+    "at": "2026-11-01T13:09:15Z"
+  },
+  {
+    "id": "winter_test_message_019_01",
+    "enquiryId": "winter_test_enquiry_019",
+    "customerId": "winter_test_buyer_0019",
+    "productId": "down_jacket",
+    "text": "beg kecil utk simpan down jacket ada sekali tak?",
+    "at": "2026-11-02T00:45:45Z"
+  },
+  {
+    "id": "winter_test_message_020_01",
+    "enquiryId": "winter_test_enquiry_020",
+    "customerId": "winter_test_buyer_0020",
+    "productId": "head_to_toe",
+    "text": "saya dah ada coat. kalau ambil set lengkap ni nanti dua ke?",
+    "at": "2026-11-02T03:10:03Z"
+  },
+  {
+    "id": "winter_test_message_020_02",
+    "enquiryId": "winter_test_enquiry_020",
+    "customerId": "winter_test_buyer_0020",
+    "productId": "head_to_toe",
+    "text": "sarung tangan pun ada skali ya dalam tu?",
+    "at": "2026-11-02T03:21:51Z"
+  },
+  {
+    "id": "winter_test_message_021_01",
+    "enquiryId": "winter_test_enquiry_021",
+    "customerId": "winter_test_buyer_0021",
+    "productId": "thermal_top",
+    "text": "Kawan kata baju crew ni untuk aktiviti. Kalau ke Furano, macam mana nak lapiskan dia?",
+    "at": "2026-11-02T03:53:54Z"
+  },
+  {
+    "id": "winter_test_message_022_01",
+    "enquiryId": "winter_test_enquiry_022",
+    "customerId": "winter_test_buyer_0022",
+    "productId": "head_to_toe",
+    "text": "We're splitting the bill for Tromsø. What figure goes against 3 of Head-to-Toe Winter Set at shelf price?",
+    "at": "2026-11-02T04:48:53Z"
+  },
+  {
+    "id": "winter_test_message_023_01",
+    "enquiryId": "winter_test_enquiry_023",
+    "customerId": "winter_test_buyer_0023",
+    "productId": "thermal_top",
+    "text": "Beg saya kecik je. nipis mcm baju dalam tak yang crew ni? risau sejuk",
+    "at": "2026-11-02T05:07:34Z"
+  },
+  {
+    "id": "winter_test_message_024_01",
+    "enquiryId": "winter_test_enquiry_024",
+    "customerId": "winter_test_buyer_0024",
+    "productId": "thermal_top",
+    "text": "kalau pakai crew ni saja masa dingin sesuai tak",
+    "at": "2026-11-02T05:14:29Z"
+  },
+  {
+    "id": "winter_test_message_024_02",
+    "enquiryId": "winter_test_enquiry_024",
+    "customerId": "winter_test_buyer_0024",
+    "productId": "thermal_top",
+    "text": "yang ni ringan, fleece baru lapisan tengah betul?",
+    "at": "2026-11-02T05:14:57Z"
+  },
+  {
+    "id": "winter_test_message_025_01",
+    "enquiryId": "winter_test_enquiry_025",
+    "customerId": "winter_test_buyer_0016",
+    "productId": "touchscreen_gloves",
+    "text": "Nak order untuk dua orang. boleh kak guna ibu jari kat skrin dgn glove ni?",
+    "at": "2026-11-02T10:47:53Z"
+  },
+  {
+    "id": "winter_test_message_026_01",
+    "enquiryId": "winter_test_enquiry_026",
+    "customerId": "winter_test_buyer_0026",
+    "productId": "fleece_jacket",
+    "text": "can this fleece jacket go through a cold wash?",
+    "at": "2026-11-02T11:30:16Z"
+  },
+  {
+    "id": "winter_test_message_027_01",
+    "enquiryId": "winter_test_enquiry_027",
+    "customerId": "winter_test_buyer_0027",
+    "productId": null,
+    "text": "Saya tengah cari gogal ski untuk Morioka, tapi tak nampak dalam senarai. Kedai jual?",
+    "at": "2026-11-02T13:04:53Z"
+  },
+  {
+    "id": "winter_test_message_028_01",
+    "enquiryId": "winter_test_enquiry_028",
+    "customerId": "winter_test_buyer_0020",
+    "productId": "thermal_long_johns",
+    "text": "kalau letak satu long johns dan dua pasang stoking crew dalam order, ada harga pakej?",
+    "at": "2026-11-02T13:10:02Z"
+  },
+  {
+    "id": "winter_test_message_029_01",
+    "enquiryId": "winter_test_enquiry_029",
+    "customerId": "winter_test_buyer_0029",
+    "productId": "touchscreen_gloves",
+    "text": "jari mana boleh guna skrin kalau pakai glove ni?",
+    "at": "2026-11-02T13:35:14Z"
+  },
+  {
+    "id": "winter_test_message_030_01",
+    "enquiryId": "winter_test_enquiry_030",
+    "customerId": "winter_test_buyer_0030",
+    "productId": "hand_warmers",
+    "text": "hand warmers tu boleh buka sepasang dulu ke?",
+    "at": "2026-11-02T13:36:12Z"
+  },
+  {
+    "id": "winter_test_message_031_01",
+    "enquiryId": "winter_test_enquiry_031",
+    "customerId": "winter_test_buyer_0031",
+    "productId": null,
+    "text": "could I get snow boots here too, in the same order?",
+    "at": "2026-11-03T00:12:17Z"
+  },
+  {
+    "id": "winter_test_message_032_01",
+    "enquiryId": "winter_test_enquiry_032",
+    "customerId": "winter_test_buyer_0032",
+    "productId": "head_to_toe",
+    "text": "The set saves me buying a coat too, right?",
+    "at": "2026-11-03T01:26:50Z"
+  },
+  {
+    "id": "winter_test_message_033_01",
+    "enquiryId": "winter_test_enquiry_033",
+    "customerId": "winter_test_buyer_0033",
+    "productId": "long_thermal_top",
+    "text": "Nak bagi sebagai hadiah. bahagian lengan model long top tu longgar?",
+    "at": "2026-11-03T03:58:02Z"
+  },
+  {
+    "id": "winter_test_message_034_01",
+    "enquiryId": "winter_test_enquiry_034",
+    "customerId": "winter_test_buyer_0015",
+    "productId": "long_thermal_top",
+    "text": "bahagian lengan model long top tu longgar?",
+    "at": "2026-11-03T04:07:07Z"
+  },
+  {
+    "id": "winter_test_message_035_01",
+    "enquiryId": "winter_test_enquiry_035",
+    "customerId": "winter_test_buyer_0035",
+    "productId": "thermal_top",
+    "text": "inner crew tu jenis ringan? saya cari yg boleh pakai bawah fleece",
+    "at": "2026-11-03T05:26:56Z"
+  },
+  {
+    "id": "winter_test_message_035_02",
+    "enquiryId": "winter_test_enquiry_035",
+    "customerId": "winter_test_buyer_0035",
+    "productId": "thermal_top",
+    "text": "haa baru faham, terima kasih banyak",
+    "at": "2026-11-03T05:33:56Z"
+  },
+  {
+    "id": "winter_test_message_036_01",
+    "enquiryId": "winter_test_enquiry_036",
+    "customerId": "winter_test_buyer_0036",
+    "productId": "ankle_socks",
+    "text": "is one packet of ankle socks enough for two people?",
+    "at": "2026-11-03T06:12:44Z"
+  },
+  {
+    "id": "winter_test_message_037_01",
+    "enquiryId": "winter_test_enquiry_037",
+    "customerId": "winter_test_buyer_0037",
+    "productId": "long_thermal_top",
+    "text": "panjang baju long thermal ni sampai mana",
+    "at": "2026-11-03T09:18:56Z"
+  },
+  {
+    "id": "winter_test_message_037_02",
+    "enquiryId": "winter_test_enquiry_037",
+    "customerId": "winter_test_buyer_0037",
+    "productId": "long_thermal_top",
+    "text": "nanti senang cari semula. boleh bagi SKU dia?",
+    "at": "2026-11-03T09:34:21Z"
+  },
+  {
+    "id": "winter_test_message_037_03",
+    "enquiryId": "winter_test_enquiry_037",
+    "customerId": "winter_test_buyer_0037",
+    "productId": "long_thermal_top",
+    "text": "ok jelas, tq tolong semak tadi",
+    "at": "2026-11-03T09:36:16Z"
+  },
+  {
+    "id": "winter_test_message_038_01",
+    "enquiryId": "winter_test_enquiry_038",
+    "customerId": "winter_test_buyer_0029",
+    "productId": "layer_duo",
+    "text": "parcel ke Muar tu ikut hari kalendar ke hari bekerja",
+    "at": "2026-11-03T09:47:31Z"
+  },
+  {
+    "id": "winter_test_message_039_01",
+    "enquiryId": "winter_test_enquiry_039",
+    "customerId": "winter_test_buyer_0039",
+    "productId": "thermal_top",
+    "text": "could I wait for the train in just this crew neck?",
+    "at": "2026-11-03T10:30:21Z"
+  },
+  {
+    "id": "winter_test_message_040_01",
+    "enquiryId": "winter_test_enquiry_040",
+    "customerId": "winter_test_buyer_0031",
+    "productId": "ankle_socks",
+    "text": "Looking at this as a gift. is the listed price for one pair of ankle socks?",
+    "at": "2026-11-03T10:41:30Z"
+  },
+  {
+    "id": "winter_test_message_041_01",
+    "enquiryId": "winter_test_enquiry_041",
+    "customerId": "winter_test_buyer_0041",
+    "productId": "head_to_toe",
+    "text": "can you list which bits are actually in the head to toe box?",
+    "at": "2026-11-03T10:50:34Z"
+  },
+  {
+    "id": "winter_test_message_042_01",
+    "enquiryId": "winter_test_enquiry_042",
+    "customerId": "winter_test_buyer_0002",
+    "productId": "thermal_turtleneck",
+    "text": "Looking at this as a gift. Does the turtleneck have that brushed lining?",
+    "at": "2026-11-03T11:22:31Z"
+  },
+  {
+    "id": "winter_test_message_043_01",
+    "enquiryId": "winter_test_enquiry_043",
+    "customerId": "winter_test_buyer_0043",
+    "productId": "thermal_top",
+    "text": "yang crew ni lepas basuh boleh masuk dryer ke",
+    "at": "2026-11-03T11:52:31Z"
+  },
+  {
+    "id": "winter_test_message_044_01",
+    "enquiryId": "winter_test_enquiry_044",
+    "customerId": "winter_test_buyer_0044",
+    "productId": "down_jacket",
+    "text": "lepas lipat jaket down boleh simpan dalam pouch dia?",
+    "at": "2026-11-03T12:22:42Z"
+  },
+  {
+    "id": "winter_test_message_046_01",
+    "enquiryId": "winter_test_enquiry_046",
+    "customerId": "winter_test_buyer_0046",
+    "productId": "thermal_turtleneck",
+    "text": "Tengah pilih nak pos atau ambil sendiri. Kalau bungkusan Thermal Turtleneck dah keluar dari kedai, berapa lama biasanya nak sampai Miri?",
+    "at": "2026-11-03T13:17:34Z"
+  },
+  {
+    "id": "winter_test_message_045_01",
+    "enquiryId": "winter_test_enquiry_045",
+    "customerId": "winter_test_buyer_0045",
+    "productId": "thermal_long_johns",
+    "text": "I can find the long johns and crew socks separately. For Harbin, do you offer one bottom and two pairs together?",
+    "at": "2026-11-03T13:17:43Z"
+  },
+  {
+    "id": "winter_test_message_047_01",
+    "enquiryId": "winter_test_enquiry_047",
+    "customerId": "winter_test_buyer_0047",
+    "productId": "thermal_top",
+    "text": "I'm trying to pack light. is this a warm jumper or the shirt I'd wear under one?",
+    "at": "2026-11-03T23:53:26Z"
+  },
+  {
+    "id": "winter_test_message_048_01",
+    "enquiryId": "winter_test_enquiry_048",
+    "customerId": "winter_test_buyer_0048",
+    "productId": "thermal_top",
+    "text": "Kawan kata baju crew ni untuk aktiviti. Kalau ke Bergen, macam mana nak lapiskan dia?",
+    "at": "2026-11-04T00:53:51Z"
+  },
+  {
+    "id": "winter_test_message_049_01",
+    "enquiryId": "winter_test_enquiry_049",
+    "customerId": "winter_test_buyer_0049",
+    "productId": "knit_beanie",
+    "text": "Looking at this as a gift. there isn't a size chart for the beanie. does it stretch?",
+    "at": "2026-11-04T03:44:41Z"
+  },
+  {
+    "id": "winter_test_message_050_01",
+    "enquiryId": "winter_test_enquiry_050",
+    "customerId": "winter_test_buyer_0050",
+    "productId": "thermal_top",
+    "text": "Hard to judge thickness online. Is this crew a light thermal?",
+    "at": "2026-11-04T04:52:36Z"
+  },
+  {
+    "id": "winter_test_message_051_01",
+    "enquiryId": "winter_test_enquiry_051",
+    "customerId": "winter_test_buyer_0051",
+    "productId": "neck_warmer",
+    "text": "I'm putting together a group order. what fabric is the neck warmer made of?",
+    "at": "2026-11-04T04:53:30Z"
+  },
+  {
+    "id": "winter_test_message_052_01",
+    "enquiryId": "winter_test_enquiry_052",
+    "customerId": "winter_test_buyer_0052",
+    "productId": "thermal_turtleneck",
+    "text": "is the turtleneck lined on the skin side?",
+    "at": "2026-11-04T06:26:01Z"
+  },
+  {
+    "id": "winter_test_message_053_01",
+    "enquiryId": "winter_test_enquiry_053",
+    "customerId": "winter_test_buyer_0053",
+    "productId": "thermal_top",
+    "text": "Ni untuk order ramai-ramai. camne nak basuh thermal crew ya",
+    "at": "2026-11-04T07:56:32Z"
+  },
+  {
+    "id": "winter_test_message_054_01",
+    "enquiryId": "winter_test_enquiry_054",
+    "customerId": "winter_test_buyer_0054",
+    "productId": "touchscreen_gloves",
+    "text": "Nak order untuk dua orang. nak tekan phone, jari mana boleh guna?",
+    "at": "2026-11-04T08:13:53Z"
+  },
+  {
+    "id": "winter_test_message_055_01",
+    "enquiryId": "winter_test_enquiry_055",
+    "customerId": "winter_test_buyer_0055",
+    "productId": "thermal_duo",
+    "text": "We're the same size. I want the darker blue for one top. Can't find it under size.",
+    "at": "2026-11-04T08:15:30Z"
+  },
+  {
+    "id": "winter_test_message_055_02",
+    "enquiryId": "winter_test_enquiry_055",
+    "customerId": "winter_test_buyer_0055",
+    "productId": "thermal_duo",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-04T08:17:22Z"
+  },
+  {
+    "id": "winter_test_message_056_01",
+    "enquiryId": "winter_test_enquiry_056",
+    "customerId": "winter_test_buyer_0056",
+    "productId": "touchscreen_gloves",
+    "text": "boleh kak guna ibu jari kat skrin dgn glove ni?",
+    "at": "2026-11-04T08:46:51Z"
+  },
+  {
+    "id": "winter_test_message_057_01",
+    "enquiryId": "winter_test_enquiry_057",
+    "customerId": "winter_test_buyer_0012",
+    "productId": "head_to_toe",
+    "text": "is outerwear part of the head-to-toe package?",
+    "at": "2026-11-04T08:59:44Z"
+  },
+  {
+    "id": "winter_test_message_058_01",
+    "enquiryId": "winter_test_enquiry_058",
+    "customerId": "winter_test_buyer_0058",
+    "productId": "fleece_jacket",
+    "text": "is a cold machine cycle ok for the fleece?",
+    "at": "2026-11-04T09:35:21Z"
+  },
+  {
+    "id": "winter_test_message_059_01",
+    "enquiryId": "winter_test_enquiry_059",
+    "customerId": "winter_test_buyer_0026",
+    "productId": "fleece_jacket",
+    "text": "how do you wash the fleece without damaging it?",
+    "at": "2026-11-04T09:56:19Z"
+  },
+  {
+    "id": "winter_test_message_060_01",
+    "enquiryId": "winter_test_enquiry_060",
+    "customerId": "winter_test_buyer_0060",
+    "productId": "fleece_jacket",
+    "text": "what wash setting for the fleece jacket?",
+    "at": "2026-11-04T10:31:10Z"
+  },
+  {
+    "id": "winter_test_message_060_02",
+    "enquiryId": "winter_test_enquiry_060",
+    "customerId": "winter_test_buyer_0060",
+    "productId": "fleece_jacket",
+    "text": "and if I write it down, how much for just one?",
+    "at": "2026-11-04T10:33:21Z"
+  },
+  {
+    "id": "winter_test_message_061_01",
+    "enquiryId": "winter_test_enquiry_061",
+    "customerId": "winter_test_buyer_0061",
+    "productId": "legs_warm_set",
+    "text": "Tengah pilih nak pos atau ambil sendiri. parcel ke Sibu tu ikut hari kalendar ke hari bekerja",
+    "at": "2026-11-04T10:51:46Z"
+  },
+  {
+    "id": "winter_test_message_062_01",
+    "enquiryId": "winter_test_enquiry_062",
+    "customerId": "winter_test_buyer_0062",
+    "productId": "head_to_toe",
+    "text": "I've got gloves and a hat already. What else is in that winter box?",
+    "at": "2026-11-04T11:32:02Z"
+  },
+  {
+    "id": "winter_test_message_063_01",
+    "enquiryId": "winter_test_enquiry_063",
+    "customerId": "winter_test_buyer_0063",
+    "productId": "thermal_top",
+    "text": "which layer would you use the crew neck for?",
+    "at": "2026-11-04T11:47:13Z"
+  },
+  {
+    "id": "winter_test_message_064_01",
+    "enquiryId": "winter_test_enquiry_064",
+    "customerId": "winter_test_buyer_0033",
+    "productId": "head_to_toe",
+    "text": "saya dah ada coat. kalau ambil set lengkap ni nanti dua ke?",
+    "at": "2026-11-04T12:29:47Z"
+  },
+  {
+    "id": "winter_test_message_065_01",
+    "enquiryId": "winter_test_enquiry_065",
+    "customerId": "winter_test_buyer_0041",
+    "productId": "thermal_turtleneck",
+    "text": "price check for a single turtleneck please",
+    "at": "2026-11-04T12:59:44Z"
+  },
+  {
+    "id": "winter_test_message_066_01",
+    "enquiryId": "winter_test_enquiry_066",
+    "customerId": "winter_test_buyer_0066",
+    "productId": "knit_beanie",
+    "text": "I'm comparing a couple of options. is the hat just one adult size then?",
+    "at": "2026-11-04T13:07:18Z"
+  },
+  {
+    "id": "winter_test_message_067_01",
+    "enquiryId": "winter_test_enquiry_067",
+    "customerId": "winter_test_buyer_0067",
+    "productId": "neck_warmer",
+    "text": "which fleece is used for the neck warmer?",
+    "at": "2026-11-04T13:09:51Z"
+  },
+  {
+    "id": "winter_test_message_068_01",
+    "enquiryId": "winter_test_enquiry_068",
+    "customerId": "winter_test_buyer_0068",
+    "productId": "knee_socks",
+    "text": "jenis knee high ni tinggi mana?",
+    "at": "2026-11-05T04:18:14Z"
+  },
+  {
+    "id": "winter_test_message_069_01",
+    "enquiryId": "winter_test_enquiry_069",
+    "customerId": "winter_test_buyer_0069",
+    "productId": "down_jacket",
+    "text": "kena beli kantung down jacket asing ke",
+    "at": "2026-11-05T04:46:10Z"
+  },
+  {
+    "id": "winter_test_message_070_01",
+    "enquiryId": "winter_test_enquiry_070",
+    "customerId": "winter_test_buyer_0070",
+    "productId": "head_to_toe",
+    "text": "Tengok nama Head-to-Toe macam dah lengkap. Dalam kotak untuk Sapporo tu termasuk kot?",
+    "at": "2026-11-05T04:50:29Z"
+  },
+  {
+    "id": "winter_test_message_071_01",
+    "enquiryId": "winter_test_enquiry_071",
+    "customerId": "winter_test_buyer_0071",
+    "productId": "thermal_duo",
+    "text": "yang pertama kekal charcoal, nombor dua sy nak navy boleh kan",
+    "at": "2026-11-05T05:01:01Z"
+  },
+  {
+    "id": "winter_test_message_072_01",
+    "enquiryId": "winter_test_enquiry_072",
+    "customerId": "winter_test_buyer_0072",
+    "productId": "long_thermal_top",
+    "text": "top yang labuh tu lengan potongannya kecil tak?",
+    "at": "2026-11-05T05:16:16Z"
+  },
+  {
+    "id": "winter_test_message_073_01",
+    "enquiryId": "winter_test_enquiry_073",
+    "customerId": "winter_test_buyer_0011",
+    "productId": "thermal_top",
+    "text": "Nak bagi sebagai hadiah. camne nak basuh thermal crew ya",
+    "at": "2026-11-05T05:19:27Z"
+  },
+  {
+    "id": "winter_test_message_074_01",
+    "enquiryId": "winter_test_enquiry_074",
+    "customerId": "winter_test_buyer_0074",
+    "productId": null,
+    "text": "Saya tengah cari tapak cengkaman ais untuk Sendai, tapi tak nampak dalam senarai. Kedai jual?",
+    "at": "2026-11-05T05:42:27Z"
+  },
+  {
+    "id": "winter_test_message_075_01",
+    "enquiryId": "winter_test_enquiry_075",
+    "customerId": "winter_test_buyer_0075",
+    "productId": "head_to_toe",
+    "text": "kot luar tu masuk sekali dlm pakej head to toe tak",
+    "at": "2026-11-05T09:01:44Z"
+  },
+  {
+    "id": "winter_test_message_075_02",
+    "enquiryId": "winter_test_enquiry_075",
+    "customerId": "winter_test_buyer_0075",
+    "productId": "head_to_toe",
+    "text": "baik kak nanti sy decide dulu",
+    "at": "2026-11-05T09:06:50Z"
+  },
+  {
+    "id": "winter_test_message_076_01",
+    "enquiryId": "winter_test_enquiry_076",
+    "customerId": "winter_test_buyer_0076",
+    "productId": "fleece_jacket",
+    "text": "Trying to choose between shipping and pickup. After the parcel with Fleece Jacket leaves the shop, what delivery window applies to Kuantan?",
+    "at": "2026-11-05T10:44:00Z"
+  },
+  {
+    "id": "winter_test_message_077_01",
+    "enquiryId": "winter_test_enquiry_077",
+    "customerId": "winter_test_buyer_0077",
+    "productId": "head_to_toe",
+    "text": "yg RM199 tu set sampai baju luar sekali ke?",
+    "at": "2026-11-05T11:02:41Z"
+  },
+  {
+    "id": "winter_test_message_078_01",
+    "enquiryId": "winter_test_enquiry_078",
+    "customerId": "winter_test_buyer_0078",
+    "productId": "thermal_long_johns",
+    "text": "Saya tengah kira bajet. long johns ngan dua pair crew socks kalau belikan set lebih murah ke?",
+    "at": "2026-11-05T12:51:03Z"
+  },
+  {
+    "id": "winter_test_message_078_02",
+    "enquiryId": "winter_test_enquiry_078",
+    "customerId": "winter_test_buyer_0078",
+    "productId": "thermal_long_johns",
+    "text": "jadi kena beli asing dulu eh, total berapa tadi?",
+    "at": "2026-11-05T12:55:23Z"
+  },
+  {
+    "id": "winter_test_message_079_01",
+    "enquiryId": "winter_test_enquiry_079",
+    "customerId": "winter_test_buyer_0079",
+    "productId": "neck_warmer",
+    "text": "what's the neck warmer made from?",
+    "at": "2026-11-06T01:44:49Z"
+  },
+  {
+    "id": "winter_test_message_079_02",
+    "enquiryId": "winter_test_enquiry_079",
+    "customerId": "winter_test_buyer_0079",
+    "productId": "neck_warmer",
+    "text": "what would 2 together run me?",
+    "at": "2026-11-06T01:47:22Z"
+  },
+  {
+    "id": "winter_test_message_080_01",
+    "enquiryId": "winter_test_enquiry_080",
+    "customerId": "winter_test_buyer_0039",
+    "productId": "ankle_socks",
+    "text": "is the listed price for one pair of ankle socks?",
+    "at": "2026-11-06T05:32:46Z"
+  },
+  {
+    "id": "winter_test_message_081_01",
+    "enquiryId": "winter_test_enquiry_081",
+    "customerId": "winter_test_buyer_0060",
+    "productId": "thermal_long_johns",
+    "text": "Could those three come as a kit? One long johns, two crew sock pairs.",
+    "at": "2026-11-06T06:44:09Z"
+  },
+  {
+    "id": "winter_test_message_082_01",
+    "enquiryId": "winter_test_enquiry_082",
+    "customerId": "winter_test_buyer_0082",
+    "productId": "legs_warm_set",
+    "text": "Kami kongsi belanja ke Otaru. Macam mana jumlah untuk 5 unit Legs Warm Set ikut harga paparan?",
+    "at": "2026-11-06T07:05:50Z"
+  },
+  {
+    "id": "winter_test_message_083_01",
+    "enquiryId": "winter_test_enquiry_083",
+    "customerId": "winter_test_buyer_0083",
+    "productId": "thermal_long_johns",
+    "text": "long johns ngan dua pair crew socks kalau belikan set lebih murah ke?",
+    "at": "2026-11-06T08:33:10Z"
+  },
+  {
+    "id": "winter_test_message_083_02",
+    "enquiryId": "winter_test_enquiry_083",
+    "customerId": "winter_test_buyer_0083",
+    "productId": "thermal_long_johns",
+    "text": "jadi kena beli asing dulu eh, total berapa tadi?",
+    "at": "2026-11-06T08:42:14Z"
+  },
+  {
+    "id": "winter_test_message_083_03",
+    "enquiryId": "winter_test_enquiry_083",
+    "customerId": "winter_test_buyer_0083",
+    "productId": "thermal_long_johns",
+    "text": "haa baru faham, terima kasih banyak",
+    "at": "2026-11-06T08:45:54Z"
+  },
+  {
+    "id": "winter_test_message_084_01",
+    "enquiryId": "winter_test_enquiry_084",
+    "customerId": "winter_test_buyer_0084",
+    "productId": "head_to_toe",
+    "text": "Someone is lending me a coat for Nagano. Will I end up with two if I buy Head-to-Toe?",
+    "at": "2026-11-06T08:50:37Z"
+  },
+  {
+    "id": "winter_test_message_084_02",
+    "enquiryId": "winter_test_enquiry_084",
+    "customerId": "winter_test_buyer_0084",
+    "productId": "head_to_toe",
+    "text": "got it about the coat. there's a neck warmer in there though?",
+    "at": "2026-11-06T08:54:08Z"
+  },
+  {
+    "id": "winter_test_message_085_01",
+    "enquiryId": "winter_test_enquiry_085",
+    "customerId": "winter_test_buyer_0085",
+    "productId": "thermal_duo",
+    "text": "I want the darker blue for one top. Can't find it under size.",
+    "at": "2026-11-06T09:50:26Z"
+  },
+  {
+    "id": "winter_test_message_086_01",
+    "enquiryId": "winter_test_enquiry_086",
+    "customerId": "winter_test_buyer_0036",
+    "productId": "head_to_toe",
+    "text": "just checking the shipping time for Ipoh before I place this",
+    "at": "2026-11-06T11:44:39Z"
+  },
+  {
+    "id": "winter_test_message_087_01",
+    "enquiryId": "winter_test_enquiry_087",
+    "customerId": "winter_test_buyer_0087",
+    "productId": null,
+    "text": "Saya tengah cari tapak cengkaman ais untuk Stockholm, tapi tak nampak dalam senarai. Kedai jual?",
+    "at": "2026-11-06T12:00:35Z"
+  },
+  {
+    "id": "winter_test_message_088_01",
+    "enquiryId": "winter_test_enquiry_088",
+    "customerId": "winter_test_buyer_0088",
+    "productId": "down_jacket",
+    "text": "jaket down tu ada pouch sekali dlm harga?",
+    "at": "2026-11-06T12:14:21Z"
+  },
+  {
+    "id": "winter_test_message_089_01",
+    "enquiryId": "winter_test_enquiry_089",
+    "customerId": "winter_test_buyer_0089",
+    "productId": "thermal_turtleneck",
+    "text": "After the parcel with Thermal Turtleneck leaves the shop, what delivery window applies to Muar?",
+    "at": "2026-11-06T13:02:41Z"
+  },
+  {
+    "id": "winter_test_message_090_01",
+    "enquiryId": "winter_test_enquiry_090",
+    "customerId": "winter_test_buyer_0090",
+    "productId": "thermal_top",
+    "text": "Which code do I give my sister for the crew top?",
+    "at": "2026-11-06T13:03:00Z"
+  },
+  {
+    "id": "winter_test_message_091_01",
+    "enquiryId": "winter_test_enquiry_091",
+    "customerId": "winter_test_buyer_0091",
+    "productId": "neck_warmer",
+    "text": "is that neck gaiter polyester or knit?",
+    "at": "2026-11-06T13:26:21Z"
+  },
+  {
+    "id": "winter_test_message_092_01",
+    "enquiryId": "winter_test_enquiry_092",
+    "customerId": "winter_test_buyer_0092",
+    "productId": "knee_socks",
+    "text": "yang panjang tu berhenti sebelum lutut eh?",
+    "at": "2026-11-07T03:23:46Z"
+  },
+  {
+    "id": "winter_test_message_093_01",
+    "enquiryId": "winter_test_enquiry_093",
+    "customerId": "winter_test_buyer_0019",
+    "productId": "long_thermal_top",
+    "text": "Adik hantar link ni. bahagian lengan model long top tu longgar?",
+    "at": "2026-11-07T03:57:06Z"
+  },
+  {
+    "id": "winter_test_message_094_01",
+    "enquiryId": "winter_test_enquiry_094",
+    "customerId": "winter_test_buyer_0094",
+    "productId": "knee_socks",
+    "text": "price check for a single knee socks please",
+    "at": "2026-11-07T04:35:09Z"
+  },
+  {
+    "id": "winter_test_message_095_01",
+    "enquiryId": "winter_test_enquiry_095",
+    "customerId": "winter_test_buyer_0095",
+    "productId": "fleece_leggings",
+    "text": "I wear my own socks. Are the feet on the leggings open?",
+    "at": "2026-11-07T05:33:02Z"
+  },
+  {
+    "id": "winter_test_message_096_01",
+    "enquiryId": "winter_test_enquiry_096",
+    "customerId": "winter_test_buyer_0096",
+    "productId": null,
+    "text": "Kalau boleh nak beli semua kat sini. gogal ski saya tak jumpa bila search. memang tak jual ke?",
+    "at": "2026-11-07T06:24:53Z"
+  },
+  {
+    "id": "winter_test_message_097_01",
+    "enquiryId": "winter_test_enquiry_097",
+    "customerId": "winter_test_buyer_0097",
+    "productId": null,
+    "text": "Kalau boleh nak beli semua kat sini. sy tengah cari penutup telinga, ada jual tak kat kedai ni?",
+    "at": "2026-11-07T11:16:41Z"
+  },
+  {
+    "id": "winter_test_message_098_01",
+    "enquiryId": "winter_test_enquiry_098",
+    "customerId": "winter_test_buyer_0098",
+    "productId": "thermal_top",
+    "text": "top crew tu basuh mesin suhu berapa?",
+    "at": "2026-11-07T12:37:34Z"
+  },
+  {
+    "id": "winter_test_message_098_02",
+    "enquiryId": "winter_test_enquiry_098",
+    "customerId": "winter_test_buyer_0098",
+    "productId": "thermal_top",
+    "text": "boleh repeat harga untuk satu crew top je?",
+    "at": "2026-11-07T12:42:24Z"
+  },
+  {
+    "id": "winter_test_message_099_01",
+    "enquiryId": "winter_test_enquiry_099",
+    "customerId": "winter_test_buyer_0099",
+    "productId": "thermal_top",
+    "text": "I can't tell the weight of this crew shirt from the pictures",
+    "at": "2026-11-08T03:18:22Z"
+  },
+  {
+    "id": "winter_test_message_099_02",
+    "enquiryId": "winter_test_enquiry_099",
+    "customerId": "winter_test_buyer_0099",
+    "productId": "thermal_top",
+    "text": "so the thicker piece would go on top of this one?",
+    "at": "2026-11-08T03:21:32Z"
+  },
+  {
+    "id": "winter_test_message_100_01",
+    "enquiryId": "winter_test_enquiry_100",
+    "customerId": "winter_test_buyer_0100",
+    "productId": "thermal_top",
+    "text": "Jaket dah ada satu. ni sesuai utk jalan banyak je ke? malam diam kat luar mcm mana",
+    "at": "2026-11-08T04:32:56Z"
+  },
+  {
+    "id": "winter_test_message_101_01",
+    "enquiryId": "winter_test_enquiry_101",
+    "customerId": "winter_test_buyer_0101",
+    "productId": "knit_beanie",
+    "text": "does this hat have different sizes to choose from?",
+    "at": "2026-11-08T05:26:48Z"
+  },
+  {
+    "id": "winter_test_message_102_01",
+    "enquiryId": "winter_test_enquiry_102",
+    "customerId": "winter_test_buyer_0102",
+    "productId": "thermal_long_johns",
+    "text": "I want one long johns and two crew sock pairs. Do those come as one kit?",
+    "at": "2026-11-08T09:07:25Z"
+  },
+  {
+    "id": "winter_test_message_102_02",
+    "enquiryId": "winter_test_enquiry_102",
+    "customerId": "winter_test_buyer_0102",
+    "productId": "thermal_long_johns",
+    "text": "and that is at the normal item prices?",
+    "at": "2026-11-08T09:18:59Z"
+  },
+  {
+    "id": "winter_test_message_103_01",
+    "enquiryId": "winter_test_enquiry_103",
+    "customerId": "winter_test_buyer_0103",
+    "productId": "thermal_duo",
+    "text": "If I split the Thermal Duo between two suitcases for Sendai, could you pack one charcoal and the other navy?",
+    "at": "2026-11-08T11:19:19Z"
+  },
+  {
+    "id": "winter_test_message_103_02",
+    "enquiryId": "winter_test_enquiry_103",
+    "customerId": "winter_test_buyer_0103",
+    "productId": "thermal_duo",
+    "text": "great, I've got what I need now. cheers",
+    "at": "2026-11-08T11:22:14Z"
+  },
+  {
+    "id": "winter_test_message_104_01",
+    "enquiryId": "winter_test_enquiry_104",
+    "customerId": "winter_test_buyer_0104",
+    "productId": "thermal_duo",
+    "text": "could you split the colours before you pack my two tops?",
+    "at": "2026-11-08T23:43:14Z"
+  },
+  {
+    "id": "winter_test_message_104_02",
+    "enquiryId": "winter_test_enquiry_104",
+    "customerId": "winter_test_buyer_0104",
+    "productId": "thermal_duo",
+    "text": "navy for just the other person, no extra on the bill?",
+    "at": "2026-11-08T23:57:44Z"
+  },
+  {
+    "id": "winter_test_message_104_03",
+    "enquiryId": "winter_test_enquiry_104",
+    "customerId": "winter_test_buyer_0104",
+    "productId": "thermal_duo",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-09T00:02:23Z"
+  },
+  {
+    "id": "winter_test_message_105_01",
+    "enquiryId": "winter_test_enquiry_105",
+    "customerId": "winter_test_buyer_0105",
+    "productId": "fleece_leggings",
+    "text": "does the leggings foot section come closed?",
+    "at": "2026-11-09T03:15:04Z"
+  },
+  {
+    "id": "winter_test_message_106_01",
+    "enquiryId": "winter_test_enquiry_106",
+    "customerId": "winter_test_buyer_0106",
+    "productId": "touchscreen_gloves",
+    "text": "glove tu touch kat telunjuk atau jari semua?",
+    "at": "2026-11-09T05:39:31Z"
+  },
+  {
+    "id": "winter_test_message_107_01",
+    "enquiryId": "winter_test_enquiry_107",
+    "customerId": "winter_test_buyer_0107",
+    "productId": "thermal_long_johns",
+    "text": "boleh buat combo untuk bottom thermal dengan dua pasang crew socks sekali?",
+    "at": "2026-11-09T07:25:50Z"
+  },
+  {
+    "id": "winter_test_message_107_02",
+    "enquiryId": "winter_test_enquiry_107",
+    "customerId": "winter_test_buyer_0107",
+    "productId": "thermal_long_johns",
+    "text": "jadi kena beli asing dulu eh, total berapa tadi?",
+    "at": "2026-11-09T07:28:23Z"
+  },
+  {
+    "id": "winter_test_message_108_01",
+    "enquiryId": "winter_test_enquiry_108",
+    "customerId": "winter_test_buyer_0108",
+    "productId": "head_to_toe",
+    "text": "partner thinks this set covers the coat. can you settle this?",
+    "at": "2026-11-09T09:46:50Z"
+  },
+  {
+    "id": "winter_test_message_109_01",
+    "enquiryId": "winter_test_enquiry_109",
+    "customerId": "winter_test_buyer_0109",
+    "productId": "thermal_top",
+    "text": "I'm trying to pack light. I keep seeing “thermal”. Is it supposed to replace my jumper?",
+    "at": "2026-11-09T10:26:13Z"
+  },
+  {
+    "id": "winter_test_message_110_01",
+    "enquiryId": "winter_test_enquiry_110",
+    "customerId": "winter_test_buyer_0110",
+    "productId": "fleece_jacket",
+    "text": "what wash setting for the fleece jacket?",
+    "at": "2026-11-09T12:08:50Z"
+  },
+  {
+    "id": "winter_test_message_111_01",
+    "enquiryId": "winter_test_enquiry_111",
+    "customerId": "winter_test_buyer_0111",
+    "productId": "thermal_top",
+    "text": "could I wait for the train in just this crew neck?",
+    "at": "2026-11-09T23:20:12Z"
+  },
+  {
+    "id": "winter_test_message_112_01",
+    "enquiryId": "winter_test_enquiry_112",
+    "customerId": "winter_test_buyer_0112",
+    "productId": null,
+    "text": "Kawan kirim tanya. sy tengah cari tapak cengkaman ais, ada jual tak kat kedai ni?",
+    "at": "2026-11-10T03:34:50Z"
+  },
+  {
+    "id": "winter_test_message_112_02",
+    "enquiryId": "winter_test_enquiry_112",
+    "customerId": "winter_test_buyer_0112",
+    "productId": null,
+    "text": "haa baru faham, terima kasih banyak",
+    "at": "2026-11-10T03:38:42Z"
+  },
+  {
+    "id": "winter_test_message_113_01",
+    "enquiryId": "winter_test_enquiry_113",
+    "customerId": "winter_test_buyer_0113",
+    "productId": "hand_warmers",
+    "text": "hand warmers satu berapa ringgit eh",
+    "at": "2026-11-10T03:40:41Z"
+  },
+  {
+    "id": "winter_test_message_114_01",
+    "enquiryId": "winter_test_enquiry_114",
+    "customerId": "winter_test_buyer_0114",
+    "productId": "thermal_top",
+    "text": "I'll be standing outside a lot. Hard to judge thickness online. Is this crew a light thermal?",
+    "at": "2026-11-10T06:44:36Z"
+  },
+  {
+    "id": "winter_test_message_114_02",
+    "enquiryId": "winter_test_enquiry_114",
+    "customerId": "winter_test_buyer_0114",
+    "productId": "thermal_top",
+    "text": "so the thicker piece would go on top of this one?",
+    "at": "2026-11-10T06:47:06Z"
+  },
+  {
+    "id": "winter_test_message_114_03",
+    "enquiryId": "winter_test_enquiry_114",
+    "customerId": "winter_test_buyer_0114",
+    "productId": "thermal_top",
+    "text": "great, I've got what I need now. cheers",
+    "at": "2026-11-10T06:50:55Z"
+  },
+  {
+    "id": "winter_test_message_115_01",
+    "enquiryId": "winter_test_enquiry_115",
+    "customerId": "winter_test_buyer_0115",
+    "productId": "thermal_top",
+    "text": "my coat's lined. what does this crew shirt add underneath?",
+    "at": "2026-11-10T07:28:55Z"
+  },
+  {
+    "id": "winter_test_message_115_02",
+    "enquiryId": "winter_test_enquiry_115",
+    "customerId": "winter_test_buyer_0115",
+    "productId": "thermal_top",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-10T07:31:50Z"
+  },
+  {
+    "id": "winter_test_message_116_01",
+    "enquiryId": "winter_test_enquiry_116",
+    "customerId": "winter_test_buyer_0116",
+    "productId": "knee_socks",
+    "text": "stoking panjang tu sampai atas lutut tak?",
+    "at": "2026-11-10T08:28:11Z"
+  },
+  {
+    "id": "winter_test_message_117_01",
+    "enquiryId": "winter_test_enquiry_117",
+    "customerId": "winter_test_buyer_0117",
+    "productId": "knit_beanie",
+    "text": "is the hat just one adult size then?",
+    "at": "2026-11-10T09:57:52Z"
+  },
+  {
+    "id": "winter_test_message_118_01",
+    "enquiryId": "winter_test_enquiry_118",
+    "customerId": "winter_test_buyer_0035",
+    "productId": null,
+    "text": "gogal ski saya tak jumpa bila search. memang tak jual ke?",
+    "at": "2026-11-10T10:26:25Z"
+  },
+  {
+    "id": "winter_test_message_119_01",
+    "enquiryId": "winter_test_enquiry_119",
+    "customerId": "winter_test_buyer_0089",
+    "productId": "thermal_top",
+    "text": "which layer would you use the crew neck for?",
+    "at": "2026-11-10T11:14:35Z"
+  },
+  {
+    "id": "winter_test_message_120_01",
+    "enquiryId": "winter_test_enquiry_120",
+    "customerId": "winter_test_buyer_0120",
+    "productId": "fleece_leggings",
+    "text": "I need footless leggings. is this the right pair?",
+    "at": "2026-11-10T12:01:59Z"
+  },
+  {
+    "id": "winter_test_message_121_01",
+    "enquiryId": "winter_test_enquiry_121",
+    "customerId": "winter_test_buyer_0108",
+    "productId": "thermal_top",
+    "text": "I already have a windbreaker. I keep seeing “thermal”. Is it supposed to replace my jumper?",
+    "at": "2026-11-10T12:40:32Z"
+  },
+  {
+    "id": "winter_test_message_121_02",
+    "enquiryId": "winter_test_enquiry_121",
+    "customerId": "winter_test_buyer_0108",
+    "productId": "thermal_top",
+    "text": "right, I'll sort it out with my sister. thank you",
+    "at": "2026-11-10T12:45:54Z"
+  },
+  {
+    "id": "winter_test_message_122_01",
+    "enquiryId": "winter_test_enquiry_122",
+    "customerId": "winter_test_buyer_0122",
+    "productId": "thermal_duo",
+    "text": "the duo defaults to grey twice. any way to have blue for one?",
+    "at": "2026-11-10T13:24:43Z"
+  },
+  {
+    "id": "winter_test_message_123_01",
+    "enquiryId": "winter_test_enquiry_123",
+    "customerId": "winter_test_buyer_0053",
+    "productId": "knit_beanie",
+    "text": "kalau 6 unit beanie kena bayar berapa?",
+    "at": "2026-11-10T14:00:05Z"
+  },
+  {
+    "id": "winter_test_message_124_01",
+    "enquiryId": "winter_test_enquiry_124",
+    "customerId": "winter_test_buyer_0124",
+    "productId": "thermal_top",
+    "text": "top crew tu basuh mesin suhu berapa?",
+    "at": "2026-11-10T23:13:58Z"
+  },
+  {
+    "id": "winter_test_message_125_01",
+    "enquiryId": "winter_test_enquiry_125",
+    "customerId": "winter_test_buyer_0120",
+    "productId": "down_jacket",
+    "text": "I'm filling out the group order for Hakodate. Which SKU corresponds to Packable Down Jacket?",
+    "at": "2026-11-10T23:18:50Z"
+  },
+  {
+    "id": "winter_test_message_126_01",
+    "enquiryId": "winter_test_enquiry_126",
+    "customerId": "winter_test_buyer_0126",
+    "productId": "head_to_toe",
+    "text": "kejap, kot termasuk dlm kotak ni ke beli lain?",
+    "at": "2026-11-10T23:47:28Z"
+  },
+  {
+    "id": "winter_test_message_127_01",
+    "enquiryId": "winter_test_enquiry_127",
+    "customerId": "winter_test_buyer_0127",
+    "productId": null,
+    "text": "helmet ski saya tak jumpa bila search. memang tak jual ke?",
+    "at": "2026-11-11T00:40:59Z"
+  },
+  {
+    "id": "winter_test_message_128_01",
+    "enquiryId": "winter_test_enquiry_128",
+    "customerId": "winter_test_buyer_0128",
+    "productId": "thermal_duo",
+    "text": "tak nampak button warna kedua kat set duo",
+    "at": "2026-11-11T02:32:42Z"
+  },
+  {
+    "id": "winter_test_message_128_02",
+    "enquiryId": "winter_test_enquiry_128",
+    "customerId": "winter_test_buyer_0128",
+    "productId": "thermal_duo",
+    "text": "baik kak nanti sy decide dulu",
+    "at": "2026-11-11T02:47:50Z"
+  },
+  {
+    "id": "winter_test_message_129_01",
+    "enquiryId": "winter_test_enquiry_129",
+    "customerId": "winter_test_buyer_0129",
+    "productId": "head_to_toe",
+    "text": "nak hantar Ipoh. kira dari hari bayar ke lepas parcel keluar?",
+    "at": "2026-11-11T03:11:21Z"
+  },
+  {
+    "id": "winter_test_message_130_01",
+    "enquiryId": "winter_test_enquiry_130",
+    "customerId": "winter_test_buyer_0130",
+    "productId": "down_jacket",
+    "text": "jaket down tu ada pouch sekali dlm harga?",
+    "at": "2026-11-11T03:13:50Z"
+  },
+  {
+    "id": "winter_test_message_131_01",
+    "enquiryId": "winter_test_enquiry_131",
+    "customerId": "winter_test_buyer_0131",
+    "productId": "knit_beanie",
+    "text": "there isn't a size chart for the beanie. does it stretch?",
+    "at": "2026-11-11T04:19:54Z"
+  },
+  {
+    "id": "winter_test_message_132_01",
+    "enquiryId": "winter_test_enquiry_132",
+    "customerId": "winter_test_buyer_0132",
+    "productId": "head_to_toe",
+    "text": "price check for a single head-to-toe set please",
+    "at": "2026-11-11T06:29:54Z"
+  },
+  {
+    "id": "winter_test_message_132_02",
+    "enquiryId": "winter_test_enquiry_132",
+    "customerId": "winter_test_buyer_0132",
+    "productId": "head_to_toe",
+    "text": "great, I've got what I need now. cheers",
+    "at": "2026-11-11T06:39:04Z"
+  },
+  {
+    "id": "winter_test_message_133_01",
+    "enquiryId": "winter_test_enquiry_133",
+    "customerId": "winter_test_buyer_0133",
+    "productId": "layer_duo",
+    "text": "Adik hantar link ni. saya ada RM200 lagi. cukup utk layer duo seunit?",
+    "at": "2026-11-11T07:43:15Z"
+  },
+  {
+    "id": "winter_test_message_134_01",
+    "enquiryId": "winter_test_enquiry_134",
+    "customerId": "winter_test_buyer_0055",
+    "productId": "neck_warmer",
+    "text": "is that neck gaiter polyester or knit?",
+    "at": "2026-11-11T09:04:14Z"
+  },
+  {
+    "id": "winter_test_message_135_01",
+    "enquiryId": "winter_test_enquiry_135",
+    "customerId": "winter_test_buyer_0135",
+    "productId": "head_to_toe",
+    "text": "nak hantar Muar. kira dari hari bayar ke lepas parcel keluar?",
+    "at": "2026-11-11T10:01:59Z"
+  },
+  {
+    "id": "winter_test_message_136_01",
+    "enquiryId": "winter_test_enquiry_136",
+    "customerId": "winter_test_buyer_0136",
+    "productId": "thermal_long_johns",
+    "text": "long johns are in my cart. can you bundle them with 2 pairs of crew socks?",
+    "at": "2026-11-11T10:04:09Z"
+  },
+  {
+    "id": "winter_test_message_136_02",
+    "enquiryId": "winter_test_enquiry_136",
+    "customerId": "winter_test_buyer_0136",
+    "productId": "thermal_long_johns",
+    "text": "right, I'll sort it out with my sister. thank you",
+    "at": "2026-11-11T10:05:57Z"
+  },
+  {
+    "id": "winter_test_message_137_01",
+    "enquiryId": "winter_test_enquiry_137",
+    "customerId": "winter_test_buyer_0137",
+    "productId": "fleece_leggings",
+    "text": "Which code do I give my sister for the leggings?",
+    "at": "2026-11-11T10:08:21Z"
+  },
+  {
+    "id": "winter_test_message_138_01",
+    "enquiryId": "winter_test_enquiry_138",
+    "customerId": "winter_test_buyer_0138",
+    "productId": "thermal_duo",
+    "text": "boleh buat warna selang satu utk duo ni?",
+    "at": "2026-11-11T10:18:26Z"
+  },
+  {
+    "id": "winter_test_message_139_01",
+    "enquiryId": "winter_test_enquiry_139",
+    "customerId": "winter_test_buyer_0139",
+    "productId": "head_to_toe",
+    "text": "Someone is lending me a coat for Oslo. Will I end up with two if I buy Head-to-Toe?",
+    "at": "2026-11-11T11:06:18Z"
+  },
+  {
+    "id": "winter_test_message_140_01",
+    "enquiryId": "winter_test_enquiry_140",
+    "customerId": "winter_test_buyer_0140",
+    "productId": "thermal_long_johns",
+    "text": "Trying to keep the order in budget. long johns are in my cart. can you bundle them with 2 pairs of crew socks?",
+    "at": "2026-11-11T12:01:00Z"
+  },
+  {
+    "id": "winter_test_message_140_02",
+    "enquiryId": "winter_test_enquiry_140",
+    "customerId": "winter_test_buyer_0140",
+    "productId": "thermal_long_johns",
+    "text": "does that total include both sock pairs?",
+    "at": "2026-11-11T12:07:49Z"
+  },
+  {
+    "id": "winter_test_message_141_01",
+    "enquiryId": "winter_test_enquiry_141",
+    "customerId": "winter_test_buyer_0141",
+    "productId": "legs_warm_set",
+    "text": "legs set satu berapa ringgit eh",
+    "at": "2026-11-11T12:43:51Z"
+  },
+  {
+    "id": "winter_test_message_142_01",
+    "enquiryId": "winter_test_enquiry_142",
+    "customerId": "winter_test_buyer_0142",
+    "productId": "long_thermal_top",
+    "text": "potongan lengan top labuh tu besar ke rapat?",
+    "at": "2026-11-11T12:43:57Z"
+  },
+  {
+    "id": "winter_test_message_141_02",
+    "enquiryId": "winter_test_enquiry_141",
+    "customerId": "winter_test_buyer_0141",
+    "productId": "legs_warm_set",
+    "text": "nanti senang cari semula. boleh bagi SKU dia?",
+    "at": "2026-11-11T12:47:52Z"
+  },
+  {
+    "id": "winter_test_message_141_03",
+    "enquiryId": "winter_test_enquiry_141",
+    "customerId": "winter_test_buyer_0141",
+    "productId": "legs_warm_set",
+    "text": "ok jelas, tq tolong semak tadi",
+    "at": "2026-11-11T12:52:40Z"
+  },
+  {
+    "id": "winter_test_message_143_01",
+    "enquiryId": "winter_test_enquiry_143",
+    "customerId": "winter_test_buyer_0143",
+    "productId": "neck_warmer",
+    "text": "what's the neck warmer made from?",
+    "at": "2026-11-11T13:25:02Z"
+  },
+  {
+    "id": "winter_test_message_144_01",
+    "enquiryId": "winter_test_enquiry_144",
+    "customerId": "winter_test_buyer_0144",
+    "productId": "thermal_long_johns",
+    "text": "Nak order semua sekali. long johns ngan dua pair crew socks kalau belikan set lebih murah ke?",
+    "at": "2026-11-11T13:27:29Z"
+  },
+  {
+    "id": "winter_test_message_144_02",
+    "enquiryId": "winter_test_enquiry_144",
+    "customerId": "winter_test_buyer_0144",
+    "productId": "thermal_long_johns",
+    "text": "jadi kena beli asing dulu eh, total berapa tadi?",
+    "at": "2026-11-11T13:32:54Z"
+  },
+  {
+    "id": "winter_test_message_145_01",
+    "enquiryId": "winter_test_enquiry_145",
+    "customerId": "winter_test_buyer_0145",
+    "productId": "thermal_duo",
+    "text": "Could the second turtleneck be navy instead of another charcoal?",
+    "at": "2026-11-12T00:15:30Z"
+  },
+  {
+    "id": "winter_test_message_146_01",
+    "enquiryId": "winter_test_enquiry_146",
+    "customerId": "winter_test_buyer_0146",
+    "productId": "layer_duo",
+    "text": "I leave next week. Payment for Layer Duo is ready. Which day counts as day one of shipping to Ipoh?",
+    "at": "2026-11-12T00:19:06Z"
+  },
+  {
+    "id": "winter_test_message_146_02",
+    "enquiryId": "winter_test_enquiry_146",
+    "customerId": "winter_test_buyer_0146",
+    "productId": "layer_duo",
+    "text": "and that estimate uses working days for Ipoh?",
+    "at": "2026-11-12T00:20:05Z"
+  },
+  {
+    "id": "winter_test_message_145_02",
+    "enquiryId": "winter_test_enquiry_145",
+    "customerId": "winter_test_buyer_0145",
+    "productId": "thermal_duo",
+    "text": "navy for just the other person, no extra on the bill?",
+    "at": "2026-11-12T00:23:05Z"
+  },
+  {
+    "id": "winter_test_message_147_01",
+    "enquiryId": "winter_test_enquiry_147",
+    "customerId": "winter_test_buyer_0147",
+    "productId": "head_to_toe",
+    "text": "Is the jacket pictured anywhere on the contents list?",
+    "at": "2026-11-12T01:22:21Z"
+  },
+  {
+    "id": "winter_test_message_148_01",
+    "enquiryId": "winter_test_enquiry_148",
+    "customerId": "winter_test_buyer_0148",
+    "productId": null,
+    "text": "Kawan kirim tanya. but salji saya tak jumpa bila search. memang tak jual ke?",
+    "at": "2026-11-12T03:21:18Z"
+  },
+  {
+    "id": "winter_test_message_148_02",
+    "enquiryId": "winter_test_enquiry_148",
+    "customerId": "winter_test_buyer_0148",
+    "productId": null,
+    "text": "ok yang but salji tu saya cari kedai lain dulu",
+    "at": "2026-11-12T03:24:59Z"
+  },
+  {
+    "id": "winter_test_message_149_01",
+    "enquiryId": "winter_test_enquiry_149",
+    "customerId": "winter_test_buyer_0149",
+    "productId": "long_thermal_top",
+    "text": "Nak bagi sebagai hadiah. top yang labuh tu lengan potongannya kecil tak?",
+    "at": "2026-11-12T04:15:01Z"
+  },
+  {
+    "id": "winter_test_message_150_01",
+    "enquiryId": "winter_test_enquiry_150",
+    "customerId": "winter_test_buyer_0150",
+    "productId": "ankle_socks",
+    "text": "is one packet of ankle socks enough for two people?",
+    "at": "2026-11-12T05:26:25Z"
+  },
+  {
+    "id": "winter_test_message_151_01",
+    "enquiryId": "winter_test_enquiry_151",
+    "customerId": "winter_test_buyer_0061",
+    "productId": "long_thermal_top",
+    "text": "potongan lengan top labuh tu besar ke rapat?",
+    "at": "2026-11-12T07:32:31Z"
+  },
+  {
+    "id": "winter_test_message_152_01",
+    "enquiryId": "winter_test_enquiry_152",
+    "customerId": "winter_test_buyer_0152",
+    "productId": "thermal_duo",
+    "text": "is navy on the other shirt an extra charge then?",
+    "at": "2026-11-12T11:41:17Z"
+  },
+  {
+    "id": "winter_test_message_153_01",
+    "enquiryId": "winter_test_enquiry_153",
+    "customerId": "winter_test_buyer_0153",
+    "productId": "thermal_top",
+    "text": "pakai bawah coat terus boleh? atau tengah tu kena ada lagi satu lapis",
+    "at": "2026-11-12T11:58:44Z"
+  },
+  {
+    "id": "winter_test_message_153_02",
+    "enquiryId": "winter_test_enquiry_153",
+    "customerId": "winter_test_buyer_0153",
+    "productId": "thermal_top",
+    "text": "yang ni ringan, fleece baru lapisan tengah betul?",
+    "at": "2026-11-12T12:00:43Z"
+  },
+  {
+    "id": "winter_test_message_154_01",
+    "enquiryId": "winter_test_enquiry_154",
+    "customerId": "winter_test_buyer_0154",
+    "productId": "knee_socks",
+    "text": "jenis knee high ni tinggi mana?",
+    "at": "2026-11-12T12:08:10Z"
+  },
+  {
+    "id": "winter_test_message_155_01",
+    "enquiryId": "winter_test_enquiry_155",
+    "customerId": "winter_test_buyer_0155",
+    "productId": "knit_beanie",
+    "text": "is the hat just one adult size then?",
+    "at": "2026-11-13T03:25:35Z"
+  },
+  {
+    "id": "winter_test_message_156_01",
+    "enquiryId": "winter_test_enquiry_156",
+    "customerId": "winter_test_buyer_0156",
+    "productId": "head_to_toe",
+    "text": "Mak nak semak barang untuk Calgary. Dalam pakej Head-to-Toe ni yang mana sampai sekali?",
+    "at": "2026-11-13T04:29:09Z"
+  },
+  {
+    "id": "winter_test_message_156_02",
+    "enquiryId": "winter_test_enquiry_156",
+    "customerId": "winter_test_buyer_0156",
+    "productId": "head_to_toe",
+    "text": "kalau kot asing, beanie tu dapat sekali ke?",
+    "at": "2026-11-13T04:34:36Z"
+  },
+  {
+    "id": "winter_test_message_157_01",
+    "enquiryId": "winter_test_enquiry_157",
+    "customerId": "winter_test_buyer_0157",
+    "productId": "head_to_toe",
+    "text": "Kot memang dah ada. yg RM199 tu set sampai baju luar sekali ke?",
+    "at": "2026-11-13T11:52:26Z"
+  },
+  {
+    "id": "winter_test_message_157_02",
+    "enquiryId": "winter_test_enquiry_157",
+    "customerId": "winter_test_buyer_0157",
+    "productId": "head_to_toe",
+    "text": "sarung tangan pun ada skali ya dalam tu?",
+    "at": "2026-11-13T11:53:26Z"
+  },
+  {
+    "id": "winter_test_message_157_03",
+    "enquiryId": "winter_test_enquiry_157",
+    "customerId": "winter_test_buyer_0157",
+    "productId": "head_to_toe",
+    "text": "baik kak nanti sy decide dulu",
+    "at": "2026-11-13T11:56:59Z"
+  },
+  {
+    "id": "winter_test_message_158_01",
+    "enquiryId": "winter_test_enquiry_158",
+    "customerId": "winter_test_buyer_0158",
+    "productId": "head_to_toe",
+    "text": "Which code do I give my sister for the head-to-toe set?",
+    "at": "2026-11-13T12:21:14Z"
+  },
+  {
+    "id": "winter_test_message_159_01",
+    "enquiryId": "winter_test_enquiry_159",
+    "customerId": "winter_test_buyer_0159",
+    "productId": "long_thermal_top",
+    "text": "top yang labuh tu lengan potongannya kecil tak?",
+    "at": "2026-11-14T00:07:02Z"
+  },
+  {
+    "id": "winter_test_message_159_02",
+    "enquiryId": "winter_test_enquiry_159",
+    "customerId": "winter_test_buyer_0159",
+    "productId": "long_thermal_top",
+    "text": "boleh repeat harga untuk satu long top je?",
+    "at": "2026-11-14T00:11:37Z"
+  },
+  {
+    "id": "winter_test_message_160_01",
+    "enquiryId": "winter_test_enquiry_160",
+    "customerId": "winter_test_buyer_0160",
+    "productId": "thermal_top",
+    "text": "Jaket dah ada satu. kalau pakai crew ni saja masa dingin sesuai tak",
+    "at": "2026-11-14T03:40:15Z"
+  },
+  {
+    "id": "winter_test_message_161_01",
+    "enquiryId": "winter_test_enquiry_161",
+    "customerId": "winter_test_buyer_0161",
+    "productId": "thermal_top",
+    "text": "Adik hantar link ni. yang crew ni lepas basuh boleh masuk dryer ke",
+    "at": "2026-11-14T04:55:29Z"
+  },
+  {
+    "id": "winter_test_message_162_01",
+    "enquiryId": "winter_test_enquiry_162",
+    "customerId": "winter_test_buyer_0162",
+    "productId": "thermal_duo",
+    "text": "I'm ordering both in one checkout. I only want to switch one of the duo to blue. How do I choose that?",
+    "at": "2026-11-14T06:14:39Z"
+  },
+  {
+    "id": "winter_test_message_162_02",
+    "enquiryId": "winter_test_enquiry_162",
+    "customerId": "winter_test_buyer_0162",
+    "productId": "thermal_duo",
+    "text": "navy for just the other person, no extra on the bill?",
+    "at": "2026-11-14T06:17:17Z"
+  },
+  {
+    "id": "winter_test_message_162_03",
+    "enquiryId": "winter_test_enquiry_162",
+    "customerId": "winter_test_buyer_0162",
+    "productId": "thermal_duo",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-14T06:20:39Z"
+  },
+  {
+    "id": "winter_test_message_163_01",
+    "enquiryId": "winter_test_enquiry_163",
+    "customerId": "winter_test_buyer_0072",
+    "productId": "touchscreen_gloves",
+    "text": "Kalau bungkusan Touchscreen Gloves dah keluar dari kedai, berapa lama biasanya nak sampai Kuching?",
+    "at": "2026-11-14T07:06:12Z"
+  },
+  {
+    "id": "winter_test_message_164_01",
+    "enquiryId": "winter_test_enquiry_164",
+    "customerId": "winter_test_buyer_0164",
+    "productId": "neck_warmer",
+    "text": "which fleece is used for the neck warmer?",
+    "at": "2026-11-14T07:53:33Z"
+  },
+  {
+    "id": "winter_test_message_165_01",
+    "enquiryId": "winter_test_enquiry_165",
+    "customerId": "winter_test_buyer_0114",
+    "productId": "thermal_top",
+    "text": "I'm filling out the group order for Oslo. Which SKU corresponds to Thermal Crew Top?",
+    "at": "2026-11-14T08:21:34Z"
+  },
+  {
+    "id": "winter_test_message_166_01",
+    "enquiryId": "winter_test_enquiry_166",
+    "customerId": "winter_test_buyer_0143",
+    "productId": "thermal_turtleneck",
+    "text": "Does the turtleneck have that brushed lining?",
+    "at": "2026-11-14T09:44:46Z"
+  },
+  {
+    "id": "winter_test_message_167_01",
+    "enquiryId": "winter_test_enquiry_167",
+    "customerId": "winter_test_buyer_0167",
+    "productId": "thermal_top",
+    "text": "Saya banyak tunggu kat luar. nipis mcm baju dalam tak yang crew ni? risau sejuk",
+    "at": "2026-11-14T09:45:06Z"
+  },
+  {
+    "id": "winter_test_message_168_01",
+    "enquiryId": "winter_test_enquiry_168",
+    "customerId": "winter_test_buyer_0168",
+    "productId": "hand_warmers",
+    "text": "Adik hantar link ni. hand warmer pasangan tu bungkus individu?",
+    "at": "2026-11-14T10:30:09Z"
+  },
+  {
+    "id": "winter_test_message_169_01",
+    "enquiryId": "winter_test_enquiry_169",
+    "customerId": "winter_test_buyer_0169",
+    "productId": "head_to_toe",
+    "text": "We already have coats. can you list which bits are actually in the head to toe box?",
+    "at": "2026-11-14T11:18:49Z"
+  },
+  {
+    "id": "winter_test_message_170_01",
+    "enquiryId": "winter_test_enquiry_170",
+    "customerId": "winter_test_buyer_0170",
+    "productId": "thermal_top",
+    "text": "crew top satu berapa ringgit eh",
+    "at": "2026-11-14T11:39:40Z"
+  },
+  {
+    "id": "winter_test_message_171_01",
+    "enquiryId": "winter_test_enquiry_171",
+    "customerId": "winter_test_buyer_0171",
+    "productId": "thermal_top",
+    "text": "kalau pakai crew ni saja masa dingin sesuai tak",
+    "at": "2026-11-14T13:46:02Z"
+  },
+  {
+    "id": "winter_test_message_172_01",
+    "enquiryId": "winter_test_enquiry_172",
+    "customerId": "winter_test_buyer_0172",
+    "productId": "thermal_long_johns",
+    "text": "Nak order untuk dua orang. kalau 4 unit long johns kena bayar berapa?",
+    "at": "2026-11-15T02:39:47Z"
+  },
+  {
+    "id": "winter_test_message_173_01",
+    "enquiryId": "winter_test_enquiry_173",
+    "customerId": "winter_test_buyer_0173",
+    "productId": "thermal_top",
+    "text": "Looking at this as a gift. price check for a single crew top please",
+    "at": "2026-11-15T03:35:09Z"
+  },
+  {
+    "id": "winter_test_message_174_01",
+    "enquiryId": "winter_test_enquiry_174",
+    "customerId": "winter_test_buyer_0174",
+    "productId": "thermal_duo",
+    "text": "I only see a size selector on the duo. Where do I request one navy top for Salzburg?",
+    "at": "2026-11-15T04:06:20Z"
+  },
+  {
+    "id": "winter_test_message_174_02",
+    "enquiryId": "winter_test_enquiry_174",
+    "customerId": "winter_test_buyer_0174",
+    "productId": "thermal_duo",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-15T04:07:22Z"
+  },
+  {
+    "id": "winter_test_message_175_01",
+    "enquiryId": "winter_test_enquiry_175",
+    "customerId": "winter_test_buyer_0175",
+    "productId": "thermal_top",
+    "text": "kalau 2 unit crew top kena bayar berapa?",
+    "at": "2026-11-15T04:11:09Z"
+  },
+  {
+    "id": "winter_test_message_176_01",
+    "enquiryId": "winter_test_enquiry_176",
+    "customerId": "winter_test_buyer_0176",
+    "productId": "neck_warmer",
+    "text": "What's my subtotal for 3 of the neck warmer?",
+    "at": "2026-11-15T04:43:03Z"
+  },
+  {
+    "id": "winter_test_message_177_01",
+    "enquiryId": "winter_test_enquiry_177",
+    "customerId": "winter_test_buyer_0177",
+    "productId": "thermal_top",
+    "text": "nipis mcm baju dalam tak yang crew ni? risau sejuk",
+    "at": "2026-11-15T05:57:45Z"
+  },
+  {
+    "id": "winter_test_message_178_01",
+    "enquiryId": "winter_test_enquiry_178",
+    "customerId": "winter_test_buyer_0178",
+    "productId": "thermal_turtleneck",
+    "text": "nak hantar Melaka. kira dari hari bayar ke lepas parcel keluar?",
+    "at": "2026-11-15T06:11:52Z"
+  },
+  {
+    "id": "winter_test_message_179_01",
+    "enquiryId": "winter_test_enquiry_179",
+    "customerId": "winter_test_buyer_0179",
+    "productId": "ankle_socks",
+    "text": "how many pairs of the ankle ones am I ordering?",
+    "at": "2026-11-15T06:22:25Z"
+  },
+  {
+    "id": "winter_test_message_180_01",
+    "enquiryId": "winter_test_enquiry_180",
+    "customerId": "winter_test_buyer_0180",
+    "productId": "layer_duo",
+    "text": "What's my subtotal for 4 of the layer duo?",
+    "at": "2026-11-15T07:04:55Z"
+  },
+  {
+    "id": "winter_test_message_181_01",
+    "enquiryId": "winter_test_enquiry_181",
+    "customerId": "winter_test_buyer_0181",
+    "productId": "thermal_top",
+    "text": "I keep seeing “thermal”. Is it supposed to replace my jumper?",
+    "at": "2026-11-15T07:18:18Z"
+  },
+  {
+    "id": "winter_test_message_182_01",
+    "enquiryId": "winter_test_enquiry_182",
+    "customerId": "winter_test_buyer_0182",
+    "productId": "hand_warmers",
+    "text": "dlm kotak ada brp pasang heat pack ya",
+    "at": "2026-11-15T07:28:09Z"
+  },
+  {
+    "id": "winter_test_message_183_01",
+    "enquiryId": "winter_test_enquiry_183",
+    "customerId": "winter_test_buyer_0183",
+    "productId": "thermal_top",
+    "text": "My suitcase for Nagano only has room for one thick layer. Is the crew top meant to be that layer?",
+    "at": "2026-11-15T07:32:43Z"
+  },
+  {
+    "id": "winter_test_message_184_01",
+    "enquiryId": "winter_test_enquiry_184",
+    "customerId": "winter_test_buyer_0184",
+    "productId": "crew_socks",
+    "text": "kalau 4 unit crew socks kena bayar berapa?",
+    "at": "2026-11-15T07:49:33Z"
+  },
+  {
+    "id": "winter_test_message_185_01",
+    "enquiryId": "winter_test_enquiry_185",
+    "customerId": "winter_test_buyer_0185",
+    "productId": "thermal_long_johns",
+    "text": "Nak order semua sekali. boleh buat combo untuk bottom thermal dengan dua pasang crew socks sekali?",
+    "at": "2026-11-15T07:50:43Z"
+  },
+  {
+    "id": "winter_test_message_185_02",
+    "enquiryId": "winter_test_enquiry_185",
+    "customerId": "winter_test_buyer_0185",
+    "productId": "thermal_long_johns",
+    "text": "jadi kena beli asing dulu eh, total berapa tadi?",
+    "at": "2026-11-15T07:53:58Z"
+  },
+  {
+    "id": "winter_test_message_184_02",
+    "enquiryId": "winter_test_enquiry_184",
+    "customerId": "winter_test_buyer_0184",
+    "productId": "crew_socks",
+    "text": "haa baru faham, terima kasih banyak",
+    "at": "2026-11-15T07:57:29Z"
+  },
+  {
+    "id": "winter_test_message_186_01",
+    "enquiryId": "winter_test_enquiry_186",
+    "customerId": "winter_test_buyer_0186",
+    "productId": "ankle_socks",
+    "text": "how many pairs of the ankle ones am I ordering?",
+    "at": "2026-11-15T08:38:59Z"
+  },
+  {
+    "id": "winter_test_message_187_01",
+    "enquiryId": "winter_test_enquiry_187",
+    "customerId": "winter_test_buyer_0127",
+    "productId": "fleece_leggings",
+    "text": "kalau 6 unit leggings kena bayar berapa?",
+    "at": "2026-11-15T08:41:31Z"
+  },
+  {
+    "id": "winter_test_message_188_01",
+    "enquiryId": "winter_test_enquiry_188",
+    "customerId": "winter_test_buyer_0188",
+    "productId": "head_to_toe",
+    "text": "Before I tick coat off my list for Sapporo, is there actually one in the Head-to-Toe box?",
+    "at": "2026-11-15T09:48:39Z"
+  },
+  {
+    "id": "winter_test_message_189_01",
+    "enquiryId": "winter_test_enquiry_189",
+    "customerId": "winter_test_buyer_0189",
+    "productId": "thermal_top",
+    "text": "I can't tell the weight of this crew shirt from the pictures",
+    "at": "2026-11-15T10:09:08Z"
+  },
+  {
+    "id": "winter_test_message_189_02",
+    "enquiryId": "winter_test_enquiry_189",
+    "customerId": "winter_test_buyer_0189",
+    "productId": "thermal_top",
+    "text": "so the thicker piece would go on top of this one?",
+    "at": "2026-11-15T10:14:53Z"
+  },
+  {
+    "id": "winter_test_message_190_01",
+    "enquiryId": "winter_test_enquiry_190",
+    "customerId": "winter_test_buyer_0190",
+    "productId": "thermal_long_johns",
+    "text": "Can the two pairs of crew socks go in a deal with these thermal bottoms?",
+    "at": "2026-11-15T10:35:20Z"
+  },
+  {
+    "id": "winter_test_message_190_02",
+    "enquiryId": "winter_test_enquiry_190",
+    "customerId": "winter_test_buyer_0190",
+    "productId": "thermal_long_johns",
+    "text": "and that is at the normal item prices?",
+    "at": "2026-11-15T10:40:06Z"
+  },
+  {
+    "id": "winter_test_message_190_03",
+    "enquiryId": "winter_test_enquiry_190",
+    "customerId": "winter_test_buyer_0190",
+    "productId": "thermal_long_johns",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-15T10:41:36Z"
+  },
+  {
+    "id": "winter_test_message_191_01",
+    "enquiryId": "winter_test_enquiry_191",
+    "customerId": "winter_test_buyer_0191",
+    "productId": "thermal_top",
+    "text": "is this a warm jumper or the shirt I'd wear under one?",
+    "at": "2026-11-15T10:51:55Z"
+  },
+  {
+    "id": "winter_test_message_192_01",
+    "enquiryId": "winter_test_enquiry_192",
+    "customerId": "winter_test_buyer_0192",
+    "productId": null,
+    "text": "A friend asked me to check. could I get ear muffs here too, in the same order?",
+    "at": "2026-11-15T11:14:38Z"
+  },
+  {
+    "id": "winter_test_message_193_01",
+    "enquiryId": "winter_test_enquiry_193",
+    "customerId": "winter_test_buyer_0079",
+    "productId": "knit_beanie",
+    "text": "I'm ordering for two of us. adult beanie here has one size, is that right?",
+    "at": "2026-11-15T11:34:37Z"
+  },
+  {
+    "id": "winter_test_message_194_01",
+    "enquiryId": "winter_test_enquiry_194",
+    "customerId": "winter_test_buyer_0194",
+    "productId": null,
+    "text": "Saya tengah cari pelindung betis salji untuk Seoul, tapi tak nampak dalam senarai. Kedai jual?",
+    "at": "2026-11-15T12:20:54Z"
+  },
+  {
+    "id": "winter_test_message_195_01",
+    "enquiryId": "winter_test_enquiry_195",
+    "customerId": "winter_test_buyer_0195",
+    "productId": "thermal_turtleneck",
+    "text": "saya ada RM150 lagi. cukup utk turtleneck seunit?",
+    "at": "2026-11-15T12:48:47Z"
+  },
+  {
+    "id": "winter_test_message_196_01",
+    "enquiryId": "winter_test_enquiry_196",
+    "customerId": "winter_test_buyer_0196",
+    "productId": "head_to_toe",
+    "text": "I'm getting this for my dad. Is the jacket pictured anywhere on the contents list?",
+    "at": "2026-11-15T12:50:36Z"
+  },
+  {
+    "id": "winter_test_message_197_01",
+    "enquiryId": "winter_test_enquiry_197",
+    "customerId": "winter_test_buyer_0197",
+    "productId": "fleece_leggings",
+    "text": "Saya kira hari sampai Fleece-lined Leggings untuk Melaka. Tarikh pos yang jadi permulaan kiraan?",
+    "at": "2026-11-16T07:49:28Z"
+  },
+  {
+    "id": "winter_test_message_198_01",
+    "enquiryId": "winter_test_enquiry_198",
+    "customerId": "winter_test_buyer_0142",
+    "productId": "thermal_duo",
+    "text": "Saya nak checkout dua sekali. first top nak arang, satu lagi navy. boleh pesan sebelum pack?",
+    "at": "2026-11-16T09:18:17Z"
+  },
+  {
+    "id": "winter_test_message_199_01",
+    "enquiryId": "winter_test_enquiry_199",
+    "customerId": "winter_test_buyer_0199",
+    "productId": "knee_socks",
+    "text": "kalau ambil knee high dia tutup lutut skali ke",
+    "at": "2026-11-16T11:01:25Z"
+  },
+  {
+    "id": "winter_test_message_200_01",
+    "enquiryId": "winter_test_enquiry_200",
+    "customerId": "winter_test_buyer_0053",
+    "productId": "thermal_duo",
+    "text": "first top nak arang, satu lagi navy. boleh pesan sebelum pack?",
+    "at": "2026-11-16T11:12:43Z"
+  },
+  {
+    "id": "winter_test_message_201_01",
+    "enquiryId": "winter_test_enquiry_201",
+    "customerId": "winter_test_buyer_0201",
+    "productId": "fleece_leggings",
+    "text": "do those fleece leggings stop at the ankle?",
+    "at": "2026-11-16T12:38:32Z"
+  },
+  {
+    "id": "winter_test_message_202_01",
+    "enquiryId": "winter_test_enquiry_202",
+    "customerId": "winter_test_buyer_0202",
+    "productId": "down_jacket",
+    "text": "Adik hantar link ni. jaket down tu ada pouch sekali dlm harga?",
+    "at": "2026-11-16T12:50:32Z"
+  },
+  {
+    "id": "winter_test_message_203_01",
+    "enquiryId": "winter_test_enquiry_203",
+    "customerId": "winter_test_buyer_0203",
+    "productId": null,
+    "text": "pelindung betis salji saya tak jumpa bila search. memang tak jual ke?",
+    "at": "2026-11-16T13:22:01Z"
+  },
+  {
+    "id": "winter_test_message_204_01",
+    "enquiryId": "winter_test_enquiry_204",
+    "customerId": "winter_test_buyer_0092",
+    "productId": "thermal_top",
+    "text": "ni sesuai utk jalan banyak je ke? malam diam kat luar mcm mana",
+    "at": "2026-11-16T13:29:10Z"
+  },
+  {
+    "id": "winter_test_message_205_01",
+    "enquiryId": "winter_test_enquiry_205",
+    "customerId": "winter_test_buyer_0205",
+    "productId": "thermal_turtleneck",
+    "text": "is the neck top brushed on the inside or smooth?",
+    "at": "2026-11-16T13:44:56Z"
+  },
+  {
+    "id": "winter_test_message_206_01",
+    "enquiryId": "winter_test_enquiry_206",
+    "customerId": "winter_test_buyer_0206",
+    "productId": "head_to_toe",
+    "text": "Can I cross an outer jacket off my shopping list for Otaru after ordering the Head-to-Toe Winter Set?",
+    "at": "2026-11-17T01:07:23Z"
+  },
+  {
+    "id": "winter_test_message_206_02",
+    "enquiryId": "winter_test_enquiry_206",
+    "customerId": "winter_test_buyer_0206",
+    "productId": "head_to_toe",
+    "text": "great, I've got what I need now. cheers",
+    "at": "2026-11-17T01:14:33Z"
+  },
+  {
+    "id": "winter_test_message_207_01",
+    "enquiryId": "winter_test_enquiry_207",
+    "customerId": "winter_test_buyer_0207",
+    "productId": "crew_socks",
+    "text": "parcel ke Melaka tu ikut hari kalendar ke hari bekerja",
+    "at": "2026-11-17T02:28:20Z"
+  },
+  {
+    "id": "winter_test_message_208_01",
+    "enquiryId": "winter_test_enquiry_208",
+    "customerId": "winter_test_buyer_0208",
+    "productId": "thermal_duo",
+    "text": "I want the darker blue for one top. Can't find it under size.",
+    "at": "2026-11-17T05:25:03Z"
+  },
+  {
+    "id": "winter_test_message_209_01",
+    "enquiryId": "winter_test_enquiry_209",
+    "customerId": "winter_test_buyer_0209",
+    "productId": "thermal_top",
+    "text": "Kalau bungkusan Thermal Crew Top dah keluar dari kedai, berapa lama biasanya nak sampai Kuching?",
+    "at": "2026-11-17T06:55:16Z"
+  },
+  {
+    "id": "winter_test_message_210_01",
+    "enquiryId": "winter_test_enquiry_210",
+    "customerId": "winter_test_buyer_0210",
+    "productId": "hand_warmers",
+    "text": "I'm filling out the group order for Helsinki. Which SKU corresponds to Hand Warmer Packs?",
+    "at": "2026-11-17T09:33:27Z"
+  },
+  {
+    "id": "winter_test_message_210_02",
+    "enquiryId": "winter_test_enquiry_210",
+    "customerId": "winter_test_buyer_0210",
+    "productId": "hand_warmers",
+    "text": "what would 3 together run me?",
+    "at": "2026-11-17T09:36:09Z"
+  },
+  {
+    "id": "winter_test_message_211_01",
+    "enquiryId": "winter_test_enquiry_211",
+    "customerId": "winter_test_buyer_0211",
+    "productId": "thermal_top",
+    "text": "Photo looks quite thick on my screen. Base layer thickness in person?",
+    "at": "2026-11-17T10:36:32Z"
+  },
+  {
+    "id": "winter_test_message_212_01",
+    "enquiryId": "winter_test_enquiry_212",
+    "customerId": "winter_test_buyer_0212",
+    "productId": "down_jacket",
+    "text": "lepas lipat jaket down boleh simpan dalam pouch dia?",
+    "at": "2026-11-17T10:50:50Z"
+  },
+  {
+    "id": "winter_test_message_213_01",
+    "enquiryId": "winter_test_enquiry_213",
+    "customerId": "winter_test_buyer_0114",
+    "productId": "head_to_toe",
+    "text": "Can I cross an outer jacket off my shopping list for Busan after ordering the Head-to-Toe Winter Set?",
+    "at": "2026-11-17T11:05:18Z"
+  },
+  {
+    "id": "winter_test_message_214_01",
+    "enquiryId": "winter_test_enquiry_214",
+    "customerId": "winter_test_buyer_0214",
+    "productId": "head_to_toe",
+    "text": "nama tulis head to toe, tapi saya tak jumpa jaket dalam list?",
+    "at": "2026-11-17T13:34:40Z"
+  },
+  {
+    "id": "winter_test_message_214_02",
+    "enquiryId": "winter_test_enquiry_214",
+    "customerId": "winter_test_buyer_0214",
+    "productId": "head_to_toe",
+    "text": "sarung tangan pun ada skali ya dalam tu?",
+    "at": "2026-11-17T13:40:37Z"
+  },
+  {
+    "id": "winter_test_message_215_01",
+    "enquiryId": "winter_test_enquiry_215",
+    "customerId": "winter_test_buyer_0215",
+    "productId": "thermal_long_johns",
+    "text": "Could you put together a travel pack for Bergen with one long johns item and two crew sock pairs?",
+    "at": "2026-11-18T01:23:05Z"
+  },
+  {
+    "id": "winter_test_message_215_02",
+    "enquiryId": "winter_test_enquiry_215",
+    "customerId": "winter_test_buyer_0215",
+    "productId": "thermal_long_johns",
+    "text": "and that is at the normal item prices?",
+    "at": "2026-11-18T01:38:46Z"
+  },
+  {
+    "id": "winter_test_message_216_01",
+    "enquiryId": "winter_test_enquiry_216",
+    "customerId": "winter_test_buyer_0216",
+    "productId": "knee_socks",
+    "text": "Minggu depan saya dah jalan. Saya kira hari sampai Thermal Knee-High Socks untuk Kuantan. Tarikh pos yang jadi permulaan kiraan?",
+    "at": "2026-11-18T01:52:29Z"
+  },
+  {
+    "id": "winter_test_message_218_01",
+    "enquiryId": "winter_test_enquiry_218",
+    "customerId": "winter_test_buyer_0218",
+    "productId": "long_thermal_top",
+    "text": "Ni untuk order ramai-ramai. panjang baju long thermal ni sampai mana",
+    "at": "2026-11-18T03:34:02Z"
+  },
+  {
+    "id": "winter_test_message_217_01",
+    "enquiryId": "winter_test_enquiry_217",
+    "customerId": "winter_test_buyer_0217",
+    "productId": "hand_warmers",
+    "text": "kalau 3 unit hand warmers kena bayar berapa?",
+    "at": "2026-11-18T03:34:39Z"
+  },
+  {
+    "id": "winter_test_message_219_01",
+    "enquiryId": "winter_test_enquiry_219",
+    "customerId": "winter_test_buyer_0219",
+    "productId": "fleece_leggings",
+    "text": "Saya kira hari sampai Fleece-lined Leggings untuk Kuantan. Tarikh pos yang jadi permulaan kiraan?",
+    "at": "2026-11-18T07:53:16Z"
+  },
+  {
+    "id": "winter_test_message_220_01",
+    "enquiryId": "winter_test_enquiry_220",
+    "customerId": "winter_test_buyer_0220",
+    "productId": "thermal_top",
+    "text": "Kalau bungkusan Thermal Crew Top dah keluar dari kedai, berapa lama biasanya nak sampai Sandakan?",
+    "at": "2026-11-18T10:45:25Z"
+  },
+  {
+    "id": "winter_test_message_220_02",
+    "enquiryId": "winter_test_enquiry_220",
+    "customerId": "winter_test_buyer_0220",
+    "productId": "thermal_top",
+    "text": "maknanya hari saya bayar belum mula kira lah?",
+    "at": "2026-11-18T10:52:34Z"
+  },
+  {
+    "id": "winter_test_message_221_01",
+    "enquiryId": "winter_test_enquiry_221",
+    "customerId": "winter_test_buyer_0221",
+    "productId": "thermal_top",
+    "text": "pakai bawah coat terus boleh? atau tengah tu kena ada lagi satu lapis",
+    "at": "2026-11-18T10:58:16Z"
+  },
+  {
+    "id": "winter_test_message_222_01",
+    "enquiryId": "winter_test_enquiry_222",
+    "customerId": "winter_test_buyer_0222",
+    "productId": "hand_warmers",
+    "text": "hand warmer pasangan tu bungkus individu?",
+    "at": "2026-11-18T11:43:37Z"
+  },
+  {
+    "id": "winter_test_message_222_02",
+    "enquiryId": "winter_test_enquiry_222",
+    "customerId": "winter_test_buyer_0222",
+    "productId": "hand_warmers",
+    "text": "boleh repeat harga untuk satu hand warmers je?",
+    "at": "2026-11-18T11:52:18Z"
+  },
+  {
+    "id": "winter_test_message_223_01",
+    "enquiryId": "winter_test_enquiry_223",
+    "customerId": "winter_test_buyer_0019",
+    "productId": "touchscreen_gloves",
+    "text": "jari mana boleh guna skrin kalau pakai glove ni?",
+    "at": "2026-11-18T13:26:35Z"
+  },
+  {
+    "id": "winter_test_message_224_01",
+    "enquiryId": "winter_test_enquiry_224",
+    "customerId": "winter_test_buyer_0224",
+    "productId": "thermal_duo",
+    "text": "beli dua ni sorang nak biru gelap, sorang nak charcoal. boleh pilih macam tu?",
+    "at": "2026-11-19T00:24:41Z"
+  },
+  {
+    "id": "winter_test_message_224_02",
+    "enquiryId": "winter_test_enquiry_224",
+    "customerId": "winter_test_buyer_0224",
+    "productId": "thermal_duo",
+    "text": "warna tu bagitau masa bila sebelum bungkus?",
+    "at": "2026-11-19T00:25:23Z"
+  },
+  {
+    "id": "winter_test_message_225_01",
+    "enquiryId": "winter_test_enquiry_225",
+    "customerId": "winter_test_buyer_0082",
+    "productId": "head_to_toe",
+    "text": "Saya belikan untuk abah. kejap, kot termasuk dlm kotak ni ke beli lain?",
+    "at": "2026-11-19T03:40:29Z"
+  },
+  {
+    "id": "winter_test_message_226_01",
+    "enquiryId": "winter_test_enquiry_226",
+    "customerId": "winter_test_buyer_0226",
+    "productId": "thermal_top",
+    "text": "I keep seeing “thermal”. Is it supposed to replace my jumper?",
+    "at": "2026-11-19T03:54:04Z"
+  },
+  {
+    "id": "winter_test_message_227_01",
+    "enquiryId": "winter_test_enquiry_227",
+    "customerId": "winter_test_buyer_0227",
+    "productId": "thermal_top",
+    "text": "inner crew tu jenis ringan? saya cari yg boleh pakai bawah fleece",
+    "at": "2026-11-19T04:42:06Z"
+  },
+  {
+    "id": "winter_test_message_228_01",
+    "enquiryId": "winter_test_enquiry_228",
+    "customerId": "winter_test_buyer_0228",
+    "productId": "thermal_top",
+    "text": "I can't tell the weight of this crew shirt from the pictures",
+    "at": "2026-11-19T04:49:15Z"
+  },
+  {
+    "id": "winter_test_message_229_01",
+    "enquiryId": "winter_test_enquiry_229",
+    "customerId": "winter_test_buyer_0229",
+    "productId": "thermal_duo",
+    "text": "I'm sorting the duo for Bergen by colour. May I keep the first top as listed and change the other to navy?",
+    "at": "2026-11-19T05:43:55Z"
+  },
+  {
+    "id": "winter_test_message_229_02",
+    "enquiryId": "winter_test_enquiry_229",
+    "customerId": "winter_test_buyer_0229",
+    "productId": "thermal_duo",
+    "text": "navy for just the other person, no extra on the bill?",
+    "at": "2026-11-19T05:49:14Z"
+  },
+  {
+    "id": "winter_test_message_230_01",
+    "enquiryId": "winter_test_enquiry_230",
+    "customerId": "winter_test_buyer_0230",
+    "productId": "fleece_leggings",
+    "text": "Payment for Fleece-lined Leggings is ready. Which day counts as day one of shipping to Kuantan?",
+    "at": "2026-11-19T06:35:56Z"
+  },
+  {
+    "id": "winter_test_message_231_01",
+    "enquiryId": "winter_test_enquiry_231",
+    "customerId": "winter_test_buyer_0231",
+    "productId": "thermal_top",
+    "text": "Will I regret leaving my mid layer at home if I wear this crew neck around Ottawa?",
+    "at": "2026-11-19T09:27:35Z"
+  },
+  {
+    "id": "winter_test_message_232_01",
+    "enquiryId": "winter_test_enquiry_232",
+    "customerId": "winter_test_buyer_0108",
+    "productId": "head_to_toe",
+    "text": "Can I cross an outer jacket off my shopping list for Busan after ordering the Head-to-Toe Winter Set?",
+    "at": "2026-11-19T11:29:10Z"
+  },
+  {
+    "id": "winter_test_message_233_01",
+    "enquiryId": "winter_test_enquiry_233",
+    "customerId": "winter_test_buyer_0233",
+    "productId": "thermal_duo",
+    "text": "Any chance of getting two colours when we share the set?",
+    "at": "2026-11-19T12:35:52Z"
+  },
+  {
+    "id": "winter_test_message_233_02",
+    "enquiryId": "winter_test_enquiry_233",
+    "customerId": "winter_test_buyer_0233",
+    "productId": "thermal_duo",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-19T12:50:45Z"
+  },
+  {
+    "id": "winter_test_message_234_01",
+    "enquiryId": "winter_test_enquiry_234",
+    "customerId": "winter_test_buyer_0234",
+    "productId": "head_to_toe",
+    "text": "We already have coats. does head to toe mean I can leave my jacket at home?",
+    "at": "2026-11-19T13:56:31Z"
+  },
+  {
+    "id": "winter_test_message_235_01",
+    "enquiryId": "winter_test_enquiry_235",
+    "customerId": "winter_test_buyer_0235",
+    "productId": "thermal_long_johns",
+    "text": "ada set seluar panjang thermal + crew socks 2 pasang sekali?",
+    "at": "2026-11-19T13:58:32Z"
+  },
+  {
+    "id": "winter_test_message_236_01",
+    "enquiryId": "winter_test_enquiry_236",
+    "customerId": "winter_test_buyer_0236",
+    "productId": "crew_socks",
+    "text": "price check for a single crew socks please",
+    "at": "2026-11-20T09:40:38Z"
+  },
+  {
+    "id": "winter_test_message_237_01",
+    "enquiryId": "winter_test_enquiry_237",
+    "customerId": "winter_test_buyer_0237",
+    "productId": "head_to_toe",
+    "text": "head-to-toe set satu berapa ringgit eh",
+    "at": "2026-11-20T10:08:08Z"
+  },
+  {
+    "id": "winter_test_message_237_02",
+    "enquiryId": "winter_test_enquiry_237",
+    "customerId": "winter_test_buyer_0237",
+    "productId": "head_to_toe",
+    "text": "boleh repeat harga untuk satu head-to-toe set je?",
+    "at": "2026-11-20T10:08:43Z"
+  },
+  {
+    "id": "winter_test_message_238_01",
+    "enquiryId": "winter_test_enquiry_238",
+    "customerId": "winter_test_buyer_0238",
+    "productId": "knit_beanie",
+    "text": "Saya kira hari sampai Knit Beanie untuk Miri. Tarikh pos yang jadi permulaan kiraan?",
+    "at": "2026-11-20T10:43:54Z"
+  },
+  {
+    "id": "winter_test_message_239_01",
+    "enquiryId": "winter_test_enquiry_239",
+    "customerId": "winter_test_buyer_0239",
+    "productId": "down_jacket",
+    "text": "jaket down tu ada pouch sekali dlm harga?",
+    "at": "2026-11-21T02:00:54Z"
+  },
+  {
+    "id": "winter_test_message_240_01",
+    "enquiryId": "winter_test_enquiry_240",
+    "customerId": "winter_test_buyer_0240",
+    "productId": "crew_socks",
+    "text": "Which code do I give my sister for the crew socks?",
+    "at": "2026-11-21T03:13:06Z"
+  },
+  {
+    "id": "winter_test_message_241_01",
+    "enquiryId": "winter_test_enquiry_241",
+    "customerId": "winter_test_buyer_0241",
+    "productId": "head_to_toe",
+    "text": "Nak bagi sebagai hadiah. kalau 2 unit head-to-toe set kena bayar berapa?",
+    "at": "2026-11-21T03:27:13Z"
+  },
+  {
+    "id": "winter_test_message_241_02",
+    "enquiryId": "winter_test_enquiry_241",
+    "customerId": "winter_test_buyer_0241",
+    "productId": "head_to_toe",
+    "text": "nanti senang cari semula. boleh bagi SKU dia?",
+    "at": "2026-11-21T03:39:05Z"
+  },
+  {
+    "id": "winter_test_message_242_01",
+    "enquiryId": "winter_test_enquiry_242",
+    "customerId": "winter_test_buyer_0242",
+    "productId": "thermal_turtleneck",
+    "text": "what does the inside of the turtle neck feel like?",
+    "at": "2026-11-21T04:47:34Z"
+  },
+  {
+    "id": "winter_test_message_243_01",
+    "enquiryId": "winter_test_enquiry_243",
+    "customerId": "winter_test_buyer_0243",
+    "productId": "thermal_long_johns",
+    "text": "boleh buat combo untuk bottom thermal dengan dua pasang crew socks sekali?",
+    "at": "2026-11-21T04:51:44Z"
+  },
+  {
+    "id": "winter_test_message_244_01",
+    "enquiryId": "winter_test_enquiry_244",
+    "customerId": "winter_test_buyer_0244",
+    "productId": "thermal_long_johns",
+    "text": "Trying to keep the order in budget. trying to buy one thermal bottom with a spare pair of crew socks as well as the first pair. any set for that?",
+    "at": "2026-11-21T05:11:45Z"
+  },
+  {
+    "id": "winter_test_message_244_02",
+    "enquiryId": "winter_test_enquiry_244",
+    "customerId": "winter_test_buyer_0244",
+    "productId": "thermal_long_johns",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-21T05:16:02Z"
+  },
+  {
+    "id": "winter_test_message_245_01",
+    "enquiryId": "winter_test_enquiry_245",
+    "customerId": "winter_test_buyer_0245",
+    "productId": "neck_warmer",
+    "text": "What amount should I put beside one Fleece Neck Warmer on my expense sheet for Aomori?",
+    "at": "2026-11-21T05:26:26Z"
+  },
+  {
+    "id": "winter_test_message_246_01",
+    "enquiryId": "winter_test_enquiry_246",
+    "customerId": "winter_test_buyer_0246",
+    "productId": "ankle_socks",
+    "text": "ankle ones — one pair in the packet or more?",
+    "at": "2026-11-21T06:00:29Z"
+  },
+  {
+    "id": "winter_test_message_247_01",
+    "enquiryId": "winter_test_enquiry_247",
+    "customerId": "winter_test_buyer_0247",
+    "productId": "thermal_top",
+    "text": "Beg saya kecik je. kalau pakai crew ni saja masa dingin sesuai tak",
+    "at": "2026-11-21T06:28:54Z"
+  },
+  {
+    "id": "winter_test_message_247_02",
+    "enquiryId": "winter_test_enquiry_247",
+    "customerId": "winter_test_buyer_0247",
+    "productId": "thermal_top",
+    "text": "yang ni ringan, fleece baru lapisan tengah betul?",
+    "at": "2026-11-21T06:32:16Z"
+  },
+  {
+    "id": "winter_test_message_247_03",
+    "enquiryId": "winter_test_enquiry_247",
+    "customerId": "winter_test_buyer_0247",
+    "productId": "thermal_top",
+    "text": "baik kak nanti sy decide dulu",
+    "at": "2026-11-21T06:34:13Z"
+  },
+  {
+    "id": "winter_test_message_248_01",
+    "enquiryId": "winter_test_enquiry_248",
+    "customerId": "winter_test_buyer_0248",
+    "productId": "thermal_duo",
+    "text": "could you split the colours before you pack my two tops?",
+    "at": "2026-11-21T07:14:41Z"
+  },
+  {
+    "id": "winter_test_message_249_01",
+    "enquiryId": "winter_test_enquiry_249",
+    "customerId": "winter_test_buyer_0249",
+    "productId": null,
+    "text": "Kawan yang pergi Bergen pesan cari but salji. Kedai ada benda tu?",
+    "at": "2026-11-21T07:28:16Z"
+  },
+  {
+    "id": "winter_test_message_249_02",
+    "enquiryId": "winter_test_enquiry_249",
+    "customerId": "winter_test_buyer_0249",
+    "productId": null,
+    "text": "baik kak nanti sy decide dulu",
+    "at": "2026-11-21T07:30:40Z"
+  },
+  {
+    "id": "winter_test_message_250_01",
+    "enquiryId": "winter_test_enquiry_250",
+    "customerId": "winter_test_buyer_0250",
+    "productId": "thermal_long_johns",
+    "text": "Nak order semua sekali. kalau letak satu long johns dan dua pasang stoking crew dalam order, ada harga pakej?",
+    "at": "2026-11-21T08:26:42Z"
+  },
+  {
+    "id": "winter_test_message_251_01",
+    "enquiryId": "winter_test_enquiry_251",
+    "customerId": "winter_test_buyer_0251",
+    "productId": "thermal_long_johns",
+    "text": "Our group for Nagano wants a single deal covering the thermal bottoms and two pairs of crew socks. Is there one?",
+    "at": "2026-11-21T09:40:44Z"
+  },
+  {
+    "id": "winter_test_message_252_01",
+    "enquiryId": "winter_test_enquiry_252",
+    "customerId": "winter_test_buyer_0252",
+    "productId": "long_thermal_top",
+    "text": "Saya tengah survey dulu. potongan lengan top labuh tu besar ke rapat?",
+    "at": "2026-11-21T10:44:12Z"
+  },
+  {
+    "id": "winter_test_message_253_01",
+    "enquiryId": "winter_test_enquiry_253",
+    "customerId": "winter_test_buyer_0253",
+    "productId": "thermal_long_johns",
+    "text": "saya ada RM50 lagi. cukup utk long johns seunit?",
+    "at": "2026-11-21T11:37:25Z"
+  },
+  {
+    "id": "winter_test_message_254_01",
+    "enquiryId": "winter_test_enquiry_254",
+    "customerId": "winter_test_buyer_0254",
+    "productId": "thermal_long_johns",
+    "text": "Kalau gabungkan long johns dengan dua pasang stoking crew untuk Sapporo, kedai ada tawarkan set tu?",
+    "at": "2026-11-21T12:05:00Z"
+  },
+  {
+    "id": "winter_test_message_255_01",
+    "enquiryId": "winter_test_enquiry_255",
+    "customerId": "winter_test_buyer_0255",
+    "productId": "thermal_turtleneck",
+    "text": "just checking the shipping time for Kuantan before I place this",
+    "at": "2026-11-21T12:18:19Z"
+  },
+  {
+    "id": "winter_test_message_256_01",
+    "enquiryId": "winter_test_enquiry_256",
+    "customerId": "winter_test_buyer_0256",
+    "productId": "thermal_duo",
+    "text": "first top nak arang, satu lagi navy. boleh pesan sebelum pack?",
+    "at": "2026-11-22T03:59:04Z"
+  },
+  {
+    "id": "winter_test_message_256_02",
+    "enquiryId": "winter_test_enquiry_256",
+    "customerId": "winter_test_buyer_0256",
+    "productId": "thermal_duo",
+    "text": "warna tu bagitau masa bila sebelum bungkus?",
+    "at": "2026-11-22T04:02:46Z"
+  },
+  {
+    "id": "winter_test_message_257_01",
+    "enquiryId": "winter_test_enquiry_257",
+    "customerId": "winter_test_buyer_0257",
+    "productId": "layer_duo",
+    "text": "What amount should I put beside one Layer Duo on my expense sheet for Niseko?",
+    "at": "2026-11-22T04:57:58Z"
+  },
+  {
+    "id": "winter_test_message_258_01",
+    "enquiryId": "winter_test_enquiry_258",
+    "customerId": "winter_test_buyer_0258",
+    "productId": "long_thermal_top",
+    "text": "Adik hantar link ni. potongan lengan top labuh tu besar ke rapat?",
+    "at": "2026-11-22T05:25:02Z"
+  },
+  {
+    "id": "winter_test_message_258_02",
+    "enquiryId": "winter_test_enquiry_258",
+    "customerId": "winter_test_buyer_0258",
+    "productId": "long_thermal_top",
+    "text": "nanti senang cari semula. boleh bagi SKU dia?",
+    "at": "2026-11-22T05:26:17Z"
+  },
+  {
+    "id": "winter_test_message_258_03",
+    "enquiryId": "winter_test_enquiry_258",
+    "customerId": "winter_test_buyer_0258",
+    "productId": "long_thermal_top",
+    "text": "baik kak nanti sy decide dulu",
+    "at": "2026-11-22T05:33:31Z"
+  },
+  {
+    "id": "winter_test_message_259_01",
+    "enquiryId": "winter_test_enquiry_259",
+    "customerId": "winter_test_buyer_0259",
+    "productId": "thermal_duo",
+    "text": "Saiz kami sama. tak nampak button warna kedua kat set duo",
+    "at": "2026-11-22T06:03:43Z"
+  },
+  {
+    "id": "winter_test_message_260_01",
+    "enquiryId": "winter_test_enquiry_260",
+    "customerId": "winter_test_buyer_0260",
+    "productId": "fleece_leggings",
+    "text": "I wear my own socks. Are the feet on the leggings open?",
+    "at": "2026-11-22T06:56:24Z"
+  },
+  {
+    "id": "winter_test_message_261_01",
+    "enquiryId": "winter_test_enquiry_261",
+    "customerId": "winter_test_buyer_0261",
+    "productId": "fleece_jacket",
+    "text": "can this fleece jacket go through a cold wash?",
+    "at": "2026-11-22T06:58:41Z"
+  },
+  {
+    "id": "winter_test_message_262_01",
+    "enquiryId": "winter_test_enquiry_262",
+    "customerId": "winter_test_buyer_0262",
+    "productId": "legs_warm_set",
+    "text": "legs set satu berapa ringgit eh",
+    "at": "2026-11-22T07:47:08Z"
+  },
+  {
+    "id": "winter_test_message_263_01",
+    "enquiryId": "winter_test_enquiry_263",
+    "customerId": "winter_test_buyer_0263",
+    "productId": "thermal_top",
+    "text": "crew top boleh cuci air panas ke sejuk?",
+    "at": "2026-11-22T08:15:23Z"
+  },
+  {
+    "id": "winter_test_message_264_01",
+    "enquiryId": "winter_test_enquiry_264",
+    "customerId": "winter_test_buyer_0264",
+    "productId": "thermal_long_johns",
+    "text": "Saya tengah kira bajet. ada set seluar panjang thermal + crew socks 2 pasang sekali?",
+    "at": "2026-11-22T09:25:00Z"
+  },
+  {
+    "id": "winter_test_message_264_02",
+    "enquiryId": "winter_test_enquiry_264",
+    "customerId": "winter_test_buyer_0264",
+    "productId": "thermal_long_johns",
+    "text": "haa baru faham, terima kasih banyak",
+    "at": "2026-11-22T09:33:27Z"
+  },
+  {
+    "id": "winter_test_message_265_01",
+    "enquiryId": "winter_test_enquiry_265",
+    "customerId": "winter_test_buyer_0265",
+    "productId": "hand_warmers",
+    "text": "hand warmer tu semua sekali satu plastik ke?",
+    "at": "2026-11-22T11:09:02Z"
+  },
+  {
+    "id": "winter_test_message_266_01",
+    "enquiryId": "winter_test_enquiry_266",
+    "customerId": "winter_test_buyer_0266",
+    "productId": "thermal_top",
+    "text": "Angin sejuk di Calgary nanti, baju crew ni patut duduk bawah jaket atau boleh pakai sendiri?",
+    "at": "2026-11-22T11:18:28Z"
+  },
+  {
+    "id": "winter_test_message_267_01",
+    "enquiryId": "winter_test_enquiry_267",
+    "customerId": "winter_test_buyer_0267",
+    "productId": "fleece_leggings",
+    "text": "I leave next week. what's the delivery window for Ipoh once the courier has it?",
+    "at": "2026-11-22T11:19:01Z"
+  },
+  {
+    "id": "winter_test_message_267_02",
+    "enquiryId": "winter_test_enquiry_267",
+    "customerId": "winter_test_buyer_0267",
+    "productId": "fleece_leggings",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-22T11:21:31Z"
+  },
+  {
+    "id": "winter_test_message_268_01",
+    "enquiryId": "winter_test_enquiry_268",
+    "customerId": "winter_test_buyer_0268",
+    "productId": "thermal_top",
+    "text": "I already have a windbreaker. which layer would you use the crew neck for?",
+    "at": "2026-11-22T11:43:40Z"
+  },
+  {
+    "id": "winter_test_message_269_01",
+    "enquiryId": "winter_test_enquiry_269",
+    "customerId": "winter_test_buyer_0269",
+    "productId": "thermal_long_johns",
+    "text": "Can the two pairs of crew socks go in a deal with these thermal bottoms?",
+    "at": "2026-11-22T13:13:53Z"
+  },
+  {
+    "id": "winter_test_message_269_02",
+    "enquiryId": "winter_test_enquiry_269",
+    "customerId": "winter_test_buyer_0269",
+    "productId": "thermal_long_johns",
+    "text": "does that total include both sock pairs?",
+    "at": "2026-11-22T13:17:45Z"
+  },
+  {
+    "id": "winter_test_message_269_03",
+    "enquiryId": "winter_test_enquiry_269",
+    "customerId": "winter_test_buyer_0269",
+    "productId": "thermal_long_johns",
+    "text": "great, I've got what I need now. cheers",
+    "at": "2026-11-22T13:19:30Z"
+  },
+  {
+    "id": "winter_test_message_270_01",
+    "enquiryId": "winter_test_enquiry_270",
+    "customerId": "winter_test_buyer_0270",
+    "productId": "thermal_top",
+    "text": "saya ada RM75 lagi. cukup utk crew top seunit?",
+    "at": "2026-11-22T13:48:50Z"
+  },
+  {
+    "id": "winter_test_message_271_01",
+    "enquiryId": "winter_test_enquiry_271",
+    "customerId": "winter_test_buyer_0146",
+    "productId": "head_to_toe",
+    "text": "does head to toe mean I can leave my jacket at home?",
+    "at": "2026-11-22T13:51:03Z"
+  },
+  {
+    "id": "winter_test_message_272_01",
+    "enquiryId": "winter_test_enquiry_272",
+    "customerId": "winter_test_buyer_0272",
+    "productId": "head_to_toe",
+    "text": "Kot memang dah ada. kejap, kot termasuk dlm kotak ni ke beli lain?",
+    "at": "2026-11-23T01:23:31Z"
+  },
+  {
+    "id": "winter_test_message_273_01",
+    "enquiryId": "winter_test_enquiry_273",
+    "customerId": "winter_test_buyer_0273",
+    "productId": "long_thermal_top",
+    "text": "bahagian lengan model long top tu longgar?",
+    "at": "2026-11-23T04:11:57Z"
+  },
+  {
+    "id": "winter_test_message_274_01",
+    "enquiryId": "winter_test_enquiry_274",
+    "customerId": "winter_test_buyer_0217",
+    "productId": "long_thermal_top",
+    "text": "saya ada RM100 lagi. cukup utk long top seunit?",
+    "at": "2026-11-23T09:53:47Z"
+  },
+  {
+    "id": "winter_test_message_275_01",
+    "enquiryId": "winter_test_enquiry_275",
+    "customerId": "winter_test_buyer_0275",
+    "productId": "thermal_turtleneck",
+    "text": "is the neck top brushed on the inside or smooth?",
+    "at": "2026-11-23T10:06:09Z"
+  },
+  {
+    "id": "winter_test_message_276_01",
+    "enquiryId": "winter_test_enquiry_276",
+    "customerId": "winter_test_buyer_0276",
+    "productId": "thermal_duo",
+    "text": "Any chance of getting two colours when we share the set?",
+    "at": "2026-11-23T10:57:22Z"
+  },
+  {
+    "id": "winter_test_message_277_01",
+    "enquiryId": "winter_test_enquiry_277",
+    "customerId": "winter_test_buyer_0277",
+    "productId": "touchscreen_gloves",
+    "text": "glove tu touch kat telunjuk atau jari semua?",
+    "at": "2026-11-23T11:32:53Z"
+  },
+  {
+    "id": "winter_test_message_278_01",
+    "enquiryId": "winter_test_enquiry_278",
+    "customerId": "winter_test_buyer_0278",
+    "productId": "long_thermal_top",
+    "text": "long top satu berapa ringgit eh",
+    "at": "2026-11-23T12:44:32Z"
+  },
+  {
+    "id": "winter_test_message_278_02",
+    "enquiryId": "winter_test_enquiry_278",
+    "customerId": "winter_test_buyer_0278",
+    "productId": "long_thermal_top",
+    "text": "boleh repeat harga untuk satu long top je?",
+    "at": "2026-11-23T12:45:31Z"
+  },
+  {
+    "id": "winter_test_message_279_01",
+    "enquiryId": "winter_test_enquiry_279",
+    "customerId": "winter_test_buyer_0279",
+    "productId": "thermal_long_johns",
+    "text": "trying to buy one thermal bottom with a spare pair of crew socks as well as the first pair. any set for that?",
+    "at": "2026-11-23T13:13:39Z"
+  },
+  {
+    "id": "winter_test_message_279_02",
+    "enquiryId": "winter_test_enquiry_279",
+    "customerId": "winter_test_buyer_0279",
+    "productId": "thermal_long_johns",
+    "text": "and that is at the normal item prices?",
+    "at": "2026-11-23T13:14:23Z"
+  },
+  {
+    "id": "winter_test_message_279_03",
+    "enquiryId": "winter_test_enquiry_279",
+    "customerId": "winter_test_buyer_0279",
+    "productId": "thermal_long_johns",
+    "text": "great, I've got what I need now. cheers",
+    "at": "2026-11-23T13:20:21Z"
+  },
+  {
+    "id": "winter_test_message_280_01",
+    "enquiryId": "winter_test_enquiry_280",
+    "customerId": "winter_test_buyer_0087",
+    "productId": null,
+    "text": "Kawan yang pergi Asahikawa pesan cari but salji. Kedai ada benda tu?",
+    "at": "2026-11-23T13:36:57Z"
+  },
+  {
+    "id": "winter_test_message_281_01",
+    "enquiryId": "winter_test_enquiry_281",
+    "customerId": "winter_test_buyer_0281",
+    "productId": "long_thermal_top",
+    "text": "panjang baju long thermal ni sampai mana",
+    "at": "2026-11-24T04:36:12Z"
+  },
+  {
+    "id": "winter_test_message_281_02",
+    "enquiryId": "winter_test_enquiry_281",
+    "customerId": "winter_test_buyer_0281",
+    "productId": "long_thermal_top",
+    "text": "boleh repeat harga untuk satu long top je?",
+    "at": "2026-11-24T04:38:10Z"
+  },
+  {
+    "id": "winter_test_message_282_01",
+    "enquiryId": "winter_test_enquiry_282",
+    "customerId": "winter_test_buyer_0282",
+    "productId": "thermal_long_johns",
+    "text": "saya ada RM200 lagi. cukup utk long johns seunit?",
+    "at": "2026-11-24T05:42:27Z"
+  },
+  {
+    "id": "winter_test_message_283_01",
+    "enquiryId": "winter_test_enquiry_283",
+    "customerId": "winter_test_buyer_0082",
+    "productId": null,
+    "text": "sy tengah cari gogal ski, ada jual tak kat kedai ni?",
+    "at": "2026-11-24T09:30:53Z"
+  },
+  {
+    "id": "winter_test_message_284_01",
+    "enquiryId": "winter_test_enquiry_284",
+    "customerId": "winter_test_buyer_0284",
+    "productId": "hand_warmers",
+    "text": "Adik hantar link ni. hand warmers tu boleh buka sepasang dulu ke?",
+    "at": "2026-11-24T11:21:18Z"
+  },
+  {
+    "id": "winter_test_message_285_01",
+    "enquiryId": "winter_test_enquiry_285",
+    "customerId": "winter_test_buyer_0285",
+    "productId": "thermal_top",
+    "text": "Hard to judge thickness online. Is this crew a light thermal?",
+    "at": "2026-11-24T12:35:09Z"
+  },
+  {
+    "id": "winter_test_message_286_01",
+    "enquiryId": "winter_test_enquiry_286",
+    "customerId": "winter_test_buyer_0286",
+    "productId": null,
+    "text": "sy tengah cari pelindung betis salji, ada jual tak kat kedai ni?",
+    "at": "2026-11-24T13:07:42Z"
+  },
+  {
+    "id": "winter_test_message_287_01",
+    "enquiryId": "winter_test_enquiry_287",
+    "customerId": "winter_test_buyer_0287",
+    "productId": "touchscreen_gloves",
+    "text": "nak tekan phone, jari mana boleh guna?",
+    "at": "2026-11-25T00:09:18Z"
+  },
+  {
+    "id": "winter_test_message_288_01",
+    "enquiryId": "winter_test_enquiry_288",
+    "customerId": "winter_test_buyer_0288",
+    "productId": "head_to_toe",
+    "text": "I've got gloves and a hat already. What else is in that winter box?",
+    "at": "2026-11-25T00:19:37Z"
+  },
+  {
+    "id": "winter_test_message_289_01",
+    "enquiryId": "winter_test_enquiry_289",
+    "customerId": "winter_test_buyer_0289",
+    "productId": null,
+    "text": "sy tengah cari tapak cengkaman ais, ada jual tak kat kedai ni?",
+    "at": "2026-11-25T03:37:47Z"
+  },
+  {
+    "id": "winter_test_message_291_01",
+    "enquiryId": "winter_test_enquiry_291",
+    "customerId": "winter_test_buyer_0291",
+    "productId": "hand_warmers",
+    "text": "hand warmer pasangan tu bungkus individu?",
+    "at": "2026-11-25T05:20:10Z"
+  },
+  {
+    "id": "winter_test_message_290_01",
+    "enquiryId": "winter_test_enquiry_290",
+    "customerId": "winter_test_buyer_0290",
+    "productId": "fleece_leggings",
+    "text": "My sister sent me this listing. does the leggings foot section come closed?",
+    "at": "2026-11-25T05:20:33Z"
+  },
+  {
+    "id": "winter_test_message_291_02",
+    "enquiryId": "winter_test_enquiry_291",
+    "customerId": "winter_test_buyer_0291",
+    "productId": "hand_warmers",
+    "text": "boleh repeat harga untuk satu hand warmers je?",
+    "at": "2026-11-25T05:21:34Z"
+  },
+  {
+    "id": "winter_test_message_290_02",
+    "enquiryId": "winter_test_enquiry_290",
+    "customerId": "winter_test_buyer_0290",
+    "productId": "fleece_leggings",
+    "text": "and if I write it down, how much for just one?",
+    "at": "2026-11-25T05:22:05Z"
+  },
+  {
+    "id": "winter_test_message_292_01",
+    "enquiryId": "winter_test_enquiry_292",
+    "customerId": "winter_test_buyer_0292",
+    "productId": "thermal_turtleneck",
+    "text": "Does the turtleneck have that brushed lining?",
+    "at": "2026-11-25T05:49:57Z"
+  },
+  {
+    "id": "winter_test_message_293_01",
+    "enquiryId": "winter_test_enquiry_293",
+    "customerId": "winter_test_buyer_0293",
+    "productId": "thermal_duo",
+    "text": "I only want to switch one of the duo to blue. How do I choose that?",
+    "at": "2026-11-25T05:59:52Z"
+  },
+  {
+    "id": "winter_test_message_294_01",
+    "enquiryId": "winter_test_enquiry_294",
+    "customerId": "winter_test_buyer_0294",
+    "productId": "thermal_duo",
+    "text": "Which code do I give my sister for the thermal duo?",
+    "at": "2026-11-25T06:14:34Z"
+  },
+  {
+    "id": "winter_test_message_294_02",
+    "enquiryId": "winter_test_enquiry_294",
+    "customerId": "winter_test_buyer_0294",
+    "productId": "thermal_duo",
+    "text": "and if I write it down, how much for just one?",
+    "at": "2026-11-25T06:15:42Z"
+  },
+  {
+    "id": "winter_test_message_294_03",
+    "enquiryId": "winter_test_enquiry_294",
+    "customerId": "winter_test_buyer_0294",
+    "productId": "thermal_duo",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-25T06:17:39Z"
+  },
+  {
+    "id": "winter_test_message_295_01",
+    "enquiryId": "winter_test_enquiry_295",
+    "customerId": "winter_test_buyer_0295",
+    "productId": "knit_beanie",
+    "text": "there isn't a size chart for the beanie. does it stretch?",
+    "at": "2026-11-25T06:52:12Z"
+  },
+  {
+    "id": "winter_test_message_296_01",
+    "enquiryId": "winter_test_enquiry_296",
+    "customerId": "winter_test_buyer_0296",
+    "productId": "head_to_toe",
+    "text": "The set saves me buying a coat too, right?",
+    "at": "2026-11-25T08:32:58Z"
+  },
+  {
+    "id": "winter_test_message_296_02",
+    "enquiryId": "winter_test_enquiry_296",
+    "customerId": "winter_test_buyer_0296",
+    "productId": "head_to_toe",
+    "text": "got it about the coat. there's a neck warmer in there though?",
+    "at": "2026-11-25T08:34:38Z"
+  },
+  {
+    "id": "winter_test_message_296_03",
+    "enquiryId": "winter_test_enquiry_296",
+    "customerId": "winter_test_buyer_0296",
+    "productId": "head_to_toe",
+    "text": "great, I've got what I need now. cheers",
+    "at": "2026-11-25T08:36:06Z"
+  },
+  {
+    "id": "winter_test_message_297_01",
+    "enquiryId": "winter_test_enquiry_297",
+    "customerId": "winter_test_buyer_0297",
+    "productId": "head_to_toe",
+    "text": "What amount should I put beside one Head-to-Toe Winter Set on my expense sheet for Tromsø?",
+    "at": "2026-11-25T09:32:54Z"
+  },
+  {
+    "id": "winter_test_message_297_02",
+    "enquiryId": "winter_test_enquiry_297",
+    "customerId": "winter_test_buyer_0297",
+    "productId": "head_to_toe",
+    "text": "and if I write it down, how much for just one?",
+    "at": "2026-11-25T09:37:26Z"
+  },
+  {
+    "id": "winter_test_message_298_01",
+    "enquiryId": "winter_test_enquiry_298",
+    "customerId": "winter_test_buyer_0152",
+    "productId": "thermal_long_johns",
+    "text": "I've already got enough tops. Can the two pairs of crew socks go in a deal with these thermal bottoms?",
+    "at": "2026-11-25T09:50:14Z"
+  },
+  {
+    "id": "winter_test_message_299_01",
+    "enquiryId": "winter_test_enquiry_299",
+    "customerId": "winter_test_buyer_0299",
+    "productId": "head_to_toe",
+    "text": "Someone is lending me a coat for Tromsø. Will I end up with two if I buy Head-to-Toe?",
+    "at": "2026-11-25T10:09:35Z"
+  },
+  {
+    "id": "winter_test_message_299_02",
+    "enquiryId": "winter_test_enquiry_299",
+    "customerId": "winter_test_buyer_0299",
+    "productId": "head_to_toe",
+    "text": "perfect, that's clear now. have a good one",
+    "at": "2026-11-25T10:24:58Z"
+  },
+  {
+    "id": "winter_test_message_300_01",
+    "enquiryId": "winter_test_enquiry_300",
+    "customerId": "winter_test_buyer_0295",
+    "productId": "crew_socks",
+    "text": "What's my subtotal for 3 of the crew socks?",
+    "at": "2026-11-25T11:33:28Z"
+  },
+  {
+    "id": "winter_test_message_301_01",
+    "enquiryId": "winter_test_enquiry_301",
+    "customerId": "winter_test_buyer_0301",
+    "productId": "thermal_top",
+    "text": "yang crew ni lepas basuh boleh masuk dryer ke",
+    "at": "2026-11-25T11:36:13Z"
+  },
+  {
+    "id": "winter_test_message_302_01",
+    "enquiryId": "winter_test_enquiry_302",
+    "customerId": "winter_test_buyer_0302",
+    "productId": "head_to_toe",
+    "text": "The set saves me buying a coat too, right?",
+    "at": "2026-11-25T13:56:21Z"
+  },
+  {
+    "id": "winter_test_message_302_02",
+    "enquiryId": "winter_test_enquiry_302",
+    "customerId": "winter_test_buyer_0302",
+    "productId": "head_to_toe",
+    "text": "got it about the coat. there's a neck warmer in there though?",
+    "at": "2026-11-25T13:58:39Z"
+  },
+  {
+    "id": "winter_test_message_303_01",
+    "enquiryId": "winter_test_enquiry_303",
+    "customerId": "winter_test_buyer_0303",
+    "productId": "fleece_leggings",
+    "text": "I need footless leggings. is this the right pair?",
+    "at": "2026-11-25T13:59:40Z"
+  },
+  {
+    "id": "winter_test_message_304_01",
+    "enquiryId": "winter_test_enquiry_304",
+    "customerId": "winter_test_buyer_0304",
+    "productId": "knee_socks",
+    "text": "kalau ambil knee high dia tutup lutut skali ke",
+    "at": "2026-11-26T00:04:23Z"
+  },
+  {
+    "id": "winter_test_message_305_01",
+    "enquiryId": "winter_test_enquiry_305",
+    "customerId": "winter_test_buyer_0305",
+    "productId": "down_jacket",
+    "text": "kena beli kantung down jacket asing ke",
+    "at": "2026-11-26T00:44:10Z"
+  },
+  {
+    "id": "winter_test_message_306_01",
+    "enquiryId": "winter_test_enquiry_306",
+    "customerId": "winter_test_buyer_0306",
+    "productId": "thermal_top",
+    "text": "nipis mcm baju dalam tak yang crew ni? risau sejuk",
+    "at": "2026-11-26T01:52:55Z"
+  },
+  {
+    "id": "winter_test_message_307_01",
+    "enquiryId": "winter_test_enquiry_307",
+    "customerId": "winter_test_buyer_0307",
+    "productId": "knee_socks",
+    "text": "stoking panjang tu sampai atas lutut tak?",
+    "at": "2026-11-26T07:05:43Z"
+  },
+  {
+    "id": "winter_test_message_308_01",
+    "enquiryId": "winter_test_enquiry_308",
+    "customerId": "winter_test_buyer_0308",
+    "productId": "thermal_duo",
+    "text": "Kami berdua ke Sendai dan nak warna berlainan. Bahagian mana pilih navy untuk baju kedua?",
+    "at": "2026-11-26T11:29:41Z"
+  },
+  {
+    "id": "winter_test_message_310_01",
+    "enquiryId": "winter_test_enquiry_310",
+    "customerId": "winter_test_buyer_0310",
+    "productId": "touchscreen_gloves",
+    "text": "Ni untuk order ramai-ramai. nak tekan phone, jari mana boleh guna?",
+    "at": "2026-11-26T11:34:13Z"
+  },
+  {
+    "id": "winter_test_message_309_01",
+    "enquiryId": "winter_test_enquiry_309",
+    "customerId": "winter_test_buyer_0309",
+    "productId": "thermal_top",
+    "text": "Trying to choose between shipping and pickup. just checking the shipping time for Kuantan before I place this",
+    "at": "2026-11-26T11:34:19Z"
+  },
+  {
+    "id": "winter_test_message_311_01",
+    "enquiryId": "winter_test_enquiry_311",
+    "customerId": "winter_test_buyer_0311",
+    "productId": "thermal_turtleneck",
+    "text": "is the neck top brushed on the inside or smooth?",
+    "at": "2026-11-26T13:15:20Z"
+  },
+  {
+    "id": "winter_test_message_312_01",
+    "enquiryId": "winter_test_enquiry_312",
+    "customerId": "winter_test_buyer_0312",
+    "productId": "thermal_long_johns",
+    "text": "Our group for Helsinki wants a single deal covering the thermal bottoms and two pairs of crew socks. Is there one?",
+    "at": "2026-11-26T13:35:21Z"
+  },
+  {
+    "id": "winter_test_message_313_01",
+    "enquiryId": "winter_test_enquiry_313",
+    "customerId": "winter_test_buyer_0313",
+    "productId": "thermal_top",
+    "text": "Trying to choose between shipping and pickup. what's the delivery window for Ipoh once the courier has it?",
+    "at": "2026-11-26T13:40:04Z"
+  },
+  {
+    "id": "winter_test_message_314_01",
+    "enquiryId": "winter_test_enquiry_314",
+    "customerId": "winter_test_buyer_0264",
+    "productId": "thermal_long_johns",
+    "text": "Kalau gabungkan long johns dengan dua pasang stoking crew untuk Oslo, kedai ada tawarkan set tu?",
+    "at": "2026-11-27T01:52:54Z"
+  },
+  {
+    "id": "winter_test_message_315_01",
+    "enquiryId": "winter_test_enquiry_315",
+    "customerId": "winter_test_buyer_0315",
+    "productId": "knee_socks",
+    "text": "stoking panjang tu sampai atas lutut tak?",
+    "at": "2026-11-27T05:04:39Z"
+  },
+  {
+    "id": "winter_test_message_316_01",
+    "enquiryId": "winter_test_enquiry_316",
+    "customerId": "winter_test_buyer_0316",
+    "productId": "head_to_toe",
+    "text": "is outerwear part of the head-to-toe package?",
+    "at": "2026-11-27T05:21:12Z"
+  },
+  {
+    "id": "winter_test_message_317_01",
+    "enquiryId": "winter_test_enquiry_317",
+    "customerId": "winter_test_buyer_0269",
+    "productId": "fleece_leggings",
+    "text": "does the leggings foot section come closed?",
+    "at": "2026-11-27T10:34:38Z"
+  },
+  {
+    "id": "winter_test_message_318_01",
+    "enquiryId": "winter_test_enquiry_318",
+    "customerId": "winter_test_buyer_0318",
+    "productId": "ankle_socks",
+    "text": "My sister sent me this listing. is one packet of ankle socks enough for two people?",
+    "at": "2026-11-27T10:34:45Z"
+  },
+  {
+    "id": "winter_test_message_319_01",
+    "enquiryId": "winter_test_enquiry_319",
+    "customerId": "winter_test_buyer_0319",
+    "productId": "thermal_duo",
+    "text": "What's my subtotal for 3 of the thermal duo?",
+    "at": "2026-11-27T11:24:39Z"
+  },
+  {
+    "id": "winter_test_message_320_01",
+    "enquiryId": "winter_test_enquiry_320",
+    "customerId": "winter_test_buyer_0196",
+    "productId": "knit_beanie",
+    "text": "does this hat have different sizes to choose from?",
+    "at": "2026-11-27T11:25:42Z"
+  },
+  {
+    "id": "winter_test_message_321_01",
+    "enquiryId": "winter_test_enquiry_321",
+    "customerId": "winter_test_buyer_0060",
+    "productId": "thermal_duo",
+    "text": "the duo defaults to grey twice. any way to have blue for one?",
+    "at": "2026-11-27T11:36:48Z"
+  },
+  {
+    "id": "winter_test_message_322_01",
+    "enquiryId": "winter_test_enquiry_322",
+    "customerId": "winter_test_buyer_0322",
+    "productId": "head_to_toe",
+    "text": "We already have coats. Is the jacket pictured anywhere on the contents list?",
+    "at": "2026-11-27T11:56:11Z"
+  },
+  {
+    "id": "winter_test_message_323_01",
+    "enquiryId": "winter_test_enquiry_323",
+    "customerId": "winter_test_buyer_0011",
+    "productId": "thermal_duo",
+    "text": "kalau 3 unit thermal duo kena bayar berapa?",
+    "at": "2026-11-27T12:01:44Z"
+  },
+  {
+    "id": "winter_test_message_323_02",
+    "enquiryId": "winter_test_enquiry_323",
+    "customerId": "winter_test_buyer_0011",
+    "productId": "thermal_duo",
+    "text": "boleh repeat harga untuk satu thermal duo je?",
+    "at": "2026-11-27T12:02:30Z"
+  },
+  {
+    "id": "winter_test_message_324_01",
+    "enquiryId": "winter_test_enquiry_324",
+    "customerId": "winter_test_buyer_0003",
+    "productId": "fleece_leggings",
+    "text": "do those fleece leggings stop at the ankle?",
+    "at": "2026-11-28T03:12:30Z"
+  },
+  {
+    "id": "winter_test_message_325_01",
+    "enquiryId": "winter_test_enquiry_325",
+    "customerId": "winter_test_buyer_0325",
+    "productId": "head_to_toe",
+    "text": "does head to toe mean I can leave my jacket at home?",
+    "at": "2026-11-28T03:30:12Z"
+  },
+  {
+    "id": "winter_test_message_326_01",
+    "enquiryId": "winter_test_enquiry_326",
+    "customerId": "winter_test_buyer_0326",
+    "productId": "thermal_duo",
+    "text": "boleh buat warna selang satu utk duo ni?",
+    "at": "2026-11-28T05:02:22Z"
+  },
+  {
+    "id": "winter_test_message_327_01",
+    "enquiryId": "winter_test_enquiry_327",
+    "customerId": "winter_test_buyer_0327",
+    "productId": "head_to_toe",
+    "text": "saya ada RM120 lagi. cukup utk head-to-toe set seunit?",
+    "at": "2026-11-28T06:30:34Z"
+  },
+  {
+    "id": "winter_test_message_328_01",
+    "enquiryId": "winter_test_enquiry_328",
+    "customerId": "winter_test_buyer_0328",
+    "productId": "thermal_long_johns",
+    "text": "Could those three come as a kit? One long johns, two crew sock pairs.",
+    "at": "2026-11-28T07:38:21Z"
+  },
+  {
+    "id": "winter_test_message_328_02",
+    "enquiryId": "winter_test_enquiry_328",
+    "customerId": "winter_test_buyer_0328",
+    "productId": "thermal_long_johns",
+    "text": "does that total include both sock pairs?",
+    "at": "2026-11-28T07:41:37Z"
+  },
+  {
+    "id": "winter_test_message_329_01",
+    "enquiryId": "winter_test_enquiry_329",
+    "customerId": "winter_test_buyer_0329",
+    "productId": "head_to_toe",
+    "text": "Can I cross an outer jacket off my shopping list for Quebec City after ordering the Head-to-Toe Winter Set?",
+    "at": "2026-11-28T08:06:17Z"
+  },
+  {
+    "id": "winter_test_message_330_01",
+    "enquiryId": "winter_test_enquiry_330",
+    "customerId": "winter_test_buyer_0330",
+    "productId": "fleece_jacket",
+    "text": "Looking at this as a gift. can this fleece jacket go through a cold wash?",
+    "at": "2026-11-28T08:29:46Z"
+  },
+  {
+    "id": "winter_test_message_331_01",
+    "enquiryId": "winter_test_enquiry_331",
+    "customerId": "winter_test_buyer_0331",
+    "productId": "fleece_jacket",
+    "text": "what wash setting for the fleece jacket?",
+    "at": "2026-11-28T09:19:45Z"
+  },
+  {
+    "id": "winter_test_message_332_01",
+    "enquiryId": "winter_test_enquiry_332",
+    "customerId": "winter_test_buyer_0332",
+    "productId": "crew_socks",
+    "text": "Trying to choose between shipping and pickup. After the parcel with Thermal Crew Socks leaves the shop, what delivery window applies to Kuantan?",
+    "at": "2026-11-28T10:00:55Z"
+  },
+  {
+    "id": "winter_test_message_333_01",
+    "enquiryId": "winter_test_enquiry_333",
+    "customerId": "winter_test_buyer_0333",
+    "productId": "fleece_jacket",
+    "text": "is a cold machine cycle ok for the fleece?",
+    "at": "2026-11-28T10:13:56Z"
+  },
+  {
+    "id": "winter_test_message_334_01",
+    "enquiryId": "winter_test_enquiry_334",
+    "customerId": "winter_test_buyer_0334",
+    "productId": "touchscreen_gloves",
+    "text": "saya ada RM50 lagi. cukup utk gloves seunit?",
+    "at": "2026-11-28T10:58:17Z"
+  },
+  {
+    "id": "winter_test_message_335_01",
+    "enquiryId": "winter_test_enquiry_335",
+    "customerId": "winter_test_buyer_0269",
+    "productId": "thermal_duo",
+    "text": "What's my subtotal for 2 of the thermal duo?",
+    "at": "2026-11-28T11:30:28Z"
+  },
+  {
+    "id": "winter_test_message_336_01",
+    "enquiryId": "winter_test_enquiry_336",
+    "customerId": "winter_test_buyer_0336",
+    "productId": "thermal_turtleneck",
+    "text": "what does the inside of the turtle neck feel like?",
+    "at": "2026-11-28T11:53:17Z"
+  },
+  {
+    "id": "winter_test_message_337_01",
+    "enquiryId": "winter_test_enquiry_337",
+    "customerId": "winter_test_buyer_0337",
+    "productId": "head_to_toe",
+    "text": "saya dah ada coat. kalau ambil set lengkap ni nanti dua ke?",
+    "at": "2026-11-28T13:28:24Z"
+  },
+  {
+    "id": "winter_test_message_338_01",
+    "enquiryId": "winter_test_enquiry_338",
+    "customerId": "winter_test_buyer_0338",
+    "productId": "knit_beanie",
+    "text": "kalau 2 unit beanie kena bayar berapa?",
+    "at": "2026-11-28T13:30:03Z"
+  },
+  {
+    "id": "winter_test_message_339_01",
+    "enquiryId": "winter_test_enquiry_339",
+    "customerId": "winter_test_buyer_0012",
+    "productId": "thermal_top",
+    "text": "price check for a single crew top please",
+    "at": "2026-11-29T01:37:46Z"
+  },
+  {
+    "id": "winter_test_message_340_01",
+    "enquiryId": "winter_test_enquiry_340",
+    "customerId": "winter_test_buyer_0266",
+    "productId": "thermal_duo",
+    "text": "yang pertama kekal charcoal, nombor dua sy nak navy boleh kan",
+    "at": "2026-11-29T03:17:01Z"
+  },
+  {
+    "id": "winter_test_message_340_02",
+    "enquiryId": "winter_test_enquiry_340",
+    "customerId": "winter_test_buyer_0266",
+    "productId": "thermal_duo",
+    "text": "ok jelas, tq tolong semak tadi",
+    "at": "2026-11-29T03:26:29Z"
+  },
+  {
+    "id": "winter_test_message_341_01",
+    "enquiryId": "winter_test_enquiry_341",
+    "customerId": "winter_test_buyer_0341",
+    "productId": "thermal_turtleneck",
+    "text": "After the parcel with Thermal Turtleneck leaves the shop, what delivery window applies to Kuantan?",
+    "at": "2026-11-29T04:16:50Z"
+  },
+  {
+    "id": "winter_test_message_342_01",
+    "enquiryId": "winter_test_enquiry_342",
+    "customerId": "winter_test_buyer_0342",
+    "productId": "thermal_top",
+    "text": "Which code do I give my sister for the crew top?",
+    "at": "2026-11-29T04:19:00Z"
+  },
+  {
+    "id": "winter_test_message_341_02",
+    "enquiryId": "winter_test_enquiry_341",
+    "customerId": "winter_test_buyer_0341",
+    "productId": "thermal_turtleneck",
+    "text": "and that estimate uses working days for Kuantan?",
+    "at": "2026-11-29T04:20:05Z"
+  },
+  {
+    "id": "winter_test_message_343_01",
+    "enquiryId": "winter_test_enquiry_343",
+    "customerId": "winter_test_buyer_0343",
+    "productId": "layer_duo",
+    "text": "I've set aside RM100 for one Layer Duo to take to Zurich. Will that cover the item?",
+    "at": "2026-11-29T05:14:50Z"
+  },
+  {
+    "id": "winter_test_message_344_01",
+    "enquiryId": "winter_test_enquiry_344",
+    "customerId": "winter_test_buyer_0344",
+    "productId": "thermal_top",
+    "text": "Angin sejuk di Morioka nanti, baju crew ni patut duduk bawah jaket atau boleh pakai sendiri?",
+    "at": "2026-11-29T05:20:29Z"
+  },
+  {
+    "id": "winter_test_message_344_02",
+    "enquiryId": "winter_test_enquiry_344",
+    "customerId": "winter_test_buyer_0344",
+    "productId": "thermal_top",
+    "text": "haa baru faham, terima kasih banyak",
+    "at": "2026-11-29T05:27:40Z"
+  },
+  {
+    "id": "winter_test_message_345_01",
+    "enquiryId": "winter_test_enquiry_345",
+    "customerId": "winter_test_buyer_0322",
+    "productId": "thermal_top",
+    "text": "I'm trying to pack light. I can't tell the weight of this crew shirt from the pictures",
+    "at": "2026-11-29T05:27:51Z"
+  },
+  {
+    "id": "winter_test_message_346_01",
+    "enquiryId": "winter_test_enquiry_346",
+    "customerId": "winter_test_buyer_0346",
+    "productId": "thermal_top",
+    "text": "What's my subtotal for 3 of the crew top?",
+    "at": "2026-11-29T05:41:27Z"
+  },
+  {
+    "id": "winter_test_message_347_01",
+    "enquiryId": "winter_test_enquiry_347",
+    "customerId": "winter_test_buyer_0347",
+    "productId": "thermal_duo",
+    "text": "is navy on the other shirt an extra charge then?",
+    "at": "2026-11-29T06:59:48Z"
+  },
+  {
+    "id": "winter_test_message_348_01",
+    "enquiryId": "winter_test_enquiry_348",
+    "customerId": "winter_test_buyer_0348",
+    "productId": "touchscreen_gloves",
+    "text": "kalau 2 unit gloves kena bayar berapa?",
+    "at": "2026-11-29T07:21:31Z"
+  },
+  {
+    "id": "winter_test_message_348_02",
+    "enquiryId": "winter_test_enquiry_348",
+    "customerId": "winter_test_buyer_0348",
+    "productId": "touchscreen_gloves",
+    "text": "nanti senang cari semula. boleh bagi SKU dia?",
+    "at": "2026-11-29T07:22:46Z"
+  },
+  {
+    "id": "winter_test_message_348_03",
+    "enquiryId": "winter_test_enquiry_348",
+    "customerId": "winter_test_buyer_0348",
+    "productId": "touchscreen_gloves",
+    "text": "haa baru faham, terima kasih banyak",
+    "at": "2026-11-29T07:26:14Z"
+  },
+  {
+    "id": "winter_test_message_349_01",
+    "enquiryId": "winter_test_enquiry_349",
+    "customerId": "winter_test_buyer_0301",
+    "productId": "down_jacket",
+    "text": "Nak order untuk dua orang. beg kecil utk simpan down jacket ada sekali tak?",
+    "at": "2026-11-29T08:46:23Z"
+  },
+  {
+    "id": "winter_test_message_350_01",
+    "enquiryId": "winter_test_enquiry_350",
+    "customerId": "winter_test_buyer_0004",
+    "productId": "hand_warmers",
+    "text": "Which code do I give my sister for the hand warmers?",
+    "at": "2026-11-29T10:44:39Z"
+  },
+  {
+    "id": "winter_test_message_351_01",
+    "enquiryId": "winter_test_enquiry_351",
+    "customerId": "winter_test_buyer_0172",
+    "productId": "thermal_long_johns",
+    "text": "parcel ke Kuantan tu ikut hari kalendar ke hari bekerja",
+    "at": "2026-11-29T10:46:45Z"
+  },
+  {
+    "id": "winter_test_message_352_01",
+    "enquiryId": "winter_test_enquiry_352",
+    "customerId": "winter_test_buyer_0062",
+    "productId": "thermal_top",
+    "text": "I'm trying to pack light. which layer would you use the crew neck for?",
+    "at": "2026-11-29T13:24:23Z"
+  },
+  {
+    "id": "winter_test_message_353_01",
+    "enquiryId": "winter_test_enquiry_353",
+    "customerId": "winter_test_buyer_0353",
+    "productId": "thermal_top",
+    "text": "Kami kongsi belanja ke Sendai. Macam mana jumlah untuk 6 unit Thermal Crew Top ikut harga paparan?",
+    "at": "2026-11-29T13:42:17Z"
+  },
+  {
+    "id": "winter_test_message_354_01",
+    "enquiryId": "winter_test_enquiry_354",
+    "customerId": "winter_test_buyer_0354",
+    "productId": "thermal_top",
+    "text": "my coat's lined. what does this crew shirt add underneath?",
+    "at": "2026-11-29T23:58:44Z"
+  },
+  {
+    "id": "winter_test_message_354_02",
+    "enquiryId": "winter_test_enquiry_354",
+    "customerId": "winter_test_buyer_0354",
+    "productId": "thermal_top",
+    "text": "great, I've got what I need now. cheers",
+    "at": "2026-11-30T00:05:57Z"
+  },
+  {
+    "id": "winter_test_message_355_01",
+    "enquiryId": "winter_test_enquiry_355",
+    "customerId": "winter_test_buyer_0355",
+    "productId": "thermal_top",
+    "text": "My suitcase for Sendai only has room for one thick layer. Is the crew top meant to be that layer?",
+    "at": "2026-11-30T00:36:18Z"
+  },
+  {
+    "id": "winter_test_message_356_01",
+    "enquiryId": "winter_test_enquiry_356",
+    "customerId": "winter_test_buyer_0266",
+    "productId": "thermal_duo",
+    "text": "Kami berdua ke Stockholm dan nak warna berlainan. Bahagian mana pilih navy untuk baju kedua?",
+    "at": "2026-11-30T00:52:37Z"
+  },
+  {
+    "id": "winter_test_message_357_01",
+    "enquiryId": "winter_test_enquiry_357",
+    "customerId": "winter_test_buyer_0357",
+    "productId": "hand_warmers",
+    "text": "Payment for Hand Warmer Packs is ready. Which day counts as day one of shipping to Kuantan?",
+    "at": "2026-11-30T02:03:57Z"
+  },
+  {
+    "id": "winter_test_message_358_01",
+    "enquiryId": "winter_test_enquiry_358",
+    "customerId": "winter_test_buyer_0358",
+    "productId": "thermal_duo",
+    "text": "Kami berdua ke Hakuba dan nak warna berlainan. Bahagian mana pilih navy untuk baju kedua?",
+    "at": "2026-11-30T03:40:27Z"
+  },
+  {
+    "id": "winter_test_message_359_01",
+    "enquiryId": "winter_test_enquiry_359",
+    "customerId": "winter_test_buyer_0067",
+    "productId": "neck_warmer",
+    "text": "I'm putting together a group order. which fleece is used for the neck warmer?",
+    "at": "2026-11-30T04:55:04Z"
+  },
+  {
+    "id": "winter_test_message_360_01",
+    "enquiryId": "winter_test_enquiry_360",
+    "customerId": "winter_test_buyer_0360",
+    "productId": "thermal_top",
+    "text": "camne nak basuh thermal crew ya",
+    "at": "2026-11-30T04:57:29Z"
+  },
+  {
+    "id": "winter_test_message_361_01",
+    "enquiryId": "winter_test_enquiry_361",
+    "customerId": "winter_test_buyer_0361",
+    "productId": "head_to_toe",
+    "text": "Can I cross an outer jacket off my shopping list for Harbin after ordering the Head-to-Toe Winter Set?",
+    "at": "2026-11-30T05:48:39Z"
+  },
+  {
+    "id": "winter_test_message_362_01",
+    "enquiryId": "winter_test_enquiry_362",
+    "customerId": "winter_test_buyer_0362",
+    "productId": "head_to_toe",
+    "text": "Nak bagi sebagai hadiah. kalau 6 unit head-to-toe set kena bayar berapa?",
+    "at": "2026-11-30T06:12:04Z"
+  },
+  {
+    "id": "winter_test_message_363_01",
+    "enquiryId": "winter_test_enquiry_363",
+    "customerId": "winter_test_buyer_0363",
+    "productId": "thermal_top",
+    "text": "Saya banyak tunggu kat luar. ni sesuai utk jalan banyak je ke? malam diam kat luar mcm mana",
+    "at": "2026-11-30T08:40:56Z"
+  },
+  {
+    "id": "winter_test_message_363_02",
+    "enquiryId": "winter_test_enquiry_363",
+    "customerId": "winter_test_buyer_0363",
+    "productId": "thermal_top",
+    "text": "ok jelas, tq tolong semak tadi",
+    "at": "2026-11-30T08:42:23Z"
+  },
+  {
+    "id": "winter_test_message_364_01",
+    "enquiryId": "winter_test_enquiry_364",
+    "customerId": "winter_test_buyer_0247",
+    "productId": "thermal_long_johns",
+    "text": "Kalau bungkusan Men’s Thermal Long Johns dah keluar dari kedai, berapa lama biasanya nak sampai Ipoh?",
+    "at": "2026-11-30T08:42:32Z"
+  },
+  {
+    "id": "winter_test_message_365_01",
+    "enquiryId": "winter_test_enquiry_365",
+    "customerId": "winter_test_buyer_0365",
+    "productId": "knee_socks",
+    "text": "Adik hantar link ni. stoking panjang tu sampai atas lutut tak?",
+    "at": "2026-11-30T10:16:13Z"
+  },
+  {
+    "id": "winter_test_message_366_01",
+    "enquiryId": "winter_test_enquiry_366",
+    "customerId": "winter_test_buyer_0366",
+    "productId": "fleece_jacket",
+    "text": "is a cold machine cycle ok for the fleece?",
+    "at": "2026-11-30T10:16:47Z"
+  },
+  {
+    "id": "winter_test_message_367_01",
+    "enquiryId": "winter_test_enquiry_367",
+    "customerId": "winter_test_buyer_0082",
+    "productId": "thermal_duo",
+    "text": "boleh buat warna selang satu utk duo ni?",
+    "at": "2026-11-30T10:23:03Z"
+  },
+  {
+    "id": "winter_test_message_368_01",
+    "enquiryId": "winter_test_enquiry_368",
+    "customerId": "winter_test_buyer_0368",
+    "productId": "thermal_top",
+    "text": "Kalau bungkusan Thermal Crew Top dah keluar dari kedai, berapa lama biasanya nak sampai Kuantan?",
+    "at": "2026-11-30T13:50:46Z"
+  }
+]

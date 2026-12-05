@@ -1,0 +1,152 @@
+case	language	buyer	reply	sku
+warmth	en	Packing for {place}. How warm is the crew top on its own?	warmth	-
+warmth	en	For a walking holiday in {place}, is this crew top my base layer or my outer layer?	warmth	-
+warmth	ms	Saya nak ke {place}. Baju crew ni cukup panas kalau pakai sehelai?	warmth	-
+warmth	en	I'll be outdoors in {place}. What should I wear over the Thermal Crew Top if it turns cold?	warmth	-
+warmth	ms	Untuk jalan pagi di {place}, top ni lapisan nipis ke tebal?	warmth	-
+contents	en	I'm budgeting for {place}. Does the Head-to-Toe price already cover a jacket?	contents	-
+contents	ms	Set Head-to-Toe untuk {place} ni ada jaket sekali ke?	contents	-
+contents	en	The name sounds like a full outfit. Should I still pack a coat for {place}?	contents	-
+contents	en	Making a kit list for {place}. What's actually inside the Head-to-Toe set?	contents	-
+contents	ms	Kalau saya bawa set Head-to-Toe ke {place}, perlu beli jaket asing?	contents	-
+colour	en	We're sharing a Thermal Duo in {place}. Could the second top be navy while mine stays charcoal?	colour	-
+colour	ms	Untuk trip ke {place}, boleh tukar helai kedua duo ke navy?	colour	-
+colour	en	I'm labelling clothes for {place}. Can the two turtlenecks in this set be different colours?	colour	-
+colour	ms	Nak bezakan baju masa di {place}. Duo ni boleh buat satu charcoal satu navy?	colour	-
+colour	en	We're buying the duo for {place}. Would swapping just the second colour cost extra?	colour	-
+offer	en	For {place} could you sell one pair of long johns and two pairs of crew socks as a bundle?	offer	-
+offer	ms	Nak ke {place}. Ada harga set untuk sepasang long johns dengan dua pasang stoking crew?	offer	-
+offer	en	My packing list for {place} is long johns plus two pairs of crew socks. Is there a combined price?	offer	-
+offer	ms	Boleh buat satu pakej long johns dan dua pasang stoking crew untuk trip {place}?	offer	-
+offer	en	Could I order the long johns and two pairs of crew socks under one set for {place}?	offer	-
+delivery	en	I want {name} delivered to {area}. Does the delivery estimate start when I pay?	delivery	-
+delivery	ms	Saya nak pesan {name} ke {area}. Tempoh penghantaran mula lepas bayar atau lepas pos?	delivery	-
+delivery	en	How many working days should I allow for {name} to reach {area} once dispatched?	delivery	-
+delivery	ms	Untuk alamat {area}, berapa hari bekerja selepas {name} dipos?	delivery	-
+missing	en	I can see the thermals. Do you also sell {missing} for my trip to {place}?	missing	-
+missing	ms	Selain barang di sini, kedai ada jual {missing_ms} untuk ke {place}?	missing	-
+missing	en	I'm putting together a list for {place} and can't find {missing}. Can I order those here?	missing	-
+missing	ms	Nak bawa {missing_ms} ke {place}. Ada dalam katalog kedai?	missing	-
+ordinary	en	My list has {qty} × {name} for {place}. What's the total at the listed price?	total	-
+ordinary	ms	Untuk ke {place} nak ambil {qty} unit {name}. Berapa jumlahnya?	total	-
+ordinary	en	I have RM{budget} left for {place}. Is one {name} within that budget?	budget	-
+ordinary	ms	Bajet barang untuk {place} tinggal RM{budget}. Cukup untuk satu {name}?	budget	-
+ordinary	en	Which catalog code should I write beside {name} on the packing sheet for {place}?	sku	-
+ordinary	ms	Saya susun senarai ke {place}. Apa kod katalog untuk {name}?	sku	-
+ordinary	en	Can you confirm the listed unit price for {name} before our group leaves for {place}?	price	-
+ordinary	ms	Saya nak banding harga sebelum ke {place}. Berapa harga seunit {name}?	price	-
+warmth	en	thin like an undershirt or can I just wear this out?	warmth	-
+warmth	ms	ni inner je ke? gambar nampak macam sweater	warmth	-
+warmth	en	my dad gets cold easily. crew + windbreaker enough?	warmth	-
+warmth	en	hang on, is the crew one the light one?	warmth	-
+warmth	ms	kalau duduk diam lama sejuk tak pakai ni je	warmth	-
+warmth	ms	sis, thermal crew ni kena tambah fleece lagi?	warmth	-
+warmth	en	I walk to work before sunrise. Where does this go under a coat?	warmth	-
+warmth	en	is this the layer next to skin? trying to work out what else to pack	warmth	-
+contents	en	the jacket in my cart is separate yeah? head-to-toe sounds like everything	contents	-
+contents	ms	dalam set ni ada coat tak sebenarnya	contents	-
+contents	en	sorry, read the title twice. what are the actual six pieces?	contents	-
+contents	ms	mak ingat jaket sekali sebab nama set tu. betul ke?	contents	-
+contents	en	if I buy head-to-toe I still need an outer?	contents	-
+contents	ms	set RM{price:.0f} ni sekali jaket ke sis	contents	-
+colour	ms	boleh satu charcoal satu navy? dropdown nampak size je	colour	-
+colour	en	want the duo but my sister wants the dark blue one	colour	-
+colour	ms	dua helai ni wajib sama warna ke	colour	-
+colour	en	where do I leave a note for the navy second top?	colour	-
+colour	en	same price if we split the colours?	colour	-
+colour	ms	satu untuk abah satu untuk abang. yg kedua boleh navy?	colour	-
+offer	en	could you do a set price on long johns + 2 crew sock pairs?	offer	-
+offer	ms	long johns 1, stoking crew 2 pasang. ada combo tak	offer	-
+offer	en	I don't need another top. Any deal for the bottoms with two crew socks instead?	offer	-
+offer	ms	kalau ambil seluar thermal tu sekali dgn 2 pasang crew socks boleh kira pakej?	offer	-
+offer	en	is there one listing for the long johns and two pairs of the taller crew socks?	offer	-
+delivery	ms	pos {area} kira hari dari checkout ke?	delivery	-
+delivery	en	parcel to {area} — when does the estimate actually start?	delivery	-
+delivery	ms	kalau dah dispatch, nak sampai {area} dalam berapa hari?	delivery	-
+delivery	en	I'm in {area}, working days includes sunday?	delivery	-
+missing	ms	ada {missing_ms} sekali tak?	missing	-
+missing	en	can't find {missing} in search, do you carry them?	missing	-
+missing	ms	tumpang tanya, {missing_ms} boleh beli kat sini?	missing	-
+missing	en	any chance you stock {missing}?	missing	-
+ordinary	en	how much for one {short}?	price	-
+ordinary	ms	yang {short} seunit brp ya	price	-
+ordinary	en	I'll take {qty} of the {short}. How much does that come to?	total	-
+ordinary	ms	nak {qty} unit {short}, total berapa ya?	total	-
+ordinary	en	is RM{budget} enough for a {short}?	budget	-
+ordinary	ms	{short} ada kod barang? saya order untuk ofis	sku	-
+ordinary	en	wait, can I put the crew top in the dryer?	Air dry the crew top. If you're machine washing it, use cold water.	W01
+ordinary	ms	jenis kain crew ni apa?	Jersey poliester dan elastane.	W01
+ordinary	en	How long is the long top, roughly?	It's hip length, with narrow sleeves.	W03
+ordinary	ms	legging fleece ni tutup tapak kaki sekali?	Yang ini footless, panjang penuh.	W04
+ordinary	en	is there a fly on these bottoms?	Full length with a fly at the front.	W05
+ordinary	ms	stoking buku lali tu satu paket berapa pasang	Satu pasang dalam setiap pek.	W06
+ordinary	en	are these crew socks knee high? I need shorter ones	The crew socks come up to the lower calf.	W07
+ordinary	ms	beanie ni pilih saiz mana? tak jumpa menu	Satu saiz dewasa, jenis regang.	W09
+ordinary	en	can I use my phone with these on?	The thumb and index fingertips work on a touchscreen.	W10
+ordinary	ms	pemanas tangan satu pack isi berapa?	Sepuluh pasang. Setiap pasang dibungkus sendiri.	W12
+ordinary	en	does the down jacket come with that little packing bag?	Yes, the packing pouch is included.	W14
+ordinary	ms	duo tu saiz XL ada dalam pilihan?	Ya, pilihan saiz dari S sampai XL.	B01
+warmth	en	would this fit between my skin and a jumper?	warmth	-
+warmth	en	thicker than a regular long sleeve or about the same?	warmth	-
+warmth	ms	crew ni pakai dulu sebelum sweater kan	warmth	-
+warmth	ms	dalam gambar tebal pulak. ni inner thermal?	warmth	-
+warmth	en	buying this for my mum who feels the cold. would she need a jacket too?	warmth	-
+warmth	en	For someone mostly sitting on a coach, what goes over it?	warmth	-
+warmth	en	is the crew neck your light base layer?	warmth	-
+warmth	en	I have a fleece already. is this the shirt for underneath?	warmth	-
+warmth	ms	kalau tak banyak bergerak, crew je cukup ke	warmth	-
+warmth	ms	nak pakai sambil tunggu bas, kena lapis lagi kan	warmth	-
+warmth	ms	thermal crew bawah sweater ok ke nanti tebal sangat?	warmth	-
+warmth	ms	atas crew ni elok pakai fleece ke jaket terus?	warmth	-
+contents	en	is the coat one of the pieces? trying to avoid buying a second one	contents	-
+contents	en	I'll order the coat separately if the winter set doesn't have one?	contents	-
+contents	ms	nama head to toe tu maksudnya dpt jaket skali?	contents	-
+contents	ms	nak confirm pakaian luar ada dalam kotak tak	contents	-
+contents	en	does the head-to-toe list include outerwear somewhere?	contents	-
+contents	en	What's in the head-to-toe set apart from the hat?	contents	-
+colour	ms	kalau sorang navy sorang charcoal boleh share set ni?	colour	-
+colour	ms	pilih warna kat mana ya, saya nak satu navy je	colour	-
+colour	en	Can one of us have blue when we split the duo?	colour	-
+colour	en	Could you put a navy turtleneck in instead of the second grey?	colour	-
+colour	en	do you charge more to put navy in the duo?	colour	-
+colour	en	One navy shirt in the set please, how much extra?	colour	-
+offer	en	is there a price for long johns with two crew sock pairs together?	offer	-
+offer	en	I need long johns and two pairs of crew socks for work, any combo price?	offer	-
+offer	ms	boleh order sekali dalam pakej? satu long johns dgn stoking crew dua pasang	offer	-
+offer	ms	ada diskaun set untuk long johns + 2 pasang crew?	offer	-
+ordinary	en	does the crew top need to go on the line to dry?	Air dry the crew top. If you're machine washing it, use cold water.	W01
+ordinary	en	cold wash for the crew shirt, is that right?	Air dry the crew top. If you're machine washing it, use cold water.	W01
+ordinary	en	how do I wash this crew neck without ruining it?	Air dry the crew top. If you're machine washing it, use cold water.	W01
+ordinary	ms	crew neck ni material apa ya	Jersey poliester dan elastane.	W01
+ordinary	ms	ada campuran elastane ke dlm baju crew	Jersey poliester dan elastane.	W01
+ordinary	ms	kain untuk top crew tu jersey ke	Jersey poliester dan elastane.	W01
+ordinary	en	will the long thermal cover my hips?	It's hip length, with narrow sleeves.	W03
+ordinary	en	does the longer top stop at the waist?	It's hip length, with narrow sleeves.	W03
+ordinary	en	are the sleeves on the long one loose?	It's hip length, with narrow sleeves.	W03
+ordinary	ms	leggings ni footless ke sekali stoking?	Yang ini footless, panjang penuh.	W04
+ordinary	ms	kalau pakai leggings ni stoking sendiri boleh kan	Yang ini footless, panjang penuh.	W04
+ordinary	ms	kaki legging tu terbuka tak	Yang ini footless, panjang penuh.	W04
+ordinary	en	long johns have a front opening right?	Full length with a fly at the front.	W05
+ordinary	en	are the long johns full length?	Full length with a fly at the front.	W05
+ordinary	en	what cut are the men's thermal bottoms?	Full length with a fly at the front.	W05
+ordinary	ms	dapat sepasang atau dua pasang ankle dalam pek?	Satu pasang dalam setiap pek.	W06
+ordinary	ms	ankle socks ni harga untuk berapa pasang	Satu pasang dalam setiap pek.	W06
+ordinary	ms	satu pek stokin pendek = satu pair ya?	Satu pasang dalam setiap pek.	W06
+ordinary	en	how far up my leg will the crew socks sit?	The crew socks come up to the lower calf.	W07
+ordinary	en	checking sock height. Do crews reach the knee?	The crew socks come up to the lower calf.	W07
+ordinary	en	are these a bit taller than ankle socks?	The crew socks come up to the lower calf.	W07
+ordinary	ms	size beanie ikut lilit kepala ke satu saiz?	Satu saiz dewasa, jenis regang.	W09
+ordinary	ms	beanie ni untuk dewasa kan	Satu saiz dewasa, jenis regang.	W09
+ordinary	ms	nak pilih size beanie tapi tak ada pilihan	Satu saiz dewasa, jenis regang.	W09
+ordinary	en	which fingers can I use to text with the gloves?	The thumb and index fingertips work on a touchscreen.	W10
+ordinary	en	can I scroll with the index finger on these?	The thumb and index fingertips work on a touchscreen.	W10
+ordinary	en	do I have to take the glove off to use my thumb on my phone?	The thumb and index fingertips work on a touchscreen.	W10
+ordinary	ms	10 pasang ke 10 keping hand warmers tu?	Sepuluh pasang. Setiap pasang dibungkus sendiri.	W12
+ordinary	ms	dalam kotak hand warmers ada berapa pasang	Sepuluh pasang. Setiap pasang dibungkus sendiri.	W12
+ordinary	ms	bungkusan hand warmer ni satu-satu ke?	Sepuluh pasang. Setiap pasang dibungkus sendiri.	W12
+ordinary	en	do I need to buy a pouch for the down jacket?	Yes, the packing pouch is included.	W14
+ordinary	en	is there a bag to stuff the down jacket into?	Yes, the packing pouch is included.	W14
+ordinary	en	what does the down coat pack into?	Yes, the packing pouch is included.	W14
+ordinary	ms	saiz paling besar Thermal Duo XL ya?	Ya, pilihan saiz dari S sampai XL.	B01
+ordinary	ms	yang set duo boleh pilih size S ke	Ya, pilihan saiz dari S sampai XL.	B01
+ordinary	ms	thermal duo size apa je boleh pilih?	Ya, pilihan saiz dari S sampai XL.	B01
