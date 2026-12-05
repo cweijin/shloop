@@ -44,7 +44,7 @@ async function simulateBatch(client: ShopClient, live: StoreView, batch: Visitor
     if (!product) throw new Error('Landing product is missing from assigned page: ' + shopper.productId);
     let answered = true;
     if (shopper.need && shopper.dice.browse < shopper.browse) {
-      const page = { name: product.name, description: product.description, need: shopper.need };
+      const page = { experimentId, name: product.name, description: product.description, need: shopper.need };
       const key = JSON.stringify(page);
       const answer = answers.get(key) ?? client.request<{ answered: boolean }>('/experiments/page-answers', page);
       answers.set(key, answer);

@@ -22,6 +22,10 @@
     "ab:description": "npm run ab:description -w server --",
     "ab:bundle": "npm run ab:bundle -w server --",
     "ab:swap": "npm run ab:swap -w server --",
-    "ab:colour": "npm run ab:colour -w server --"
+    "ab:colour": "npm run ab:colour -w server --",
+    "presmoke": "npm run build -w server",
+    "smoke": "node server/scripts/smoke.mjs",
+    "presmoke:hosted": "npm run build -w server",
+    "smoke:hosted": "node server/scripts/smoke.mjs --hosted"
   }
 }
