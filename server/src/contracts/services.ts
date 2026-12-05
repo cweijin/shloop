@@ -12,7 +12,7 @@ export abstract class StoreApi {
 }
 export abstract class AnalyticsApi {
   abstract summarize(events: ShopEvent[], arm: Arm): ArmMetrics;
-  abstract compare(events: ShopEvent[], kind: TestKind): Comparison;   // events of one experiment, both arms
+  abstract compare(events: ShopEvent[], kind: TestKind, targets?: readonly string[]): Comparison;
   abstract decide(comparison: Comparison, rule: DecisionRule): Decision;
   abstract overview(): Overview;
 }
