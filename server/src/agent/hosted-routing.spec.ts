@@ -1,12 +1,13 @@
 import 'reflect-metadata';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AppModule } from '../app.module.js';
 import { LlmService } from '../common/llm.service.js';
 import { AnalyticsApi, ShopEventStore, StoreApi, TOPICS, type Arm, type ShopEventInput } from '../contracts/index.js';
+import { AgentMemory } from './agent-memory.js';
 import { AgentService } from './agent.service.js';
 
 interface RoutedRequest { route: 'decisions' | 'codex'; schema?: { properties: Record<string, unknown> } }
@@ -16,7 +17,7 @@ async function respond(_system: string, input: string, options?: RoutedRequest):
   if (options?.route === 'decisions') return { topic: 'product_description_misleading', productId: 'thermal_top', confidence: 0.97 };
   if (options?.route !== 'codex') throw new Error('Unexpected model route');
   const properties = options.schema?.properties ?? {};
-  if ('index' in properties) return { index: 0, rootCause: 'Buyers need warmth details.', hypothesis: 'Visible guidance should reduce questions.' };
+  if ('index' in properties) return { index: 0, facts: [{ key: 'warmth', messageIds: JSON.parse(input).evidence.map((e: { messageId: string }) => e.messageId) }], rootCause: 'Buyers need warmth details.', hypothesis: 'Visible guidance should reduce questions.' };
   if ('assessments' in properties) {
     const instructions: string[] = JSON.parse(input).instructions;
     return { assessments: instructions.map(instruction => ({ instruction, allowed: !(sellerVeto && instruction === 'Use the listed prices.') })) };
@@ -96,17 +97,18 @@ it('routes classification to Decisions and planning, every written rule, and the
   expect(TOPICS).toHaveLength(6);
   for (const topic of TOPICS) expect(tag[0]).toContain(topic);
   expect(JSON.parse(tag[1]).latest.text).toBe(buyers[0].text);
-  expect(plan[2]).toEqual({ route: 'codex', schema: strictObject({
+  expect(plan[2]).toMatchObject({ route: 'codex', schema: strictObject({
     index: { type: 'integer' }, rootCause: { type: 'string' }, hypothesis: { type: 'string' },
+    facts: { type: 'array', items: strictObject({ key: { type: 'string' }, messageIds: { type: 'array', items: { type: 'string' } } }) },
   }) });
-  expect(seller[2]).toEqual({ route: 'codex', schema: strictObject({
+  expect(seller[2]).toMatchObject({ route: 'codex', schema: strictObject({
     assessments: { type: 'array', items: strictObject({ instruction: { type: 'string' }, allowed: { type: 'boolean' } }) },
   }) });
   expect(JSON.parse(seller[1]).instructions).toEqual([
     'Use the listed prices.', 'The only Thermal Duo colour swap is the second top from charcoal to navy with zero surcharge.',
     'Describe layering without a temperature guarantee.',
   ]);
-  expect(review[2]).toEqual({ route: 'codex', schema: strictObject({ takeaway: { type: 'string' } }) });
+  expect(review[2]).toMatchObject({ route: 'codex', schema: strictObject({ takeaway: { type: 'string' } }) });
   expect(JSON.parse(review[1]).lesson.decision).toEqual(agent.history()[0].lesson?.decision);
 });
 
@@ -135,4 +137,164 @@ it('records each fallback honestly when both hosted routes are unavailable', asy
   const lesson = agent.history()[0].lesson!;
   expect(lesson.reviewedBy).toBe('metrics_after_error');
   expect(lesson.takeaway).toBe(lesson.decision.reasons.join(' '));
+});
+
+it('runs each required buyer classification on Decisions and preserves receipts and measured calibration', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  await agent.ingest(buyers);
+  const tags = agent.tags();
+  expect(tags).toHaveLength(5);
+  for (const tag of tags) expect(tag).toMatchObject({
+    by: 'openai_decisions', model: 'gpt-6-luna', latencyMs: expect.any(Number),
+  });
+  const [row] = agent.history();
+  const astra = { by: 'codex_astra', model: 'gpt-6.2-astra', latencyMs: expect.any(Number) };
+  expect(row.engines).toMatchObject({ planning: astra, seller_rules: astra });
+  await evaluateWinner();
+  expect(row.lesson).toMatchObject({ reviewedBy: 'codex_astra', model: astra.model, latencyMs: expect.any(Number), takeaway,
+    calibration: { metric: 'questionRate', predictedA: 1, predictedB: 0, measuredA: 1, measuredB: 0 } });
+  expect(agent.engines()).toMatchObject({ mode: 'required', fallbacks: 0, failures: 0,
+    stages: { tagging: { openai_decisions: 5 }, planning: { codex_astra: 1 }, seller_rules: { codex_astra: 1 }, lesson: { codex_astra: 1 } } });
+  expect(json.mock.calls.filter(([, , o]) => o?.route === 'decisions')).toHaveLength(5);
+});
+
+it('journals a safe classification failure once, omits fake tags and identifies unassigned simulator traffic', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  json.mockRejectedValue(Object.assign(new Error('sensitive provider text'), { errorClass: 'rate_limit' }));
+  const simulator = { ...buyers[0], id: 'event_999', customerId: 'sim_1_9', enquiryId: 'sim_1_9' };
+  await agent.ingest([...buyers, simulator]);
+  await agent.ingest(buyers);
+  expect(json).toHaveBeenCalledTimes(5);
+  const questions = agent.questions('buyers', 20)!;
+  expect(questions).toHaveLength(5);
+  for (const q of questions) expect(q).toMatchObject({ tags: [],
+    failure: { status: 'model_failed', stage: 'tagging', errorClass: 'rate_limit', model: 'gpt-6-luna' } });
+  expect(JSON.stringify(questions)).not.toContain('sensitive');
+  expect(agent.questions('tests', 20)).toMatchObject([{ message: { id: simulator.id }, tags: [{ by: 'test_traffic' }] }]);
+  expect(agent.history()).toEqual([]);
+  expect(agent.engines()).toMatchObject({ fallbacks: 0, failures: 5, stages: { tagging: { model_failed: 5, test_traffic: 1 } } });
+});
+
+it.each(['planning', 'seller_rules'] as const)('parks and restores a failed required %s stage without starting a test', async stage => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  json.mockImplementation(async (system, input, options) => {
+    const schema = options?.schema?.properties ?? {};
+    if (stage === 'planning' && 'index' in schema) return {
+      index: 0, rootCause: 'Reported gap.', hypothesis: 'Visible guidance should help.',
+      facts: [{ key: 'invented', messageIds: [buyers[0].id] }],
+    };
+    if (stage === 'seller_rules' && 'assessments' in schema) return { assessments: [] };
+    return respond(system, input, options);
+  });
+  await agent.ingest(buyers);
+  await agent.ingest([]);
+  expect(agent.history()).toEqual([]);
+  const failure = { status: 'model_failed', failure: { stage, errorClass: 'invalid_response', model: 'gpt-6.2-astra' } };
+  expect(agent.issues()).toMatchObject([failure]);
+  const saved = new AgentMemory(app.get(StoreApi).snapshot().store.id, 5, dir);
+  expect([...saved.blocked.values()]).toMatchObject([failure]);
+  expect(agent.engines()).toMatchObject({ failures: 1, fallbacks: 0 });
+});
+
+it('preserves the shared decision when the required lesson fails, without a metrics takeaway', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  json.mockImplementation(async (system, input, options) =>
+    'takeaway' in (options?.schema?.properties ?? {}) ? { takeaway: '' } : respond(system, input, options));
+  await agent.ingest(buyers);
+  await evaluateWinner();
+  const lesson = agent.history()[0].lesson!;
+  expect(lesson).toMatchObject({ decision: { outcome: 'promote' }, reviewedBy: 'model_failed', errorClass: 'invalid_response' });
+  expect(lesson.takeaway).toBeUndefined();
+  expect(agent.engines()).toMatchObject({ failures: 1, fallbacks: 0 });
+});
+
+it('lets Astra map warmth language to the jacket layer fact and tests the exact catalog sentence', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  const product = app.get(StoreApi).snapshot().products.find(p => p.id === 'fleece_jacket')!;
+  expect(product.facts.layer).toBeTruthy();
+  const baseline: ShopEventInput[] = Array.from({ length: 10 }, (_, i) => {
+    const visit = { sessionId: 'jacket_' + i, productId: product.id, experimentId: null, arm: null, value: 0 };
+    return [{ ...visit, type: 'ask' as const }, { ...visit, type: 'leave' as const }];
+  }).flat();
+  app.get(ShopEventStore).append(baseline);
+  json.mockImplementation(async (system, input, options) => {
+    if (options?.route === 'decisions') return { topic: 'product_description_misleading', productId: product.id, confidence: 1 };
+    if ('index' in (options?.schema?.properties ?? {})) return { index: 0, rootCause: 'The role of the jacket in cold weather is unclear.',
+      hypothesis: 'Layer guidance reduces questions.', facts: [{ key: 'layer', messageIds: buyers.map(b => b.id) }] };
+    return respond(system, input, options);
+  });
+  await agent.ingest(buyers.map(b => ({ ...b, productId: product.id, text: 'Will I stay comfortable in low temperatures?' })));
+  expect(agent.history()).toHaveLength(1);
+  const [row] = agent.history();
+  expect(row.proposal.patches).toMatchObject([{ type: 'update_content', payload: { field: 'description',
+    value: expect.stringContaining(product.facts.layer) } }]);
+  expect(row.proposal.patches[0]).toMatchObject({ payload: { value: expect.stringMatching(/[.!?]$/) } });
+  expect(row).toMatchObject({ planner: 'codex_astra', verdict: { status: 'pass' }, measurement: { covered: 5, questions: 5 } });
+});
+
+it('limits tag calls to eight, builds chronological context and commits in timestamp order', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  let active = 0;
+  let peak = 0;
+  const contexts = new Map<string, string[]>();
+  json.mockImplementation(async (_system, input) => {
+    active++;
+    peak = Math.max(peak, active);
+    const parsed = JSON.parse(input);
+    contexts.set(parsed.latest.text, parsed.earlier.map((r: { text: string }) => r.text));
+    await new Promise<void>(resolve => setImmediate(resolve));
+    active--;
+    return { topic: 'none', productId: 'thermal_top', confidence: 1 };
+  });
+  const messages = Array.from({ length: 12 }, (_, i) => ({ ...buyers[0], id: 'm' + i, text: 'turn ' + i,
+    at: new Date(Date.UTC(2026, 11, 5, 0, i)).toISOString() }));
+  await agent.ingest([...messages].reverse());
+  expect(peak).toBe(8);
+  expect(contexts.get('turn 3')).toEqual(['turn 0', 'turn 1', 'turn 2']);
+  expect(contexts.get('turn 11')).toEqual(['turn 5', 'turn 6', 'turn 7', 'turn 8', 'turn 9', 'turn 10']);
+  expect(agent.questions('buyers', 20)?.map(q => q.message.id)).toEqual(messages.map(m => m.id));
+});
+
+it('accepts unrelated buyer intake while the first issue waits for Astra', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  let started!: () => void;
+  let finish!: () => void;
+  const planning = new Promise<void>(r => { started = r; });
+  const gate = new Promise<void>(r => { finish = r; });
+  json.mockImplementation(async (system, input, options) => {
+    if ('index' in (options?.schema?.properties ?? {})) { started(); await gate; }
+    if (options?.route === 'decisions' && JSON.parse(input).latest.text === 'Thank you.') {
+      return { topic: 'none', productId: null, confidence: 1 };
+    }
+    return respond(system, input, options);
+  });
+  const first = agent.ingest(buyers);
+  await planning;
+  try {
+    await agent.ingest([{ ...buyers[0], id: 'unrelated', productId: null, text: 'Thank you.' }]);
+    expect(agent.tags()).toHaveLength(6);
+    expect(agent.history()).toHaveLength(0);
+  } finally { finish(); await first; }
+  expect(agent.history()).toHaveLength(1);
+});
+
+it('keeps an interrupted required review pending on an offline restart', async () => {
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'required');
+  await agent.ingest(buyers);
+  await evaluateWinner();
+  const file = join(dir, 'agent', encodeURIComponent(app.get(StoreApi).snapshot().store.id) + '.jsonl');
+  await app.close();
+  const entries = readFileSync(file, 'utf8').trimEnd().split('\n');
+  expect(JSON.parse(entries.at(-1)!).type).toBe('review');
+  writeFileSync(file, entries.slice(0, -1).join('\n') + '\n');
+  vi.stubEnv('SHLOOP_MODEL_MODE', 'off');
+  json.mockClear();
+  app = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(LlmService)
+    .useValue({ enabled: true, agentRoutes: true, json }).compile();
+  await app.init();
+  agent = app.get(AgentService);
+  await agent.ingest([]);
+  expect(json).not.toHaveBeenCalled();
+  expect(agent.history()[0].lesson).toMatchObject({ reviewPending: true, requiredReview: true });
+  expect(agent.history()[0].lesson?.takeaway).toBeUndefined();
 });

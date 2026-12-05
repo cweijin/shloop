@@ -19,7 +19,7 @@ const terms: Record<string, RegExp> = {
 export interface Detail { key: string; text: string }
 export interface BuyerFacet { key: string; buyers: number; grounded: boolean }
 export type FacetQuote = Diagnosis['evidence'][number] & {
-  source?: 'buyer' | 'test'; customerId?: string; productId?: string | null; arm?: Arm;
+  source?: 'buyer' | 'test'; customerId?: string; productId?: string | null; arm?: Arm; factKeys?: string[];
 };
 
 export function matchingFacetKeys(product: Product, quote: string): string[] {
@@ -44,7 +44,8 @@ export function rankedBuyerFacets(product: Product, evidence: readonly FacetQuot
   const voters = new Map<string, Set<string>>();
   for (const row of evidence) {
     if (row.source === 'test') continue;
-    for (const key of matchingFacetKeys(product, row.quote)) {
+    for (const key of row.factKeys ?? matchingFacetKeys(product, row.quote)) {
+      if (row.factKeys && (key === 'sku' || !Object.hasOwn(product.facts, key) || !product.facts[key]?.trim())) continue;
       const buyers = voters.get(key) ?? new Set<string>();
       // Legacy diagnoses retained one example per distinct triggering buyer and carried no customer ID.
       buyers.add(row.customerId ?? row.messageId);

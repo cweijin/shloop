@@ -1,3 +1,6 @@
+import { isRealBuyer } from './buyer-source.js';
+export { isRealBuyer } from './buyer-source.js';
+import type { EngineReceipt, ModelFailure } from './engines.js';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { QuestionFeed } from './question-feed.js';
@@ -11,7 +14,9 @@ type Residuals = Record<Arm, ArmResiduals>;
 
 export interface BlockedIssue {
   trigger: Trigger;
-  status: 'exhausted' | 'not_measurable';
+  status: 'exhausted' | 'not_measurable' | 'model_failed';
+  failure?: ModelFailure;
+  engines?: Partial<Record<'planning' | 'seller_rules', EngineReceipt>>;
   reason: string;
   coveredFacts: string[];
   catalogSignature: string;
@@ -29,8 +34,12 @@ export interface Lesson {
   finished?: { A: number; B: number };
   improvement?: number;
   takeaway?: string;
-  reviewedBy?: 'model' | 'codex_astra' | 'metrics' | 'metrics_after_error';
+  reviewedBy?: 'model' | 'codex_astra' | 'metrics' | 'metrics_after_error' | 'model_failed';
+  model?: string | null; latencyMs?: number;
+  status?: 'model_failed'; errorClass?: string;
+  calibration?: { metric: string; predictedA: number | null; predictedB: number | null; measuredA: number; measuredB: number };
   reviewPending?: boolean;
+  requiredReview?: boolean;
 }
 
 export interface Attempt {
@@ -39,7 +48,8 @@ export interface Attempt {
   baseVersion: string;
   experimentId?: string;
   planner?: 'model' | 'codex_astra' | 'catalog' | 'catalog_after_error';
-  rulesCheckedBy?: 'catalog' | 'model' | 'codex_astra' | 'catalog_after_error';
+  rulesCheckedBy?: 'not_applicable' | 'catalog' | 'model' | 'codex_astra' | 'catalog_after_error';
+  engines?: { planning: EngineReceipt; seller_rules: EngineReceipt };
   evaluations?: (Evaluation & { experimentId: string })[];
   measurement?: Measurement;
   residuals?: Record<string, Residuals>;
@@ -48,7 +58,8 @@ export interface Attempt {
 
 export interface Observation {
   message: Message;
-  tags: TagResult[];
+  tags: (TagResult & Partial<EngineReceipt>)[];
+  failure?: ModelFailure;
   matchedFacts?: string[];
   factsByIssue?: Record<string, string[]>;
 }
@@ -60,17 +71,10 @@ type Change =
   | { type: 'attempt'; row: Attempt }
   | { type: 'started'; id: string; experimentId: string }
   | { type: 'evaluated'; id: string; experimentId: string; evaluation: Evaluation }
-  | { type: 'review'; id: string; takeaway: string; by: Lesson['reviewedBy'] }
+  | { type: 'review'; id: string; takeaway?: string; by: Lesson['reviewedBy']; engine?: EngineReceipt; failure?: ModelFailure }
   | { type: 'outcome'; id: string; lesson: Lesson };
 
 const keyOf = (trigger: Trigger) => issueKey(trigger.productId, trigger.topic);
-export function isRealBuyer(m: Message): boolean {
-  if (m.experimentId != null || m.arm != null) return false;
-  // Tracking sets customer and enquiry to the same simulator session. A similar customer name alone is insufficient.
-  const simulated = m.id.startsWith('event_') && m.customerId === m.enquiryId &&
-    /^sim_(?:neg_)?\d+_\d+(?:_(?:left|right))?$/.test(m.enquiryId);
-  return !simulated;
-}
 const conversationOf = (m: Message) => JSON.stringify([m.customerId, m.enquiryId, m.experimentId ?? null, m.arm ?? null, isRealBuyer(m)]);
 const newArm = (): ArmResiduals => ({ count: 0, factCounts: Object.create(null), samples: [] });
 
@@ -191,6 +195,7 @@ export class AgentMemory {
 
   reconsider(signatureFor: (trigger: Trigger) => string, baselineChanged?: (state: BlockedIssue) => boolean) {
     for (const state of [...this.blocked.values()]) {
+      if (state.status === 'model_failed') continue;
       const signature = state.status === 'exhausted' ? signatureFor(state.trigger) : undefined;
       if (signature && !state.catalogSignature) {
         this.record({ type: 'catalog_baseline', trigger: state.trigger, signature });
@@ -251,7 +256,7 @@ export class AgentMemory {
         const key = issueKey(productId, 'product_description_misleading');
         const stop = this.blocked.get(key);
         const facts = item.factsByIssue?.[key] ?? item.matchedFacts ?? [];
-        if (stop && facts.some(fact => !stop.coveredFacts.includes(fact))) {
+        if (stop && stop.status !== 'model_failed' && facts.some(fact => !stop.coveredFacts.includes(fact))) {
           // A grounded neutral enquiry supplies context for an open issue without becoming a threshold vote.
           this.real.get(key)?.ids.add(message.id);
           this.reopen(stop.trigger);
@@ -273,7 +278,7 @@ export class AgentMemory {
       if (stop) {
         stop.trigger = this.realTrigger(stop.trigger);
         const facts = item.factsByIssue?.[key] ?? item.matchedFacts ?? [];
-        if (stop.status === 'not_measurable' || facts.some(fact => !stop.coveredFacts.includes(fact))) {
+        if (stop.status === 'not_measurable' || (stop.status === 'exhausted' && facts.some(fact => !stop.coveredFacts.includes(fact)))) {
           this.reopen(stop.trigger);
         }
       }
@@ -353,6 +358,11 @@ export class AgentMemory {
       if (!row.lesson) throw new Error('Review received before a measured outcome');
       row.lesson.takeaway = change.takeaway;
       row.lesson.reviewedBy = change.by;
+      if (change.engine) Object.assign(row.lesson, { model: change.engine.model, latencyMs: change.engine.latencyMs });
+      if (change.failure) {
+        Object.assign(row.lesson, { status: 'model_failed', errorClass: change.failure.errorClass });
+        this.ready.delete(keyOf(row.proposal.trigger));
+      }
       delete row.lesson.reviewPending;
     } else {
       row.lesson = change.lesson;

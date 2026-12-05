@@ -54,7 +54,8 @@ describe(proposeFromTemplate.name, () => {
     const candidates = groundedCandidates(diagnosis, trigger, store, rules);
     const edits = candidates.flat().filter(p => p.type === 'update_content').map(p => p.payload.value);
     const facts = [page.facts.warmth, page.facts.material, page.facts.care];
-    expect(edits).toEqual([[page.description, ...facts].join(' '), ...facts.map(f => page.description + ' ' + f)]);
+    const sentences = facts.map(f => f.endsWith('.') ? f : f + '.');
+    expect(edits).toEqual([[page.description, ...sentences].join(' '), ...sentences.map(f => page.description + ' ' + f)]);
     expect(candidates.flat().map(p => p.type)).toEqual([...edits.map(() => 'update_content'), ...facts.map(() => 'add_faq')]);
     const first = proposeFromTemplate(diagnosis, trigger, store, 1, rules);
     expect(validateProposal(first, store, rules).status).toBe('pass');

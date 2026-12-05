@@ -1,5 +1,5 @@
 import type { Patch, Product, Proposal, ShopEvent, StoreView } from '../../contracts/index.js';
-import { bundleContents, matchingDetails, matchingPolicy, requestedBundleItems, words } from './grounding.js';
+import { bundleContents, matchingDetails, matchingPolicy, requestedBundleItems, words, type FacetQuote } from './grounding.js';
 import { requestedSecondTopColours } from './swap-intent.js';
 
 export interface Baseline {
@@ -7,6 +7,7 @@ export interface Baseline {
   askers: number;
   buyers: number;
   contentsAskers?: number;
+  uncoveredAskers?: number;
 }
 
 export interface Measurement extends Baseline {
@@ -21,6 +22,7 @@ export interface Measurement extends Baseline {
   measurable: boolean;
   hypothesis: string;
   questionScope?: 'all' | 'set_contents';
+  answerableNeeds?: string[];
 }
 
 function asksAboutContents(text: string): boolean {
@@ -37,16 +39,20 @@ function contentsAsk(event: ShopEvent): boolean {
   return !!event.text && asksAboutContents(event.text);
 }
 
-export function baseline(events: readonly ShopEvent[], targets: readonly string[], scope: Measurement['questionScope'] = 'all'): Baseline {
+export function baseline(events: readonly ShopEvent[], targets: readonly string[], scope: Measurement['questionScope'] = 'all',
+  answerableNeeds?: readonly string[]): Baseline {
   const wanted = new Set(targets);
-  const sessions = new Map<string, { landing: string | null; seen: boolean; asked: boolean; contents: boolean; bought: boolean; finished: boolean }>();
+  const sessions = new Map<string, { landing: string | null; seen: boolean; asked: boolean; contents: boolean; uncovered: boolean; bought: boolean; finished: boolean }>();
   for (const event of events) {
     if (event.experimentId != null) continue;
-    const row = sessions.get(event.sessionId) ?? { landing: null, seen: false, asked: false, contents: false, bought: false, finished: false };
+    const row = sessions.get(event.sessionId) ?? { landing: null, seen: false, asked: false, contents: false, uncovered: false, bought: false, finished: false };
     const target = event.productId !== null && wanted.has(event.productId);
     if (event.type === 'view' && row.landing === null) row.landing = event.productId;
     row.seen ||= target;
     if (target && event.type === 'ask') {
+      // A session that still has any known unanswered clarity need remains an asker after this edit.
+      const need = event.reason?.match(/^unclear:(size|material|warmth|care|ingredients|lead_time)$/)?.[1];
+      if (need && answerableNeeds && !answerableNeeds.includes(need)) row.uncovered = true;
       row.contents ||= scope === 'set_contents' && contentsAsk(event);
       row.asked ||= row.contents || !event.reason?.startsWith('unclear:bundle_');
     }
@@ -55,12 +61,14 @@ export function baseline(events: readonly ShopEvent[], targets: readonly string[
     sessions.set(event.sessionId, row);
   }
   const result: Baseline = { sessions: 0, askers: 0, buyers: 0 };
+  if (answerableNeeds) result.uncoveredAskers = 0;
   if (scope === 'set_contents') result.contentsAskers = 0;
   for (const row of sessions.values()) {
     if (!row.finished || !(row.landing ? wanted.has(row.landing) : row.seen)) continue;
     result.sessions++;
     if (row.asked) result.askers++;
     if (row.contents && result.contentsAskers !== undefined) result.contentsAskers++;
+    if (row.uncovered && result.uncoveredAskers !== undefined) result.uncoveredAskers++;
     if (row.bought) result.buyers++;
   }
   return result;
@@ -78,6 +86,7 @@ export function forecast(counts: Baseline, targets: string[], kind: Measurement[
   if (kind === 'clarity' && counts.contentsAskers !== undefined && a !== null && b !== null) {
     b = Math.max(b, a - counts.contentsAskers / counts.sessions);
   }
+  if (kind === 'clarity' && b !== null && counts.uncoveredAskers !== undefined) b = Math.max(b, counts.uncoveredAskers / counts.sessions);
   const pooled = ((a ?? 0) + (b ?? 0)) / 2;
   const se = Math.sqrt(2 * pooled * (1 - pooled) / perArm);
   const z = a !== null && b !== null && se > 0 ? Math.abs(b - a) / se : 0;
@@ -131,8 +140,30 @@ export function measureProposal(proposal: Proposal, store: StoreView, events: re
     .filter(e => !('source' in e && e.source === 'test')).map(e => [e.messageId, e]));
   const evidence = [...evidenceById.values()];
   const contentsOnly = proposal.patches.length > 0 && proposal.patches.every(p => onlyAddsContents(p, store));
-  const covered = evidence.filter(e => (contentsOnly && asksAboutContents(e.quote)) ||
-    proposal.patches.some(p => explains(p, e.quote, product, store))).length;
+  // Credit a multi-part buyer question only when the new intervention supplies every mapped fact.
+  const covered = evidence.filter((e: FacetQuote) => {
+    if (product && proposal.trigger.topic === 'product_description_misleading') {
+      const keys = e.factKeys ?? matchingDetails(product, [e.quote]).map(d => d.key);
+      if (!keys.length) return false;
+      return keys.every(key => Object.hasOwn(product.facts, key) && !!product.facts[key]?.trim() && proposal.patches.some(p => {
+        if (p.productId !== product.id) return false;
+        if (p.type === 'add_faq') return p.payload.a.includes(product.facts[key]);
+        if (p.type !== 'update_content') return false;
+        const added = p.payload.value.replace(product[p.payload.field], '');
+        return added.includes(product.facts[key]);
+      }));
+    }
+    return (contentsOnly && asksAboutContents(e.quote)) ||
+      proposal.patches.some(p => explains(p, e.quote, product, store));
+  }).length;
   const pages = [...targets];
-  return forecast(baseline(events, pages, contentsOnly ? 'set_contents' : 'all'), pages, kind, covered, evidence.length, perArm);
+  const additions = proposal.patches.flatMap(p => p.type === 'update_content' && p.payload.field === 'description' && product &&
+    p.productId === product.id ? [p.payload.value.replace(product.description, '')] : []);
+  const names: Record<string, string> = { layer: 'warmth', fit: 'size', sizing: 'size', fabric: 'material' };
+  const answerableNeeds = product && additions.length && proposal.trigger.topic === 'product_description_misleading'
+    ? Object.entries(product.facts).filter(([, fact]) => fact.trim() && additions.some(s => s.includes(fact)))
+      .map(([key]) => names[key] ?? key) : undefined;
+  const result = forecast(baseline(events, pages, contentsOnly ? 'set_contents' : 'all', answerableNeeds), pages, kind, covered, evidence.length, perArm);
+  if (answerableNeeds) result.answerableNeeds = answerableNeeds;
+  return result;
 }
