@@ -1,6 +1,9 @@
 import 'reflect-metadata';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { type INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
@@ -11,18 +14,25 @@ import { EVENTS, StoreApi, type Decision } from '../contracts/index.js';
 
 describe('merchant store API', () => {
   let app: INestApplication;
-  beforeEach(async () => {
-    vi.stubEnv('LLM_API_KEY', '');
+  let stateDir: string;
+  async function boot() {
     const module = await Test.createTestingModule({
       imports: [EventEmitterModule.forRoot(), CommonModule, StoreModule],
     }).compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api');
     await app.init();
+  }
+  beforeEach(async () => {
+    stateDir = mkdtempSync(join(tmpdir(), 'shloop-store-'));
+    vi.stubEnv('SHLOOP_STATE_DIR', stateDir);
+    vi.stubEnv('LLM_API_KEY', '');
+    await boot();
   });
   afterEach(async () => {
     await app?.close();
     vi.unstubAllEnvs();
+    rmSync(stateDir, { recursive: true, force: true });
   });
 
   it('previews without publishing, records one promotion, and can restore either snapshot', async () => {
@@ -95,5 +105,28 @@ describe('merchant store API', () => {
       .send({ patches: [null] })
       .expect(400);
     await request(app.getHttpServer()).post('/api/store/versions/missing/rollback').expect(404);
+  });
+
+  it('restores the live page and selected rollback and processes a replayed win only once', async () => {
+    const initial = app.get(StoreApi).snapshot();
+    const experiment = structuredClone(fixtures.experiments[0]);
+    experiment.controlVersionId = initial.versionId;
+    experiment.proposal.patches = [{ type: 'update_content', id: 'name', productId: initial.products[0].id,
+      payload: { field: 'name', value: 'Published name' } }];
+    const emit = () => app.get(EventEmitter2).emit(EVENTS.experimentDecided,
+      { experiment, decision: { outcome: 'promote', reasons: ['Measured lift'] } });
+    emit();
+    const published = app.get(StoreApi).snapshot();
+    expect(published.products[0].name).toBe('Published name');
+    const versions = app.get(StoreApi).versions();
+    await app.close(); await boot();
+    expect(app.get(StoreApi).snapshot()).toEqual(published);
+    expect(app.get(StoreApi).versions()).toEqual(versions);
+    app.get(StoreApi).rollback(initial.versionId);
+    await app.close(); await boot();
+    emit();
+    expect(app.get(StoreApi).snapshot()).toEqual(initial);
+    expect(app.get(StoreApi).versions()).toEqual(versions);
+    await request(app.getHttpServer()).get('/api/store/versions').expect('x-shloop-store-durable', '1');
   });
 });

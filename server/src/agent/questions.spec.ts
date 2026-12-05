@@ -56,17 +56,18 @@ it('reads live and restored messages once in journal order with exclusive cursor
   await post();
   json.mockClear();
   const expected = (await get().expect(200)).body;
-  expect(expected).toEqual(messages.map(message => ({ message, tags: [{ messageId: message.id,
+  const ordered = [messages[2], messages[0], messages[1], messages[3]];
+  expect(expected).toMatchObject(ordered.map(message => ({ message, tags: [{ messageId: message.id,
     customerId: message.customerId, topic: 'none', productId: null, confidence: expect.any(Number) }] })));
   const saved = readFileSync(journal);
   const modified = statSync(journal, { bigint: true }).mtimeNs;
   for (const run of ['live', 'restored']) {
     if (run === 'restored') { await app.close(); await start(); }
     expect((await get().expect(200)).body).toEqual(expected);
-    expect((await get('?source=buyers').expect(200)).body).toEqual([expected[0], expected[2]]);
-    expect((await get('?source=tests&after=z&limit=1').expect(200)).body).toEqual([expected[1]]);
+    expect((await get('?source=buyers').expect(200)).body).toEqual([expected[0], expected[1]]);
+    expect((await get('?source=tests&after=z&limit=1').expect(200)).body).toEqual([expected[2]]);
     expect((await get('?source=tests&after=d').expect(200)).body).toEqual([expected[3]]);
-    expect((await get('?source=buyers&after=d').expect(200)).body).toEqual([expected[2]]);
+    expect((await get('?source=buyers&after=d').expect(200)).body).toEqual([]);
     expect((await get('?source=all&after=a').expect(200)).body).toEqual([]);
   }
   expect(json).not.toHaveBeenCalled();

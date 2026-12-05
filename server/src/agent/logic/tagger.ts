@@ -1,3 +1,4 @@
+import { invalidResponse, modeOf, modelError, type ModelMode } from '../engines.js';
 import { taggingPrompt } from '../prompts/tagging.js';
 import type { LlmService } from '../../common/llm.service.js';
 import { TOPICS, type Message, type Product, type TagResult, type Topic } from '../../contracts/index.js';
@@ -73,33 +74,39 @@ export function tagByKeywords(message: Message, products: Product[]): TagResult[
 
 export interface AgentModel extends Pick<LlmService, 'enabled'> {
   readonly agentRoutes?: boolean;
-  json<T>(system: string, input: string, options?: { route: 'decisions' | 'codex'; schema?: Record<string, unknown> }): Promise<T>;
+  readonly mode?: ModelMode;
+  json<T>(system: string, input: string, options?: { route: 'decisions' | 'codex'; schema?: Record<string, unknown>; validate?: (value: T) => boolean | void }): Promise<T>;
 }
-export type ClassifiedTag = TagResult & { by: 'llm' | 'openai_decisions' | 'keywords' | 'keywords_after_error' };
+export type ClassifiedTag = TagResult & { by: 'llm' | 'openai_decisions' | 'keywords' | 'keywords_after_error' | 'test_traffic' };
 
 export async function tagMessage(message: Message, context: Message[], products: Product[], model: AgentModel): Promise<ClassifiedTag[]> {
-  if (model.enabled) {
+  const mode = modeOf(model);
+  const start = performance.now();
+  const required = mode === 'required';
+  if (required || (mode !== 'off' && model.enabled)) {
     try {
+      if (required && !model.agentRoutes) throw Object.assign(new Error('Decisions unavailable'), { errorClass: 'unavailable' });
       const turn = (m: Message) => ({ text: m.text, productId: m.productId });
-      const answer = await model.json<{ topic?: unknown; productId?: unknown; confidence?: unknown } | null>(
-        taggingPrompt, JSON.stringify({ earlier: context.map(turn), latest: turn(message),
-          catalog: products.map(p => ({ id: p.id, name: p.name, sku: p.facts.sku })) }), model.agentRoutes ? { route: 'decisions' } : undefined);
-      const topic = TOPICS.find(t => t === answer?.topic);
-      const id = answer?.productId;
-      const confidence = answer?.confidence;
-      const validProduct = id === null || (typeof id === 'string' && products.some(p => p.id === id));
+      type Answer = { topic: Topic; productId: string | null; confidence: number };
       const explicit = products.find(p => p.id === message.productId);
-      if (topic && validProduct && (!explicit || explicit.id === id) &&
-          typeof confidence === 'number' && Number.isFinite(confidence) && confidence >= 0 && confidence <= 1) {
-        return [{ messageId: message.id, customerId: message.customerId, topic, productId: id, confidence, by: model.agentRoutes ? 'openai_decisions' : 'llm' }];
-      }
-    } catch {
-      // Preserve intake during model outages. The stored tag records which path succeeded.
+      const validate = (v: Answer) => {
+        if (!v || !TOPICS.includes(v.topic) ||
+            !(v.productId === null || products.some(p => p.id === v.productId)) || (explicit && explicit.id !== v.productId) ||
+            !Number.isFinite(v.confidence) || v.confidence < 0 || v.confidence > 1) invalidResponse();
+      };
+      const answer = await model.json<Answer>(taggingPrompt, JSON.stringify({ earlier: context.map(turn), latest: turn(message),
+        catalog: products.map(p => ({ id: p.id, name: p.name, sku: p.facts.sku })) }),
+      model.agentRoutes ? { route: 'decisions', ...(required && { validate }) } : undefined);
+      validate(answer);
+      return [{ messageId: message.id, customerId: message.customerId, topic: answer.topic, productId: answer.productId,
+        confidence: answer.confidence, by: model.agentRoutes ? 'openai_decisions' : 'llm' }];
+    } catch (error) {
+      if (required) throw modelError('tagging', start, error);
     }
   }
   let product = messageProduct(message, products);
   if (!product && keywordTopic(message.text, undefined) !== 'policy_misleading') {
     for (let i = context.length - 1; i >= 0 && !product; i--) product = messageProduct(context[i], products);
   }
-  return [{ ...keywordTag(message, product), by: model.enabled ? 'keywords_after_error' : 'keywords' }];
+  return [{ ...keywordTag(message, product), by: mode !== 'off' && model.enabled ? 'keywords_after_error' : 'keywords' }];
 }

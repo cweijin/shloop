@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Inject, NotFoundException, Param, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Header, Inject, NotFoundException, Param, Post } from '@nestjs/common';
 import { StoreApi, type Patch } from '../contracts/index.js';
 
 @Controller('store')
@@ -21,7 +21,7 @@ export class StoreController {
     }
   }
 
-  @Get('versions') versions() { return this.store.versions(); }
+  @Get('versions') @Header('X-Shloop-Store-Durable', '1') versions() { return this.store.versions(); }
 
   @Post('versions/:id/rollback') rollback(@Param('id') id: string) { return this.store.rollback(id); }
 }

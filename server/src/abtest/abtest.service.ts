@@ -100,11 +100,15 @@ export class AbtestService {
     if (released) this.startReady();
   }
 
-  private invalidate(experiment: Experiment, reason: string) {
+  private stop(experiment: Experiment) {
     experiment.status = 'held';
     experiment.finishedAt = new Date().toISOString();
-    experiment.decision = { outcome: 'hold', reasons: [reason] };
     this.release(experiment.id);
+  }
+
+  private invalidate(experiment: Experiment, reason: string) {
+    this.stop(experiment);
+    experiment.decision = { outcome: 'hold', reasons: [reason] };
     this.bus.emit(EVENTS.experimentDecided, { experiment, decision: experiment.decision });
   }
 
@@ -171,6 +175,18 @@ export class AbtestService {
     const { views } = this.find(id);
     if (!views) throw new ConflictException('Experiment is queued');
     return views[arm];
+  }
+
+  judgingFor(id: string) {
+    const { experiment } = this.find(id);
+    if (experiment.status !== 'running') throw new ConflictException('Experiment is not running');
+    return { id, stop: (errorClass: string) => {
+      if (experiment.status !== 'running') return;
+      Object.assign(experiment, { modelFailure: { status: 'model_failed', stage: 'page_judgment', errorClass } });
+      experiment.decision = null;
+      this.stop(experiment);
+      this.startReady();
+    } };
   }
 
   eventsFor(id: string) {
