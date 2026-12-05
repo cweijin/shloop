@@ -1,0 +1,34 @@
+{
+  "priceFloor": {
+    "thermal_top": 39,
+    "thermal_turtleneck": 55,
+    "long_thermal_top": 59,
+    "fleece_leggings": 49,
+    "thermal_long_johns": 49,
+    "ankle_socks": 15,
+    "crew_socks": 17,
+    "knee_socks": 20,
+    "knit_beanie": 29,
+    "touchscreen_gloves": 35,
+    "neck_warmer": 25,
+    "hand_warmers": 22,
+    "fleece_jacket": 129,
+    "down_jacket": 289,
+    "thermal_duo": 89,
+    "legs_warm_set": 69,
+    "layer_duo": 79,
+    "head_to_toe": 199
+  },
+  "maxBundleDiscountPct": 20,
+  "bannedClaims": [
+    "waterproof",
+    "guaranteed warmth",
+    "-30°C"
+  ],
+  "needsApproval": [],
+  "decision": {
+    "alpha": 0.05,
+    "buyersPerArm": 100
+  },
+  "merchantNotes": "Use the listed prices. The only Thermal Duo colour swap is the second top from charcoal to navy with zero surcharge. Describe layering without a temperature guarantee."
+}

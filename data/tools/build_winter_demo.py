@@ -48,23 +48,28 @@ def visits(rng, threads, start, days, count):
 def build(seed, output_root):
     rng = random.Random(seed)
     products = json.loads((PACK / "products.json").read_text())
-    by_sku = {p["facts"]["sku"]: p for p in products}
     start = datetime(2026, 11, 16, 1, tzinfo=timezone.utc)
     baseline = visits(rng, dialogues("dialogues.tsv"), start, 14, 480)
     follow_on = visits(rng, dialogues("bundle-demand.tsv"), start + timedelta(days=14), 1, 32)
     # Generate the backfill last to preserve published IDs and random draws.
     early = visits(rng, dialogues("early-november.tsv"), start - timedelta(days=15), 15, 480)
+    write_observations(rng, chain(baseline, follow_on, early), products, output_root, "winter_demo")
+
+
+def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""):
+    """Write messages, asks, transcripts and labels from the same simulated visits."""
+    by_sku = {p["facts"]["sku"]: p for p in products}
     messages, events, enquiries, labels = [], [], [], []
-    for visit, (thread, turns, now) in enumerate(chain(baseline, follow_on, early), 1):
+    for visit, (thread, turns, now) in enumerate(feed, 1):
         if turns:
             sku = turns[0]["sku"]
             product = None if sku == "-" else by_sku[sku]
-            customer = turns[0].get("customer") or f"buyer_{int(thread):03}"
+            customer = id_prefix + (turns[0].get("customer") or f"buyer_{int(thread):03}")
         else:
             product = rng.choice(products)
-            customer = f"visitor_{visit:03}"
+            customer = f"{id_prefix}visitor_{visit:03}"
         product_id = product["id"] if product else None
-        session = f"visit_{int(thread):03}" if turns and turns[0].get("customer") else customer
+        session = f"{id_prefix}visit_{int(thread):03}" if turns and turns[0].get("customer") else customer
         event_index = 0
 
         def emit(kind, text=None, reason=None):
@@ -86,14 +91,14 @@ def build(seed, output_root):
         if clicked:
             emit("click")
         if turns:
-            enquiry = f"enquiry_{int(thread):03}"
+            enquiry = f"{id_prefix}enquiry_{int(thread):03}"
             transcript = []
             for index, row in enumerate(turns, 1):
                 linked = by_sku[row["sku"]]["id"] if row["sku"] != "-" else None
                 if linked != product_id:
                     raise ValueError(f"Product changed within {enquiry}")
                 question = emit("ask", text=row["buyer"])
-                mid = f"message_{int(thread):03}_{index:02}"
+                mid = f"{id_prefix}message_{int(thread):03}_{index:02}"
                 messages.append(dict(id=mid, enquiryId=enquiry, customerId=customer,
                                      productId=linked, text=row["buyer"], at=question["at"]))
                 transcript.append(dict(role="buyer", text=row["buyer"], at=question["at"],
@@ -114,9 +119,9 @@ def build(seed, output_root):
         else:
             emit("leave", reason="finished_browsing")
 
-    pack_out = output_root / "packs/winter_demo"
-    replay_out = output_root / "replay/winter_demo"
-    truth_out = output_root / "_truth/winter_demo"
+    pack_out = output_root / "packs" / pack_name
+    replay_out = output_root / "replay" / pack_name
+    truth_out = output_root / "_truth" / pack_name
     for directory in (pack_out, replay_out, truth_out):
         directory.mkdir(parents=True, exist_ok=True)
     write_json(pack_out / "messages.json", sorted(messages, key=lambda m: (m["at"], m["id"])))

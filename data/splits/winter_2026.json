@@ -1,0 +1,26 @@
+{
+  "timezone": "Asia/Kuala_Lumpur",
+  "seed": 42,
+  "splits": {
+    "train": {
+      "pack": "winter_train",
+      "from": "2026-09-01",
+      "through": "2026-10-31",
+      "conversations": 666,
+      "messages": "packs/winter_train/messages.json",
+      "enquiries": "replay/winter_train/enquiries.json",
+      "events": "replay/winter_train/events.jsonl",
+      "labels": "_truth/winter_train/labels.json"
+    },
+    "test": {
+      "pack": "winter_test",
+      "from": "2026-11-01",
+      "through": "2026-11-30",
+      "conversations": 333,
+      "messages": "packs/winter_test/messages.json",
+      "enquiries": "replay/winter_test/enquiries.json",
+      "events": "replay/winter_test/events.jsonl",
+      "labels": "_truth/winter_test/labels.json"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+case	language	buyer	reply
+warmth	en	Will I regret leaving my mid layer at home if I wear this crew neck around {place}?	warmth
+warmth	ms	Angin sejuk di {place} nanti, baju crew ni patut duduk bawah jaket atau boleh pakai sendiri?	warmth
+warmth	en	The crew listing tells me about the seams. How does it handle a cold evening in {place}?	warmth
+warmth	ms	Kawan kata baju crew ni untuk aktiviti. Kalau ke {place}, macam mana nak lapiskan dia?	warmth
+warmth	en	My suitcase for {place} only has room for one thick layer. Is the crew top meant to be that layer?	warmth
+contents	en	Before I tick coat off my list for {place}, is there actually one in the Head-to-Toe box?	contents
+contents	ms	Tengok nama Head-to-Toe macam dah lengkap. Dalam kotak untuk {place} tu termasuk kot?	contents
+contents	en	Someone is lending me a coat for {place}. Will I end up with two if I buy Head-to-Toe?	contents
+contents	ms	Mak nak semak barang untuk {place}. Dalam pakej Head-to-Toe ni yang mana sampai sekali?	contents
+contents	en	Can I cross an outer jacket off my shopping list for {place} after ordering the Head-to-Toe Winter Set?	contents
+colour	en	I only see a size selector on the duo. Where do I request one navy top for {place}?	colour
+colour	ms	Kami berdua ke {place} dan nak warna berlainan. Bahagian mana pilih navy untuk baju kedua?	colour
+colour	en	If I split the Thermal Duo between two suitcases for {place}, could you pack one charcoal and the other navy?	colour
+colour	ms	Sebelum bungkus duo saya untuk {place}, boleh gantikan warna yang kedua saja?	colour
+colour	en	I'm sorting the duo for {place} by colour. May I keep the first top as listed and change the other to navy?	colour
+offer	en	Our group for {place} wants a single deal covering the thermal bottoms and two pairs of crew socks. Is there one?	offer
+offer	ms	Dalam troli untuk {place} ada seluar long johns dan dua pasang stoking crew. Boleh kira satu harga kombo?	offer
+offer	en	Could you put together a travel pack for {place} with one long johns item and two crew sock pairs?	offer
+offer	ms	Kalau gabungkan long johns dengan dua pasang stoking crew untuk {place}, kedai ada tawarkan set tu?	offer
+offer	en	I can find the long johns and crew socks separately. For {place}, do you offer one bottom and two pairs together?	offer
+delivery	en	Payment for {name} is ready. Which day counts as day one of shipping to {area}?	delivery
+delivery	ms	Saya kira hari sampai {name} untuk {area}. Tarikh pos yang jadi permulaan kiraan?	delivery
+delivery	en	After the parcel with {name} leaves the shop, what delivery window applies to {area}?	delivery
+delivery	ms	Kalau bungkusan {name} dah keluar dari kedai, berapa lama biasanya nak sampai {area}?	delivery
+missing	en	Another traveller in {place} suggested {missing}. Is that something this shop carries?	missing
+missing	ms	Kawan yang pergi {place} pesan cari {missing_ms}. Kedai ada benda tu?	missing
+missing	en	Before I look elsewhere for {missing} for {place}, could you check if they're sold here?	missing
+missing	ms	Saya tengah cari {missing_ms} untuk {place}, tapi tak nampak dalam senarai. Kedai jual?	missing
+ordinary	en	We're splitting the bill for {place}. What figure goes against {qty} of {name} at shelf price?	total
+ordinary	ms	Kami kongsi belanja ke {place}. Macam mana jumlah untuk {qty} unit {name} ikut harga paparan?	total
+ordinary	en	I've set aside RM{budget} for one {name} to take to {place}. Will that cover the item?	budget
+ordinary	ms	Saya asingkan RM{budget} sebelum ke {place}. Lepas tak kalau ambil satu {name}?	budget
+ordinary	en	I'm filling out the group order for {place}. Which SKU corresponds to {name}?	sku
+ordinary	ms	Dalam borang rombongan {place}, saya mesti isi SKU. Yang mana untuk {name}?	sku
+ordinary	en	What amount should I put beside one {name} on my expense sheet for {place}?	price
+ordinary	ms	Untuk kira kos ke {place}, satu {name} perlu saya catat berapa ringgit?	price

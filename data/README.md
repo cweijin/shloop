@@ -1,4 +1,99 @@
-# Winter starter dataset
+# Kabus Travel Wear datasets
+
+Use `winter_train` to develop the store improvement loop and `winter_test` to evaluate the frozen version. Both contain synthetic English and Malay buyer conversations for the same winter-wear shop in Puchong, Malaysia. September and October 2026 are training months. November 2026 is a fresh held-out month. The manifest gives the inclusive local dates and file paths relative to `data/`. [Split manifest](splits/winter_2026.json)
+
+## Three-month split
+
+| Period in Malaysia | Pack | Conversations / distinct buyers | Buyer messages | Shopping visits | Events |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1–30 September, train | `winter_train` | 333 | 399 | 2,976 | 8,945 |
+| 1–31 October, train | `winter_train` | 333 | 399 | 2,976 | 8,955 |
+| 1–30 November, test | `winter_test` | 333 | 399 | 2,976 | 9,094 |
+| **Total** | | **999** | **1,197** | **8,928** | **26,994** |
+
+Each month has 267 single-question conversations and 66 with a follow-up. Each buyer opens one conversation, so a follow-up gives the agent additional evidence from the same person. Visits cover all 91 local dates. Timestamps on disk use UTC.
+
+### What the loop can learn
+
+The schema has **five issue topics plus `none`**. Counts below use conversations, with each conversation assigned to the case of its opening message. Percentages use the split total. The four recurring product requests account for **249 of 666 training conversations** and **143 of 333 test conversations**. Each of the four groups reaches five distinct buyers within every month.
+
+| Expected topic | Buyer situation | Sep | Oct | Train share | Nov test (share) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `product_description_misleading` | The Thermal Crew Top description leaves warmth and layering unclear | 35 | 40 | 11.3% | 43 (12.9%) |
+| `product_name_misleading` | “Head-to-Toe” suggests a jacket might be included in the set | 27 | 32 | 8.9% | 33 (9.9%) |
+| `bundle_swap` | The buyer wants the Thermal Duo's second top in navy | 30 | 34 | 9.6% | 36 (10.8%) |
+| `bundle_offer` | The buyer wants one pair of long johns and two pairs of crew socks as a set | 23 | 28 | 7.7% | 31 (9.3%) |
+| `policy_misleading` | The buyer asks when the delivery clock starts or which regional window applies | 25 | 24 | 7.4% | 24 (7.2%) |
+| `none` · missing item | The buyer asks for an unlisted item, such as snow boots. The product link is null. | 21 | 25 | 6.9% | 26 (7.8%) |
+| `none` · routine | The buyer asks for a listed price, quantity total, budget check or SKU | 172 | 150 | 48.3% | 140 (42.0%) |
+| **Total** | | **333** | **333** | **100%** | **333 (100%)** |
+
+### Files and joins
+
+The two packs have the same schema. Run the agent on the buyer messages. The transcripts and event stream let teammates reconstruct the shopping session. Offline labels provide the answer key for scoring.
+
+| Table | Rows, columns and joins | Training | Test |
+| --- | --- | --- | --- |
+| Store | One merchant. `id`, `name`, `city`, `currency` | [Store](packs/winter_train/store.json) | [Store](packs/winter_test/store.json) |
+| Products | 18 catalog entries including 4 bundles. `id`, `name`, `category`, `description`, `price`, `facts`, `options`, `faq` and optional `bundle.items`. Each component links to a product and quantity. | [Products](packs/winter_train/products.json) | [Products](packs/winter_test/products.json) |
+| Policies | 5 merchant-approved policies. `id`, `title`, `text` | [Policies](packs/winter_train/policies.json) | [Policies](packs/winter_test/policies.json) |
+| Rules | One configuration. `priceFloor`, `maxBundleDiscountPct`, `bannedClaims`, `needsApproval`, `decision`, `merchantNotes` | [Rules](packs/winter_train/rules.json) | [Rules](packs/winter_test/rules.json) |
+| Messages | One row per buyer turn. `id`, `enquiryId`, `customerId`, `productId`, `text` and `at`, sorted by time. | [798 messages](packs/winter_train/messages.json) | [399 messages](packs/winter_test/messages.json) |
+| Enquiries | One conversation. `id`, `customerId`, `sessionId`, `productId`, `turns[]`. Each turn has `role`, `text`, `at`. Buyer turns also have `messageId` and `eventId`. | [666 enquiries](replay/winter_train/enquiries.json) | [333 enquiries](replay/winter_test/enquiries.json) |
+| Events | One JSON object per line. `id`, `sessionId`, `experimentId`, `arm`, `type`, `productId`, `value`, `at`, with `text` for asks or `reason` for departures. | [17,900 events](replay/winter_train/events.jsonl) | [9,094 events](replay/winter_test/events.jsonl) |
+| Labels | One expected tag per buyer turn. `messageId` joins to the public message, `topic` and `productId` give the expected prediction, and `case` distinguishes the two `none` cases. | [798 training labels](_truth/winter_train/labels.json) | [399 test labels for offline scoring](_truth/winter_test/labels.json) |
+
+A buyer turn, its message and its `ask` event all carry the same text and timestamp. Pick one ingestion path to count the interaction once. For a customer-level trigger, count distinct `customerId` values per product and topic.
+
+### Assumptions and use of the holdout
+
+- The catalog, merchant facts and five policies stay fixed across all three months. Treat the policies as correct. Delivery questions are spread across catalog pages and stay below five distinct buyers per product and policy topic in each split.
+- Catalog membership defines availability. A historical purchase records one catalog item at its listed MYR price. The new-bundle case has a component total of RM83.00. The rules cap discounts at 20% and allow all validated patch types, including new bundles, to enter testing automatically.
+- Monthly case counts are designed for the proof of concept. Buyer wording comes from separate training and test question families with travel destinations, products and basket details filled in. Related questions can sound similar. The sample measures performance on this catalog and set of issues.
+- The catalog IDs match across splits. Buyer, enquiry, message, session and event IDs are disjoint. The checker also compares every buyer turn after normalizing Unicode, case, punctuation and whitespace. November test questions are distinct from both training months and the published November demo.
+- Historical sessions have null experiment and arm IDs. Traffic outcomes are sampled before any edits. Use these records for baseline rates and replay. Measuring the effect of a change requires a new experiment.
+
+### Load, replay and score
+
+From the repository root, start a fresh server for training. Set `SHLOOP_PACK=winter_test` and use a new state directory when evaluating the frozen agent. Both packs use store ID `kabus`, so separate state directories keep run history isolated.
+
+```sh
+SHLOOP_PACK=winter_train SHLOOP_STATE_DIR="$(mktemp -d)" npm run dev:server
+```
+
+From a second terminal, pass the same pack name to send the chronological buyer feed in batches of 80.
+
+```sh
+python3 - winter_train <<'PY'
+import json
+import sys
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+pack = sys.argv[1]
+messages = json.loads(Path("data/packs", pack, "messages.json").read_text())
+for start in range(0, len(messages), 80):
+    batch = messages[start:start + 80]
+    request = Request("http://localhost:3000/api/agent/messages",
+                      data=json.dumps(batch).encode(),
+                      headers={"Content-Type": "application/json"})
+    with urlopen(request) as response:
+        print(batch[0]["id"], batch[-1]["id"], response.status)
+PY
+```
+
+Use training labels for development. Freeze the agent and its thresholds before replaying November. Save the predictions from `GET /api/agent/tags` and then join to the November labels by `messageId` offline. For exact turn accuracy, count a turn as correct when its predicted set of `(topic, productId)` pairs equals the single expected pair. Count missing predictions as misses and use all 399 buyer turns as the denominator. Keep the contents of `_truth/` outside the app and model prompts.
+
+The checked-in build uses seed 42. From the repository root, regenerate the observations and verify joins, dates, issue mix, split isolation and byte-for-byte reproducibility.
+
+```sh
+python3 data/tools/build_winter_split.py
+python3 data/tools/check_winter_split.py
+npx tsx --tsconfig server/tsconfig.json data/tools/check_winter_contracts.mts winter_train
+npx tsx --tsconfig server/tsconfig.json data/tools/check_winter_contracts.mts winter_test
+```
+
+## Starter dataset and single-month demo
 
 Kabus Travel Wear is a synthetic winter-wear shop in Puchong, Malaysia. This pack gives the team one question to follow from a buyer's message to a possible store edit. The Thermal Crew Top page describes the seams and packaging. Six buyers ask how warm it is. The merchant's catalog says it is a light base layer and explains when to add a mid layer and jacket. A proposed description edit can draw on that fact, and a later experiment can measure whether fewer buyers need to ask.
 

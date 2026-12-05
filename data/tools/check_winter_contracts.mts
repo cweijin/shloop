@@ -5,12 +5,14 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 import { PackService } from '../../server/src/common/pack.service.js';
 
-process.env.SHLOOP_PACK = 'winter_demo';
+const selected = process.argv[2] ?? 'winter_demo';
+assert.match(selected, /^winter(?:_[a-z0-9]+)?$/);
+process.env.SHLOOP_PACK = selected;
 const pack = new PackService().load();
 const data = resolve(import.meta.dirname, '..');
 const contractsDir = resolve(data, '../server/src/contracts');
 // Exercise each shipped rule source, including the loader's fixture fallback.
-for (const name of ['winter', 'winter_demo', 'missing_pack_for_fixture_check']) {
+for (const name of ['winter', selected, 'missing_pack_for_fixture_check']) {
   process.env.SHLOOP_PACK = name;
   assert.deepEqual(new PackService().load().rules.needsApproval, [], name + ' must allow automatic testing');
 }
@@ -23,13 +25,13 @@ const source = [
 for (const [key, type] of Object.entries({
   store: 'Store', products: 'Product[]', policies: 'Policy[]', rules: 'Rules', messages: 'Message[]',
 })) {
-  const literal = readFileSync(resolve(data, 'packs/winter_demo', key + '.json'), 'utf8');
+  const literal = readFileSync(resolve(data, 'packs', selected, key + '.json'), 'utf8');
   assert.deepEqual(pack[key as keyof typeof pack], JSON.parse(literal));
   source.push('(' + literal + ') satisfies ' + type + ';');
 }
-const events = readFileSync(resolve(data, 'replay/winter_demo/events.jsonl'), 'utf8').trimEnd();
+const events = readFileSync(resolve(data, 'replay', selected, 'events.jsonl'), 'utf8').trimEnd();
 for (const event of events.split('\n')) source.push('(' + event + ') satisfies ShopEvent;');
-const labels = JSON.parse(readFileSync(resolve(data, '_truth/winter_demo/labels.json'), 'utf8'));
+const labels = JSON.parse(readFileSync(resolve(data, '_truth', selected, 'labels.json'), 'utf8'));
 for (const topic of new Set(labels.map((l: {topic: string}) => l.topic))) {
   source.push(JSON.stringify(topic) + ' satisfies Topic;');
 }

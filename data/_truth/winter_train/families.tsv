@@ -1,0 +1,37 @@
+case	language	buyer	reply
+warmth	en	Packing for {place}. How warm is the crew top on its own?	warmth
+warmth	en	For a walking holiday in {place}, is this crew top my base layer or my outer layer?	warmth
+warmth	ms	Saya nak ke {place}. Baju crew ni cukup panas kalau pakai sehelai?	warmth
+warmth	en	I'll be outdoors in {place}. What should I wear over the Thermal Crew Top if it turns cold?	warmth
+warmth	ms	Untuk jalan pagi di {place}, top ni lapisan nipis ke tebal?	warmth
+contents	en	I'm budgeting for {place}. Does the Head-to-Toe price already cover a jacket?	contents
+contents	ms	Set Head-to-Toe untuk {place} ni ada jaket sekali ke?	contents
+contents	en	The name sounds like a full outfit. Should I still pack a coat for {place}?	contents
+contents	en	Making a kit list for {place}. What's actually inside the Head-to-Toe set?	contents
+contents	ms	Kalau saya bawa set Head-to-Toe ke {place}, perlu beli jaket asing?	contents
+colour	en	We're sharing a Thermal Duo in {place}. Could the second top be navy while mine stays charcoal?	colour
+colour	ms	Untuk trip ke {place}, boleh tukar helai kedua duo ke navy?	colour
+colour	en	I'm labelling clothes for {place}. Can the two turtlenecks in this set be different colours?	colour
+colour	ms	Nak bezakan baju masa di {place}. Duo ni boleh buat satu charcoal satu navy?	colour
+colour	en	We're buying the duo for {place}. Would swapping just the second colour cost extra?	colour
+offer	en	For {place} could you sell one pair of long johns and two pairs of crew socks as a bundle?	offer
+offer	ms	Nak ke {place}. Ada harga set untuk sepasang long johns dengan dua pasang stoking crew?	offer
+offer	en	My packing list for {place} is long johns plus two pairs of crew socks. Is there a combined price?	offer
+offer	ms	Boleh buat satu pakej long johns dan dua pasang stoking crew untuk trip {place}?	offer
+offer	en	Could I order the long johns and two pairs of crew socks under one set for {place}?	offer
+delivery	en	I want {name} delivered to {area}. Does the delivery estimate start when I pay?	delivery
+delivery	ms	Saya nak pesan {name} ke {area}. Tempoh penghantaran mula lepas bayar atau lepas pos?	delivery
+delivery	en	How many working days should I allow for {name} to reach {area} once dispatched?	delivery
+delivery	ms	Untuk alamat {area}, berapa hari bekerja selepas {name} dipos?	delivery
+missing	en	I can see the thermals. Do you also sell {missing} for my trip to {place}?	missing
+missing	ms	Selain barang di sini, kedai ada jual {missing_ms} untuk ke {place}?	missing
+missing	en	I'm putting together a list for {place} and can't find {missing}. Can I order those here?	missing
+missing	ms	Nak bawa {missing_ms} ke {place}. Ada dalam katalog kedai?	missing
+ordinary	en	My list has {qty} × {name} for {place}. What's the total at the listed price?	total
+ordinary	ms	Untuk ke {place} nak ambil {qty} unit {name}. Berapa jumlahnya?	total
+ordinary	en	I have RM{budget} left for {place}. Is one {name} within that budget?	budget
+ordinary	ms	Bajet barang untuk {place} tinggal RM{budget}. Cukup untuk satu {name}?	budget
+ordinary	en	Which catalog code should I write beside {name} on the packing sheet for {place}?	sku
+ordinary	ms	Saya susun senarai ke {place}. Apa kod katalog untuk {name}?	sku
+ordinary	en	Can you confirm the listed unit price for {name} before our group leaves for {place}?	price
+ordinary	ms	Saya nak banding harga sebelum ke {place}. Berapa harga seunit {name}?	price

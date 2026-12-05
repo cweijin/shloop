@@ -1,0 +1,2396 @@
+[
+  {
+    "messageId": "winter_test_message_11001_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11002_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11003_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11004_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11005_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11005_02",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11006_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11007_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11008_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11009_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11010_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11010_02",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11011_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11012_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11013_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11014_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11015_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "touchscreen_gloves"
+  },
+  {
+    "messageId": "winter_test_message_11015_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "touchscreen_gloves"
+  },
+  {
+    "messageId": "winter_test_message_11016_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11017_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11018_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11019_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "layer_duo"
+  },
+  {
+    "messageId": "winter_test_message_11020_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11020_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11021_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11022_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "crew_socks"
+  },
+  {
+    "messageId": "winter_test_message_11023_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11024_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11025_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11025_02",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11026_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "layer_duo"
+  },
+  {
+    "messageId": "winter_test_message_11027_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11028_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11029_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11030_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11030_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11031_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11032_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11033_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11034_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11035_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11035_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11036_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11037_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11038_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11039_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11040_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "legs_warm_set"
+  },
+  {
+    "messageId": "winter_test_message_11040_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "legs_warm_set"
+  },
+  {
+    "messageId": "winter_test_message_11041_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11042_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11043_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11044_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11045_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11045_02",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11046_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "long_thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11047_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "long_thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11048_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11049_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11050_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11050_02",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11051_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11052_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11053_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11054_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11055_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11055_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11056_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11057_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11058_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "fleece_leggings"
+  },
+  {
+    "messageId": "winter_test_message_11059_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11060_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11060_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11061_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11062_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11063_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "layer_duo"
+  },
+  {
+    "messageId": "winter_test_message_11064_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11065_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11065_02",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11066_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11067_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11068_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11069_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11070_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "crew_socks"
+  },
+  {
+    "messageId": "winter_test_message_11070_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "crew_socks"
+  },
+  {
+    "messageId": "winter_test_message_11071_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11072_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11073_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "legs_warm_set"
+  },
+  {
+    "messageId": "winter_test_message_11074_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11075_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11075_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11076_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11077_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11078_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11079_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11080_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11080_02",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11081_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11082_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "touchscreen_gloves"
+  },
+  {
+    "messageId": "winter_test_message_11083_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11084_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11085_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11085_02",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11086_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11087_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11088_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11089_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11090_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11090_02",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11091_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "legs_warm_set"
+  },
+  {
+    "messageId": "winter_test_message_11092_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11093_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11094_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "long_thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11095_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11095_02",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11096_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11097_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11098_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11099_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "crew_socks"
+  },
+  {
+    "messageId": "winter_test_message_11100_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11100_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11101_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11102_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "layer_duo"
+  },
+  {
+    "messageId": "winter_test_message_11103_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "touchscreen_gloves"
+  },
+  {
+    "messageId": "winter_test_message_11104_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11105_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11105_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11106_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11107_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11108_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11109_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "crew_socks"
+  },
+  {
+    "messageId": "winter_test_message_11110_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11110_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11111_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11112_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11113_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11114_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11115_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11115_02",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11116_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11117_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11118_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "layer_duo"
+  },
+  {
+    "messageId": "winter_test_message_11119_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11120_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11120_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11121_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11122_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "layer_duo"
+  },
+  {
+    "messageId": "winter_test_message_11123_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11124_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11125_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11125_02",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11126_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11127_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11128_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11129_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11130_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11130_02",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11131_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11132_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11133_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11134_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11135_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11135_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11136_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11137_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "touchscreen_gloves"
+  },
+  {
+    "messageId": "winter_test_message_11138_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11139_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11140_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11140_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11141_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11142_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11143_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11144_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11145_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11145_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11146_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11147_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11148_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11149_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11150_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11150_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11151_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11152_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11153_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11154_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11155_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11155_02",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11156_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11157_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11158_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "touchscreen_gloves"
+  },
+  {
+    "messageId": "winter_test_message_11159_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11160_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11160_02",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11161_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11162_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11163_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11164_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11165_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11165_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11166_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "long_thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11167_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11168_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11169_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11170_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11170_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11171_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11172_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11173_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11174_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11175_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11175_02",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11176_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_leggings"
+  },
+  {
+    "messageId": "winter_test_message_11177_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11178_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11179_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_leggings"
+  },
+  {
+    "messageId": "winter_test_message_11180_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11180_02",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11181_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11182_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11183_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11184_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11185_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11185_02",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11186_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11187_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11188_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11189_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11190_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11190_02",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11191_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11192_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11193_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_leggings"
+  },
+  {
+    "messageId": "winter_test_message_11194_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "layer_duo"
+  },
+  {
+    "messageId": "winter_test_message_11195_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "legs_warm_set"
+  },
+  {
+    "messageId": "winter_test_message_11195_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "legs_warm_set"
+  },
+  {
+    "messageId": "winter_test_message_11196_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "long_thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11197_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11198_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11199_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "legs_warm_set"
+  },
+  {
+    "messageId": "winter_test_message_11200_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11200_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11201_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11202_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11203_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11204_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11205_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11205_02",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11206_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11207_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11208_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11209_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11210_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11210_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11211_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11212_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11213_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11214_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11215_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11215_02",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11216_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11217_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11218_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11219_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11220_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11220_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11221_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "legs_warm_set"
+  },
+  {
+    "messageId": "winter_test_message_11222_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11223_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11224_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11225_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11225_02",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11226_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11227_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11228_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11229_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11230_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11230_02",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11231_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11232_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11233_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11234_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11235_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11235_02",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11236_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11237_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11238_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11239_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11240_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11240_02",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11241_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11242_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11243_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "layer_duo"
+  },
+  {
+    "messageId": "winter_test_message_11244_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11245_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11245_02",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11246_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11247_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11248_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11249_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11250_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11250_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11251_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11252_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11253_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11254_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11255_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11255_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11256_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11257_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knee_socks"
+  },
+  {
+    "messageId": "winter_test_message_11258_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11259_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11260_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11260_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11261_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11262_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_leggings"
+  },
+  {
+    "messageId": "winter_test_message_11263_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "layer_duo"
+  },
+  {
+    "messageId": "winter_test_message_11264_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11265_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11265_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11266_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11267_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11268_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11269_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11270_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11270_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11271_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11272_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "touchscreen_gloves"
+  },
+  {
+    "messageId": "winter_test_message_11273_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "long_thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11274_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11275_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11275_02",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11276_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "long_thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11277_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11278_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11279_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11280_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11280_02",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11281_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "touchscreen_gloves"
+  },
+  {
+    "messageId": "winter_test_message_11282_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "fleece_leggings"
+  },
+  {
+    "messageId": "winter_test_message_11283_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "crew_socks"
+  },
+  {
+    "messageId": "winter_test_message_11284_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11285_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11285_02",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11286_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11287_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11288_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11289_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11290_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11290_02",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11291_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_leggings"
+  },
+  {
+    "messageId": "winter_test_message_11292_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11293_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11294_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11295_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11295_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "down_jacket"
+  },
+  {
+    "messageId": "winter_test_message_11296_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11297_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11298_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11299_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11300_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11300_02",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11301_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "long_thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11302_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11303_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "knit_beanie"
+  },
+  {
+    "messageId": "winter_test_message_11304_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11305_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11305_02",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11306_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "fleece_leggings"
+  },
+  {
+    "messageId": "winter_test_message_11307_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11308_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11309_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11310_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11310_02",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11311_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11312_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11313_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11314_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11315_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11315_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11316_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11317_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11318_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "hand_warmers"
+  },
+  {
+    "messageId": "winter_test_message_11319_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11320_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11320_02",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11321_01",
+    "case": "warmth",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "winter_test_message_11322_01",
+    "case": "delivery",
+    "topic": "policy_misleading",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "winter_test_message_11323_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11324_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11325_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11325_02",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11326_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "thermal_turtleneck"
+  },
+  {
+    "messageId": "winter_test_message_11327_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11328_01",
+    "case": "ordinary",
+    "topic": "none",
+    "productId": "neck_warmer"
+  },
+  {
+    "messageId": "winter_test_message_11329_01",
+    "case": "offer",
+    "topic": "bundle_offer",
+    "productId": "thermal_long_johns"
+  },
+  {
+    "messageId": "winter_test_message_11330_01",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11330_02",
+    "case": "contents",
+    "topic": "product_name_misleading",
+    "productId": "head_to_toe"
+  },
+  {
+    "messageId": "winter_test_message_11331_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  },
+  {
+    "messageId": "winter_test_message_11332_01",
+    "case": "colour",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "winter_test_message_11333_01",
+    "case": "missing",
+    "topic": "none",
+    "productId": null
+  }
+]
