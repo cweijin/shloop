@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { type INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -11,7 +11,7 @@ import { EVENTS, StoreApi, type Decision } from '../contracts/index.js';
 
 describe('merchant store API', () => {
   let app: INestApplication;
-  beforeAll(async () => {
+  beforeEach(async () => {
     vi.stubEnv('LLM_API_KEY', '');
     const module = await Test.createTestingModule({
       imports: [EventEmitterModule.forRoot(), CommonModule, StoreModule],
@@ -20,7 +20,7 @@ describe('merchant store API', () => {
     app.setGlobalPrefix('api');
     await app.init();
   });
-  afterAll(async () => {
+  afterEach(async () => {
     await app?.close();
     vi.unstubAllEnvs();
   });
@@ -56,6 +56,39 @@ describe('merchant store API', () => {
       .expect(201);
     expect(restored.body.products[0].name).toBe('Updated crew top');
   });
+
+  it('keeps the restored catalog live when a promotion arrives after rollback', () => {
+    const store = app.get(StoreApi);
+    const bus = app.get(EventEmitter2);
+    const base = store.snapshot();
+    const productId = base.products[0].id;
+    const control = store.apply([{
+      id: 'rename', type: 'update_content', productId,
+      payload: { field: 'name', value: 'Renamed crew top' },
+    }], 'Rename the product');
+    const experiment = structuredClone(fixtures.experiments[0]);
+    experiment.controlVersionId = control.id;
+    experiment.proposal.patches = [{
+      id: 'describe', type: 'update_content', productId,
+      payload: { field: 'description', value: 'Tested description' },
+    }];
+    expect(store.preview(experiment.proposal.patches).products[0]).toMatchObject({
+      name: 'Renamed crew top', description: 'Tested description',
+    });
+
+    store.rollback(base.versionId);
+    const decision: Decision = { outcome: 'promote', reasons: ['Test won'] };
+    bus.emit(EVENTS.experimentDecided, { experiment, decision });
+    expect(store.snapshot()).toEqual(base);
+    expect(store.versions()).toEqual([control]);
+
+    // Replaying the stale decision after restoring its control still requires a fresh test.
+    const restored = store.rollback(control.id);
+    bus.emit(EVENTS.experimentDecided, { experiment, decision });
+    expect(store.snapshot()).toEqual(restored);
+    expect(store.versions()).toEqual([control]);
+  });
+
   it('returns a client error for malformed patches and missing versions', async () => {
     await request(app.getHttpServer())
       .post('/api/store/preview')
