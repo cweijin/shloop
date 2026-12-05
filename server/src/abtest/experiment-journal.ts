@@ -24,7 +24,8 @@ export class ExperimentJournal {
 
   constructor(storeId: string) {
     const dir = process.env.SHLOOP_STATE_DIR ?? resolve(import.meta.dirname, '../../../state');
-    this.file = resolve(dir, 'abtest', encodeURIComponent(storeId) + '.jsonl');
+    const pack = process.env.SHLOOP_PACK || 'winter';
+    this.file = resolve(dir, 'abtest', encodeURIComponent(storeId), encodeURIComponent(pack) + '.jsonl');
     if (!existsSync(this.file)) return;
     const data = readFileSync(this.file);
     const end = data.lastIndexOf(10) + 1;
@@ -47,7 +48,7 @@ export class ExperimentJournal {
     mkdirSync(dirname(this.file), { recursive: true });
     const offset = statSync(this.file, { throwIfNoEntry: false })?.size ?? 0;
     try {
-      appendFileSync(this.file, line, { flush: true });
+      appendFileSync(this.file, line, { flush: true, mode: 0o600 });
     } catch (error) {
       if (existsSync(this.file)) truncateSync(this.file, offset);
       throw error;

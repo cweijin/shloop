@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, type OnApplicationBootstrap } from '@nestjs/common';
+import { isDeepStrictEqual } from 'node:util';
 import { EventEmitter2, EventEmitterReadinessWatcher, OnEvent } from '@nestjs/event-emitter';
 import { EXPERIMENT_BOOT, newExperimentBoot } from './experiment-boot.js';
 import { EventBusService } from '../common/event-bus.service.js';
@@ -37,19 +38,34 @@ export class AbtestService implements OnApplicationBootstrap {
   onApplicationBootstrap() {
     // The emitter can register listeners in a later module's bootstrap hook.
     void this.listeners.waitUntilReady().then(() => {
-      for (const { experiment } of [...this.journal.tests.values()]) {
+      for (const test of [...this.journal.tests.values()]) {
+        const { experiment } = test;
         if (experiment.status !== 'running' && !this.journal.pending.has(experiment.id)) continue;
         // Cover a crash immediately after saving a start or a look but before its listener ran.
         this.bus.emit(EVENTS.experimentStarted, { experiment });
         for (const look of experiment.evaluations ?? []) {
           this.bus.emit(EVENTS.experimentEvaluated, { experiment, ...look });
         }
-        if (experiment.finishedAt) this.deliverDecision(experiment);
+        if (experiment.finishedAt && this.canReplayDecision(test)) {
+          this.deliverDecision(experiment);
+        }
       }
+      this.reconcileCatalog(true);
       this.startReady();
       // Tracking commits before notifying the evaluator. Catch up unmeasured traffic only.
       this.onEvents({ count: 0, experimentIds: [...this.audiences.keys()] });
     }).catch(error => Logger.error(error, AbtestService.name));
+  }
+
+  private canReplayDecision(test: LiveTest) {
+    if (test.experiment.decision?.outcome !== 'promote') return true;
+    const control = this.store.snapshot();
+    if (control.versionId !== test.experiment.controlVersionId) return true; // The store already guards changed versions.
+    const frozen = test.views!.A;
+    if (!testedPagesChanged(frozen, control, this.scopeFor(test, frozen).products, this.scopeFor(test, control).products)) return true;
+    // A replaced pack can reuse v0. Preserve the frozen verdict and pending delivery until its baseline is restored.
+    Logger.error('Cannot replay promotion on changed test pages for ' + test.experiment.id, AbtestService.name);
+    return false;
   }
 
   private deliverDecision(experiment: Experiment) {
@@ -100,7 +116,9 @@ export class AbtestService implements OnApplicationBootstrap {
   }
 
   @OnEvent(EVENTS.versionCreated)
-  private reconcileActiveTests() {
+  private reconcileActiveTests() { this.reconcileCatalog(false); }
+
+  private reconcileCatalog(restoring: boolean) {
     if (!this.audiences.size) return;
     // Restore selects an existing version without emitting versionCreated.
     const control = this.store.snapshot();
@@ -108,7 +126,8 @@ export class AbtestService implements OnApplicationBootstrap {
     for (const [id, products] of this.audiences) {
       const test = this.journal.tests.get(id)!;
       const { experiment } = test;
-      if (experiment.status !== 'running' || experiment.controlVersionId === control.versionId) continue;
+      if (experiment.status !== 'running') continue;
+      if (experiment.controlVersionId === control.versionId && (!restoring || isDeepStrictEqual(test.views!.A, control))) continue;
       let reason = 'Tested product pages changed';
       try {
         const scope = this.scopeFor(test, control);

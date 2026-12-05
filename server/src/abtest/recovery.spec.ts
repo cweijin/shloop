@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
@@ -10,7 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AppModule } from '../app.module.js';
 import { EventBusService } from '../common/event-bus.service.js';
 import { LlmService } from '../common/llm.service.js';
-import { AnalyticsApi, EVENTS, type Experiment, type ShopEventInput } from '../contracts/index.js';
+import { AnalyticsApi, EVENTS, StoreApi, type Experiment, type ShopEventInput } from '../contracts/index.js';
 
 let app: INestApplication;
 let dir: string;
@@ -151,4 +151,60 @@ it('keeps an acknowledged promotion in history without publishing it again at st
   await boot(instance => { instance.get(EventEmitter2).on(EVENTS.experimentDecided, decisions); });
   expect(await trial(first.id)).toEqual(final);
   expect(decisions).not.toHaveBeenCalled();
+});
+
+it.each(['running', 'promoted'] as const)('isolates a %s trial when another pack shares the store ID and v0', async status => {
+  const first = await startTrial();
+  if (status === 'promoted') {
+    vi.spyOn(app.get(EventEmitter2), 'emitAsync').mockImplementationOnce(() => new Promise(() => {}));
+    await finishLook(first, 1, 'A');
+  }
+  const frozen = await trial(first.id);
+  expect(frozen.status).toBe(status);
+  if (process.platform !== 'win32') {
+    expect(statSync(join(dir, 'abtest', 'kabus', 'winter_demo.jsonl')).mode & 0o777).toBe(0o600);
+  }
+  await app.close();
+  vi.stubEnv('SHLOOP_PACK', 'winter');
+  const decisions = vi.fn();
+  await boot(instance => { instance.get(EventEmitter2).on(EVENTS.experimentDecided, decisions); });
+  expect(app.get(StoreApi).snapshot().versionId).toBe('v0');
+  expect((await api().get('/experiments').expect(200)).body).toEqual([]);
+  expect(await assign('different_pack', 'thermal_top')).toMatchObject({ experimentId: null });
+  expect(decisions).not.toHaveBeenCalled();
+
+  await app.close();
+  vi.stubEnv('SHLOOP_PACK', 'winter_demo');
+  await boot(instance => { instance.get(EventEmitter2).on(EVENTS.experimentDecided, decisions); });
+  expect(await trial(first.id)).toEqual(frozen);
+  expect(decisions).toHaveBeenCalledTimes(status === 'promoted' ? 1 : 0);
+});
+
+it.each(['running', 'promoted'] as const)('checks the actual tested page at boot before resuming a %s trial on the same version ID', async status => {
+  const first = await startTrial();
+  if (status === 'promoted') {
+    vi.spyOn(app.get(EventEmitter2), 'emitAsync').mockImplementationOnce(() => new Promise(() => {}));
+    await finishLook(first, 1, 'A');
+  }
+  await app.close();
+  const decisions = vi.fn();
+  await boot(instance => {
+    const store = instance.get(StoreApi);
+    const live = store.snapshot();
+    live.products.find(p => p.id === 'thermal_top')!.description += ' The tested page changed during shutdown.';
+    vi.spyOn(store, 'snapshot').mockImplementation(() => structuredClone(live));
+    instance.get(EventEmitter2).on(EVENTS.experimentDecided, decisions);
+  });
+  if (status === 'running') {
+    expect(await trial(first.id)).toMatchObject({ status: 'held', decision: { outcome: 'hold' } });
+    expect(decisions.mock.calls[0][0].decision.outcome).toBe('hold');
+  } else {
+    expect(await trial(first.id)).toMatchObject({ status: 'promoted' });
+    expect(decisions).not.toHaveBeenCalled();
+    expect(app.get(StoreApi).versions()).toHaveLength(0);
+    await app.close();
+    await boot(instance => { instance.get(EventEmitter2).on(EVENTS.experimentDecided, decisions); });
+    expect(decisions).toHaveBeenCalledTimes(1);
+    expect(decisions.mock.calls[0][0].decision.outcome).toBe('promote');
+  }
 });
