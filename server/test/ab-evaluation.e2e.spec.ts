@@ -59,6 +59,121 @@ async function result(id: string): Promise<Experiment> {
   return (await api().get('/api/experiments/' + id).expect(200)).body;
 }
 
+function renameProduct(productId: string): Patch {
+  return { type: 'update_content', id: 'rename_' + productId, productId, payload: { field: 'name', value: 'New name' } };
+}
+
+const newBundle: Patch = { type: 'add_bundle', id: 'add_set', productId: null, payload: {
+  id: 'new_set', name: 'Sock set', description: 'A pair of wool socks.',
+  items: [{ productId: 'wool_socks', quantity: 1 }], price: fixtures.view.products.find(p => p.id === 'wool_socks')!.price,
+} };
+
+it.each([
+  { first: renameProduct('bundle_starter'), next: renameProduct('wool_socks') },
+  { first: renameProduct('wool_socks'), next: newBundle },
+])('queues a test sharing a bundle component and starts it after the first test finishes ($first.id first)', async ({ first, next }) => {
+  const running = await start('first', [first]);
+  const waiting = await start('next', [next]);
+  expect(running.status).toBe('running');
+  expect(waiting.status).toBe('queued');
+  await api().get('/api/experiments/' + waiting.id + '/store?arm=B').expect(409);
+
+  const traffic = Array.from({ length: 2 * running.target }, (_, i) =>
+    (['A', 'B'] as const).map(arm => event(running.id, arm, arm + i, 'leave'))).flat();
+  await append(traffic);
+  expect((await result(running.id)).status).toBe('held');
+  expect((await result(waiting.id)).status).toBe('running');
+});
+
+it('refreshes unaffected arms after a public restore and publishes a later win against the restored version', async () => {
+  const store = app.get(StoreApi);
+  const base = store.snapshot();
+  store.apply([newBundle], 'Create the test bundle');
+  const trial = await start('leggings', [renameProduct('fleece_leggings')]);
+
+  await api().post('/api/store/versions/' + base.versionId + '/rollback').expect(201);
+  for (const arm of ['A', 'B']) {
+    const { body } = await api().get('/api/experiments/' + trial.id + '/store?arm=' + arm).expect(200);
+    expect(body.products.some((p: { id: string }) => p.id === 'new_set')).toBe(false);
+  }
+  expect((await result(trial.id)).controlVersionId).toBe(base.versionId);
+  const traffic = Array.from({ length: trial.target }, (_, i) => [
+    event(trial.id, 'A', 'a' + i, 'ask'), event(trial.id, 'A', 'a' + i, 'buy', 10),
+    event(trial.id, 'B', 'b' + i, 'buy', 10),
+  ]).flat().map(e => ({ ...e, productId: 'fleece_leggings' }));
+  await append(traffic);
+  expect((await result(trial.id)).status).toBe('promoted');
+  expect(store.snapshot().products.find(p => p.id === 'fleece_leggings')?.name).toBe('New name');
+});
+
+it('holds a trial before evaluating incoming traffic if restore changes a tested page', async () => {
+  const store = app.get(StoreApi);
+  const base = store.snapshot();
+  const initial = store.apply([renameProduct('wool_socks')], 'Edit a tested component');
+  const trial = await start('bundle', [renameProduct('bundle_starter')]);
+  const queued = await start('socks', [renameProduct('wool_socks')]);
+  expect(queued.status).toBe('queued');
+  await api().post('/api/experiments/assign').send({ sessionId: 'visitor', productId: 'wool_socks' }).expect(201);
+
+  await api().post('/api/store/versions/' + base.versionId + '/rollback').expect(201);
+  // The next action is the tracking batch itself, before any request for arms or assignments.
+  const compare = vi.spyOn(app.get(AnalyticsApi), 'compare');
+  const traffic = Array.from({ length: trial.target }, (_, i) => (['A', 'B'] as const)
+    .map(arm => event(trial.id, arm, arm + i, 'leave'))).flat();
+  await append(traffic);
+  expect(compare).not.toHaveBeenCalled();
+  expect(await result(trial.id)).toMatchObject({ status: 'held', controlVersionId: initial.id, evaluations: [],
+    decision: { outcome: 'hold' }, finishedAt: expect.any(String) });
+  expect((await result(queued.id)).status).toBe('running');
+  const assigned = await api().post('/api/experiments/assign').send({ sessionId: 'visitor', productId: 'wool_socks' }).expect(201);
+  expect(assigned.body.experimentId).toBe(queued.id);
+  await append(traffic);
+  const log: LoggedEvent[] = (await api().get('/api/events')).body;
+  expect(log.filter(e => e.name === EVENTS.experimentDecided)).toHaveLength(1);
+});
+
+it('holds a trial whose target disappeared and continues refreshing the other trials', async () => {
+  const store = app.get(StoreApi);
+  const base = store.snapshot();
+  store.apply([newBundle], 'Create the test bundle');
+  const bundle = await start('bundle', [renameProduct('new_set')]);
+  const other = await start('leggings', [renameProduct('fleece_leggings')]);
+
+  await api().post('/api/store/versions/' + base.versionId + '/rollback').expect(201);
+  const assigned = await api().post('/api/experiments/assign').send({ sessionId: 'visitor', productId: 'wool_socks' }).expect(201);
+  expect(assigned.text).toBe('null');
+  expect((await result(bundle.id)).status).toBe('held');
+  expect(await result(other.id)).toMatchObject({ status: 'running', controlVersionId: base.versionId });
+});
+
+it('isolates a preview failure while reconciling unchanged pages', async () => {
+  const store = app.get(StoreApi);
+  const first = await start('top', [renameProduct('thermal_top')]);
+  const second = await start('leggings', [renameProduct('fleece_leggings')]);
+  const error = new Error('Preview unavailable');
+  const log = vi.spyOn(Logger, 'error').mockImplementation(() => {});
+  vi.spyOn(store, 'preview').mockImplementationOnce(() => { throw error; });
+
+  const current = store.apply([renameProduct('wool_socks')], 'Edit another page');
+  expect(log).toHaveBeenCalledWith(error, 'AbtestService');
+  expect(await result(first.id)).toMatchObject({ status: 'held', controlVersionId: first.controlVersionId });
+  expect(await result(second.id)).toMatchObject({ status: 'running', controlVersionId: current.id });
+});
+
+it('requires the landing product and assigns new visitor sessions only to an eligible test', async () => {
+  const bundle = await start('bundle', [renameProduct('bundle_starter')]);
+  const other = await start('leggings', [renameProduct('fleece_leggings')]);
+  const assign = (sessionId: string, productId?: unknown) =>
+    api().post('/api/experiments/assign').send({ sessionId, productId });
+
+  for (const invalid of [undefined, null, ' ', 123]) await assign('visitor', invalid).expect(400);
+  expect((await assign('visitor', 'unrelated').expect(201)).text).toBe('null');
+  const eligible = (await assign('visitor', 'wool_socks').expect(201)).body;
+  expect(eligible.experimentId).toBe(bundle.id);
+  expect((await assign('visitor', 'fleece_leggings').expect(201)).body).toEqual(eligible);
+  expect((await assign('another_visitor', 'fleece_leggings').expect(201)).body.experimentId).toBe(other.id);
+});
+
 it('evaluates the assigned arms through tracking, promotes once and then releases an overlapping test', async () => {
   const { id, target } = await start();
   const queued = await start('next');

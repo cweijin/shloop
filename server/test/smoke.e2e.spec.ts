@@ -33,7 +33,8 @@ describe('fixture-backed API', () => {
   });
 
   it('returns JSON null when there is no running experiment', async () => {
-    const response = await request(app.getHttpServer()).post('/api/experiments/assign').send({ sessionId: 'smoke' });
+    const response = await request(app.getHttpServer()).post('/api/experiments/assign')
+      .send({ sessionId: 'smoke', productId: 'thermal_top' }).expect(201);
     expect(JSON.parse(response.text)).toBeNull();
   });
 });

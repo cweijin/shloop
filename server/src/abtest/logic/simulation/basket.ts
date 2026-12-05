@@ -1,4 +1,5 @@
 import type { BundleItem, Product } from '../../../contracts/index.js';
+import { bundleSwap } from '../bundle-swap.js';
 import type { Shopper } from './demand.js';
 import { secondTopSurcharge } from './thermal-duo.js';
 
@@ -14,14 +15,13 @@ function bundleOffers(product: Product, catalog: Map<string, Product>, shopper: 
   let variants: Offer[] = [{ productId: product.id, items: base,
     cents: Math.round(product.price * 100) + Math.round(surcharge * 100), bundle: true }];
   for (const group of product.options) {
-    // A swap_<component ID> group offers replacement product IDs for the whole component line.
-    if (!group.id.startsWith('swap_')) continue;
-    const source = group.id.slice(5);
+    const swap = bundleSwap(group, catalog);
+    if (!swap) continue;
+    const { source, choices } = swap;
     const additions: Offer[] = [];
     for (const offer of variants) {
       if (!offer.items.some(i => i.productId === source)) continue;
-      for (const value of group.values) {
-        if (source === value.id || !catalog.has(value.id)) continue;
+      for (const value of choices) {
         additions.push({ ...offer, cents: offer.cents + Math.round(value.surcharge * 100),
           items: offer.items.map(i => i.productId === source ? { ...i, productId: value.id } : i) });
       }
