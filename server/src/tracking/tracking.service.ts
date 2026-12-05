@@ -13,9 +13,11 @@ export class TrackingService implements ShopEventStore {
   private readonly events: ShopEvent[] = existsSync(this.file)
     ? readFileSync(this.file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)) : [];
   private readonly finished = new Map<string, string | null>();
+  private readonly offsetAfterId = new Map<string, number>();
 
   constructor(@Inject(EventBusService) private readonly bus: EventBusService) {
-    for (const e of this.events) {
+    for (const [index, e] of this.events.entries()) {
+      this.offsetAfterId.set(e.id, index + 1);
       if ((e.type === 'buy' || e.type === 'leave') && !this.finished.has(e.sessionId)) {
         this.finished.set(e.sessionId, e.experimentId);
       }
@@ -51,7 +53,10 @@ export class TrackingService implements ShopEventStore {
     if (accepted.length) {
       mkdirSync(dirname(this.file), { recursive: true });
       appendFileSync(this.file, accepted.map(event => JSON.stringify(event) + '\n').join(''));
-      this.events.push(...accepted);
+      for (const event of accepted) {
+        this.events.push(event);
+        this.offsetAfterId.set(event.id, this.events.length);
+      }
       for (const [session, experiment] of finishedInBatch) this.finished.set(session, experiment);
       for (const event of accepted) {
         if (event.type !== 'ask') continue;
@@ -69,5 +74,10 @@ export class TrackingService implements ShopEventStore {
     const matches = this.events.filter(e => (!filter.experimentId || e.experimentId === filter.experimentId)
       && (!filter.type || e.type === filter.type));
     return filter.limit === undefined ? matches : matches.slice(0, filter.limit);
+  }
+
+  changes(after: string | undefined, limit: number) {
+    const start = after === undefined ? 0 : this.offsetAfterId.get(after);
+    return start === undefined ? null : this.events.slice(start, start + limit);
   }
 }
