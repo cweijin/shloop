@@ -49,7 +49,7 @@ describe('proposal measurability', () => {
   it('declines a fully covered name clarification when even eliminating the 2% question rate is undetectable', () => {
     const rows = Array.from({ length: 100 }, (_, i) => [
       event('v' + i, String(i), starter.id, 'view'),
-      ...(i < 2 ? [event('q' + i, String(i), starter.id, 'ask')] : []),
+      ...(i < 2 ? [event('q' + i, String(i), starter.id, 'ask', { reason: 'unclear:set_contents' })] : []),
       event('l' + i, String(i), null, 'leave'),
     ]).flat();
     const rename: Patch = { id: 'rename', type: 'update_content', productId: starter.id,
@@ -59,6 +59,43 @@ describe('proposal measurability', () => {
     expect(check).toMatchObject({ kind: 'clarity', targets: [starter.id], sessions: 100, askers: 2,
       covered: 2, questions: 2, baselineRate: 0.02, predictedRate: 0, measurable: false });
     expect(check.z).toBeCloseTo(2.0100756305, 9);
+  });
+
+  it('credits a contents-only rename, description or FAQ only for matched independent askers', () => {
+    const contents = '1 × Thermal Top + 1 × Wool Socks';
+    const patches: Patch[] = [
+      { id: 'name', type: 'update_content', productId: starter.id, payload: { field: 'name', value: starter.name + ' — ' + contents } },
+      { id: 'description', type: 'update_content', productId: starter.id, payload: { field: 'description', value: starter.description + ' ' + contents } },
+      { id: 'faq', type: 'add_faq', productId: starter.id, payload: { id: 'items', q: 'What is included?', a: contents } },
+    ];
+    const rows = Array.from({ length: 100 }, (_, i) => {
+      const id = String(i);
+      return [event('v' + id, id, starter.id, 'view'),
+        ...(i < 60 ? [event('s' + id, id, starter.id, 'ask', { reason: 'unclear:size',
+          text: 'Which size should I get for this set?' })] : []),
+        ...(i < 2 ? [event('c' + id, id, starter.id, 'ask', i === 0
+          ? { text: 'Does this bundle come with socks?' } : { reason: 'unclear:bundle_contents' })] : []),
+        event('l' + id, id, null, 'leave')];
+    }).flat();
+    rows.push(event('duplicate', '0', starter.id, 'ask', { text: 'What comes in this set?' }),
+      event('size_guide', '2', starter.id, 'ask', { text: 'Is a size guide included?' }),
+      event('wrong_page', '3', leggings.id, 'ask', { text: 'Which items come with this?' }),
+      event('trial', '4', starter.id, 'ask', { reason: 'unclear:contents', experimentId: 'x', arm: 'A' }),
+      event('pending', 'new', starter.id, 'ask', { reason: 'unclear:contents' }));
+    const evidence = [buyer('a', 'one', 'What comes in this set?')];
+    for (const patch of patches) {
+      const request = proposal('product_name_misleading', starter.id, patch, evidence);
+      const check = measureProposal(request, store, rows, 200);
+      expect(check).toMatchObject({ questionScope: 'set_contents', sessions: 100, askers: 60,
+        contentsAskers: 2, buyers: 0, covered: 1, baselineRate: 0.6, measurable: false });
+      expect(check.predictedRate).toBeCloseTo(0.58);
+      const additional = Array.from({ length: 40 }, (_, i) => event('new' + i, String(i + 2), starter.id, 'ask',
+        { text: 'Are the gloves included?' }));
+      const rechecked = forecast(baseline([...rows, ...additional], check.targets, check.questionScope),
+        check.targets, check.kind, check.covered, check.questions, check.perArm);
+      expect(rechecked).toMatchObject({ sessions: 100, askers: 60, contentsAskers: 42, measurable: true });
+      expect(rechecked.predictedRate).toBeCloseTo(0.18);
+    }
   });
 
   it('measures the combined description against each distinct buyer question once, excluding simulated evidence', () => {

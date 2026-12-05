@@ -27,7 +27,8 @@ async function seedBaseline(products: string[], asks = 16, sessions = 20, batch 
     for (let i = 0; i < sessions; i++) {
       const visit = { sessionId: batch + '_' + productId + '_' + i, productId, experimentId: null, arm: null, value: 0 };
       events.push({ ...visit, type: 'view' });
-      if (i < asks) events.push({ ...visit, type: 'ask' });
+      if (i < asks) events.push({ ...visit, type: 'ask',
+        ...(productId === 'head_to_toe' && { reason: 'unclear:bundle_contents' }) });
       events.push(i === 0 ? { ...visit, type: 'buy', value: 39 } : { ...visit, type: 'leave' });
     }
   }

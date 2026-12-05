@@ -110,8 +110,11 @@ export class AgentService implements OnApplicationBootstrap {
       if (state.catalogSignature !== this.catalogSignature(state.trigger, view)) return true;
       const m = state.measurement;
       if (!m) return false;
-      const current = baseline(this.events(), m.targets);
-      if (current.sessions === m.sessions && current.askers === m.askers && current.buyers === m.buyers) return false;
+      // Legacy journals pooled every question. Rebuild that forecast once from the current candidate and catalog.
+      if (!m.questionScope) return true;
+      const current = baseline(this.events(), m.targets, m.questionScope);
+      if (current.sessions === m.sessions && current.askers === m.askers && current.buyers === m.buyers &&
+          current.contentsAskers === m.contentsAskers) return false;
       return (!m.sessions && current.sessions > 0) ||
         forecast(current, m.targets, m.kind, m.covered, m.questions, m.perArm).measurable;
     });

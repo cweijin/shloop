@@ -1,11 +1,12 @@
 import type { Patch, Product, Proposal, ShopEvent, StoreView } from '../../contracts/index.js';
-import { matchingDetails, matchingPolicy, requestedBundleItems } from './grounding.js';
+import { bundleContents, matchingDetails, matchingPolicy, requestedBundleItems, words } from './grounding.js';
 import { requestedSecondTopColours } from './swap-intent.js';
 
 export interface Baseline {
   sessions: number;
   askers: number;
   buyers: number;
+  contentsAskers?: number;
 }
 
 export interface Measurement extends Baseline {
@@ -19,27 +20,46 @@ export interface Measurement extends Baseline {
   z: number;
   measurable: boolean;
   hypothesis: string;
+  questionScope?: 'all' | 'set_contents';
 }
 
-export function baseline(events: readonly ShopEvent[], targets: readonly string[]): Baseline {
+function asksAboutContents(text: string): boolean {
+  if (/\b(?:shipping|delivery|tax(?:es)?|discount|warranty|size (?:chart|guide)|care instructions?)\b/i.test(text)) return false;
+  return /\b(?:contents|includes?|included|inside|termasuk|sold separately)\b/i.test(text) ||
+    /\b(?:what(?:'s| is)? in|part of|comes? in|comes? with) (?:this |that |the |my |a )?(?:set|bundle|kit|pack|bag|box)\b/i.test(text) ||
+    /\b(?:set|bundle|kit|pack|bag|box)\b.{0,50}\b(?:contains?|comes? with)\b|\bwhat (?:items? |pieces? )?(?:come|comes) (?:with|in)\b|\bpaying for .+ twice\b/i.test(text);
+}
+
+function contentsAsk(event: ShopEvent): boolean {
+  const reason = event.reason?.trim().toLowerCase();
+  if (/^(?:unclear:)?(?:(?:set|bundle|kit|pack)[_: -])?(?:contents|included_items)$/.test(reason ?? '')) return true;
+  return !!event.text && asksAboutContents(event.text);
+}
+
+export function baseline(events: readonly ShopEvent[], targets: readonly string[], scope: Measurement['questionScope'] = 'all'): Baseline {
   const wanted = new Set(targets);
-  const sessions = new Map<string, { landing: string | null; seen: boolean; asked: boolean; bought: boolean; finished: boolean }>();
+  const sessions = new Map<string, { landing: string | null; seen: boolean; asked: boolean; contents: boolean; bought: boolean; finished: boolean }>();
   for (const event of events) {
     if (event.experimentId != null) continue;
-    const row = sessions.get(event.sessionId) ?? { landing: null, seen: false, asked: false, bought: false, finished: false };
+    const row = sessions.get(event.sessionId) ?? { landing: null, seen: false, asked: false, contents: false, bought: false, finished: false };
     const target = event.productId !== null && wanted.has(event.productId);
     if (event.type === 'view' && row.landing === null) row.landing = event.productId;
     row.seen ||= target;
-    row.asked ||= target && event.type === 'ask' && !event.reason?.startsWith('unclear:bundle_');
+    if (target && event.type === 'ask') {
+      row.contents ||= scope === 'set_contents' && contentsAsk(event);
+      row.asked ||= row.contents || !event.reason?.startsWith('unclear:bundle_');
+    }
     row.bought ||= event.type === 'buy';
     row.finished ||= event.type === 'buy' || event.type === 'leave';
     sessions.set(event.sessionId, row);
   }
-  const result = { sessions: 0, askers: 0, buyers: 0 };
+  const result: Baseline = { sessions: 0, askers: 0, buyers: 0 };
+  if (scope === 'set_contents') result.contentsAskers = 0;
   for (const row of sessions.values()) {
     if (!row.finished || !(row.landing ? wanted.has(row.landing) : row.seen)) continue;
     result.sessions++;
     if (row.asked) result.askers++;
+    if (row.contents && result.contentsAskers !== undefined) result.contentsAskers++;
     if (row.bought) result.buyers++;
   }
   return result;
@@ -51,7 +71,10 @@ export function forecast(counts: Baseline, targets: string[], kind: Measurement[
       !Number.isSafeInteger(covered) || covered < 0 || covered > questions) throw new RangeError('Invalid measurement counts or target');
   const share = questions ? covered / questions : 0;
   const a = counts.sessions ? (kind === 'clarity' ? counts.askers : counts.buyers) / counts.sessions : null;
-  const b = a === null ? null : kind === 'clarity' ? a * (1 - share) : a + (1 - a) * share;
+  const contents = kind === 'clarity' && counts.contentsAskers !== undefined;
+  // Buyer quotes establish what the proposed edit explains. Completed independent visits cap the rate it can change.
+  let b = a === null ? null : kind === 'clarity' ? a * (1 - share) : a + (1 - a) * share;
+  if (contents && a !== null && b !== null) b = Math.max(b, a - counts.contentsAskers! / counts.sessions);
   const pooled = ((a ?? 0) + (b ?? 0)) / 2;
   const se = Math.sqrt(2 * pooled * (1 - pooled) / perArm);
   const z = a !== null && b !== null && se > 0 ? Math.abs(b - a) / se : 0;
@@ -59,7 +82,19 @@ export function forecast(counts: Baseline, targets: string[], kind: Measurement[
   const metric = kind === 'clarity' ? 'question rate' : 'buy rate';
   const hypothesis = a === null || b === null ? 'Waiting for completed baseline sessions on the target products.'
     : metric + ' ' + pct(a) + ' → ' + (kind === 'clarity' ? '≤ ' : '≥ ') + pct(b) + ' at ' + perArm + ' shoppers per arm.';
-  return { ...counts, targets, kind, covered, questions, perArm, baselineRate: a, predictedRate: b, z, measurable: z >= 2.24, hypothesis };
+  return { ...counts, targets, kind, covered, questions, perArm, baselineRate: a, predictedRate: b, z, measurable: z >= 2.24,
+    hypothesis, questionScope: contents ? 'set_contents' : 'all' };
+}
+
+function onlyAddsContents(patch: Patch, store: StoreView): boolean {
+  if (patch.type !== 'update_content' && patch.type !== 'add_faq') return false;
+  const product = store.products.find(p => p.id === patch.productId);
+  if (!product?.bundle) return false;
+  const before = patch.type === 'update_content' ? product[patch.payload.field] : '';
+  const after = patch.type === 'update_content' ? patch.payload.value : patch.payload.a;
+  const addition = words(after.startsWith(before) ? after.slice(before.length) : after).join(' ');
+  return !!addition && [bundleContents(product, store), product.facts.contents]
+    .some(contents => contents && words(contents).join(' ') === addition);
 }
 
 function explains(patch: Patch, question: string, product: Product | undefined, store: StoreView): boolean {
@@ -92,6 +127,8 @@ export function measureProposal(proposal: Proposal, store: StoreView, events: re
   const evidenceById = new Map(proposal.diagnosis.evidence
     .filter(e => !('source' in e && e.source === 'test')).map(e => [e.messageId, e]));
   const evidence = [...evidenceById.values()];
-  const covered = evidence.filter(e => proposal.patches.some(p => explains(p, e.quote, product, store))).length;
-  return forecast(baseline(events, [...targets]), [...targets], kind, covered, evidence.length, perArm);
+  const contentsOnly = proposal.patches.length > 0 && proposal.patches.every(p => onlyAddsContents(p, store));
+  const covered = evidence.filter(e => contentsOnly ? asksAboutContents(e.quote) : proposal.patches.some(p => explains(p, e.quote, product, store))).length;
+  const pages = [...targets];
+  return forecast(baseline(events, pages, contentsOnly ? 'set_contents' : 'all'), pages, kind, covered, evidence.length, perArm);
 }
