@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { TOPICS } from '../contracts/index.js';
+import { CURRENT_TOPICS } from '../contracts/index.js';
 import { runCodexJson } from './codex-harness.js';
 import { LlmService } from './llm.service.js';
 
@@ -39,7 +39,10 @@ it('sends one Decisions request per uncached input, pins the official endpoint a
   });
   expect(requests[0].model).toBe('gpt-6-luna');
   expect(requests[0].questions).toHaveLength(1);
-  expect(requests[0].questions[0].choices.map((v: {value: string}) => v.value)).toEqual(TOPICS);
+  const topics = requests[0].questions[0].choices;
+  expect(topics.map((v: { value: string }) => v.value)).toEqual(CURRENT_TOPICS);
+  expect(topics.find((v: { value: string }) => v.value === 'none').description).toContain('questions answered by merchant policy');
+  expect(topics.find((v: { value: string }) => v.value === 'option_add').description).toContain('existing listing or bundle');
   expect(requests[1].questions).toHaveLength(2);
   expect(requests[1].questions[1].choices.map((v: {value: unknown}) => v.value)).toEqual(['top', false]);
   expect(requests[0].input[0]).toEqual({ role: 'developer', content: 'tagging policy' });
@@ -58,6 +61,17 @@ it('rejects refusals, unknown choices and catalogs exceeding the Decisions choic
   await expect(model.json('tag', payload(null, catalog), { route: 'decisions' })).rejects.toThrow('choice limit');
   expect(fetcher).toHaveBeenCalledTimes(2);
   expect(codex).not.toHaveBeenCalled();
+});
+
+it('accepts a current selectable-option decision and rejects a retired choice returned by the provider', async () => {
+  vi.stubEnv('OPENAI_API_KEY', 'hosted-unit');
+  const model = new LlmService();
+  for (const choice of ['option_add', 'bundle_swap', 'policy_misleading']) {
+    fetcher.mockResolvedValueOnce(Response.json({ answers: [{ type: 'choice', name: 'topic', choice, confidence: 0.91 }] }));
+    const response = model.json('tagging policy', payload('top'), { route: 'decisions' });
+    if (choice === 'option_add') await expect(response).resolves.toMatchObject({ topic: choice, productId: 'top' });
+    else await expect(response).rejects.toThrow('Unknown Decisions topic');
+  }
 });
 
 it('keeps generic custom-provider calls separate from explicitly routed Codex calls', async () => {

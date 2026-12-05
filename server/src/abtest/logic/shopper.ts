@@ -19,6 +19,7 @@ export function visit(sessionId: string, shopper: Shopper, landing: Product, pro
   emit('click');
   if (shopper.secondTopColour) {
     answered = secondTopSurcharge(landing, shopper.secondTopColour) !== undefined;
+    // Keep the historical offer-specific event reason for clarity and conversion metrics.
     doubt = { id: 'bundle_swap', question: 'Can I choose ' + shopper.secondTopColour.label + ' for just the second top in ' + landing.name + '?' };
   }
   if (doubt && !answered) {
