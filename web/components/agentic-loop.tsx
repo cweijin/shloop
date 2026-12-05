@@ -247,6 +247,7 @@ function topicAttempts(loops: Loop[], topicId: string) {
 export default function AgenticLoop() {
   const { data, error, source } = useResource(loadLoops, liveUpdates);
   const simulation = useResource(api.simulation, liveUpdates);
+  const engines = useResource(api.engineBadge);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState('');
   const [selection, setSelection] = useState<{
@@ -311,6 +312,7 @@ export default function AgenticLoop() {
     <>
       <div className={styles.pageHeader}>
         <Heading title="Agentic Loop">
+          <Badge>{engines.error ? 'Engine status unavailable' : engines.data ?? 'Checking engines…'}</Badge>{' '}
           {source === 'api' && (error ? 'Retrying the connection…' : 'Checking for updates every second')}
         </Heading>
         <div className={styles.headerActions}>
