@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build_winter_demo import PACK, ROOT, TOPICS
-from build_winter_split import CASES, MONTH_COUNTS, SPLITS, TARGET_SKU, build, families, normalize
+from build_winter_split import CASES, SPLITS, TARGET_SKU, build, families, normalize
 from check_winter_demo import check, chronological, index
 
 MYT = timezone(timedelta(hours=8))
@@ -66,10 +66,16 @@ def validate_pack(root, entry, months):
     cases = defaultdict(Counter)
     trigger_buyers = defaultdict(set)
     customers = set()
+    monthly_customers = defaultdict(set)
+    length_mix = defaultdict(Counter)
+    chat_days = Counter()
+    enquiry_sessions = set()
     for enquiry in enquiries.values():
         customer = enquiry["customerId"]
         customers.add(customer)
         sid, pid, turns = enquiry["sessionId"], enquiry["productId"], enquiry["turns"]
+        check(sid not in enquiry_sessions, f"Two enquiries share a session: {sid}")
+        enquiry_sessions.add(sid)
         chronological(turns, enquiry["id"])
         check(turns and [t["role"] for t in turns] == ["buyer", "seller"] * (len(turns) // 2), "Turn roles")
         day = local_day(turns[0]["at"])
@@ -78,6 +84,9 @@ def validate_pack(root, entry, months):
         openings.append(normalize(turns[0]["text"]))
         case = labels[turns[0]["messageId"]]["case"]
         cases[day.month][case] += 1
+        chat_days[day] += 1
+        monthly_customers[day.month].add(customer)
+        length_mix[day.month][len(turns) // 2] += 1
         month_stats[day.month]["conversations"] += 1
         for turn in turns[::2]:
             mid = turn["messageId"]
@@ -87,7 +96,8 @@ def validate_pack(root, entry, months):
             check(msg["productId"] == label["productId"] == event["productId"] == pid, f"Product join {mid}")
             check(event["sessionId"] == sid and event["type"] == "ask", f"Ask join {mid}")
             check(all(msg[k] == event[k] == turn[k] for k in ("text", "at")), f"Ask content {mid}")
-            check(label["case"] == case and label["topic"] == TOPICS[case], f"Label {mid}")
+            turn_case = label["case"]
+            check(turn_case in {case, "ordinary"} and label["topic"] == TOPICS[turn_case], f"Label {mid}")
             check((pid is None) == (case == "missing"), f"Missing item {mid}")
             if case in TARGET_SKU:
                 check(products[pid]["facts"]["sku"] == TARGET_SKU[case], f"Target {mid}")
@@ -97,16 +107,26 @@ def validate_pack(root, entry, months):
             ask_ids.append(event["id"])
     check(Counter(message_ids) == Counter(messages.keys()), "Transcript-to-message coverage")
     check(Counter(ask_ids) == Counter(e["id"] for e in events.values() if e["type"] == "ask"), "Transcript-to-ask coverage")
-    check(len(customers) == len(set(openings)) == len(enquiries) == entry["conversations"], "Distinct buyers and openings")
+    check(len(enquiries) == entry["conversations"] and len(customers) < len(enquiries), "Manifest and return visits")
+    check(len(set(openings)) > len(openings) / 2, "Excessively repetitive buyer openings")
     for m in months:
-        check(cases[m] == dict(zip(CASES, MONTH_COUNTS[m])), f"{pack} issue distribution in month {m}")
-        check(month_stats[m]["visits"] == 2976, f"{pack} visits in month {m}")
+        check(set(cases[m]) == set(CASES), f"{pack} scenario coverage in month {m}")
+        check({1, 2, 3} <= length_mix[m].keys(), f"{pack} conversation lengths in month {m}")
+        monthly = month_stats[m]
+        monthly["distinctBuyers"] = len(monthly_customers[m])
+        monthly["buyerTurnsPerThread"] = length_mix[m]
+        volume = [chat_days[day] for day in days if day.month == m]
+        monthly["minDailyConversations"] = min(volume)
+        monthly["maxDailyConversations"] = max(volume)
+        check(max(volume) > min(volume), f"{pack} daily demand variation in month {m}")
     by_sku = {p["facts"]["sku"]: p["id"] for p in products.values()}
     triggered = {pair for pair, buyers in trigger_buyers.items() if pair[1] != "none" and len(buyers) >= 5}
-    check(triggered == {(by_sku[sku], TOPICS[case]) for case, sku in TARGET_SKU.items()}, f"{pack} trigger mix")
+    intended = {(by_sku[sku], TOPICS[case]) for case, sku in TARGET_SKU.items()}
+    check(intended <= triggered, f"{pack} recurring product requests")
     keys = {"message": set(messages), "enquiry": set(enquiries), "customer": customers, "session": set(sessions),
             "event": set(events), "buyer text": {normalize(m["text"]) for m in messages.values()},
-            "question families": {normalize(f["buyer"]) for group in families(pack).values() for f in group}}
+            "question families": {normalize(f["buyer"]) for file in ("families.tsv", "follow-ups.tsv")
+                                  for group in families(pack, file).values() for f in group}}
     return keys, {m: {**month_stats[m], "conversationsByCase": cases[m]} for m in months}
 
 
@@ -141,5 +161,11 @@ if __name__ == "__main__":
             if path.is_file():
                 relative = path.relative_to(rebuilt)
                 check(path.read_bytes() == (args.data_root / relative).read_bytes(), f"Rebuild differs in {relative}")
+        build(seed + 1, rebuilt)
+        alternate = validate(rebuilt, args.benchmark_messages)
+        for name in stats:
+            for field in ("visits", "conversations"):
+                check(any(month[field] != alternate[name][m][field] for m, month in stats[name].items()),
+                      f"Changing seed should vary {name} {field}")
     print(json.dumps(stats, indent=2))
     print("Split integrity, disjoint IDs and buyer text, benchmark checks and byte-for-byte rebuild passed.")

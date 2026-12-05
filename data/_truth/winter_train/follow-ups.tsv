@@ -1,0 +1,25 @@
+case	language	buyer	reply
+warmth	en	ah, so fleece goes between this and my jacket?	Yes. Crew top first, then the mid layer, then your outer jacket.
+warmth	ms	kiranya ni lapis paling dalam ya?	Ya, ini lapisan asas. Tambah lapisan tengah dan jaket bila sejuk.
+contents	en	even the socks come with it then?	Yes, one pair of crew socks is included.
+contents	ms	ok jaket asing. sarung tangan ada sekali kan?	Ya, sarung tangan termasuk dalam set.
+colour	en	will the first one still be charcoal?	Yes, only the second top changes.
+colour	ms	kena tambah duit utk navy?	Tak, harga sama untuk warna navy pada helai kedua.
+offer	en	what would I pay with no set deal?	At the listed prices those items come to RM{basket:.2f}.
+offer	ms	dua pasang crew tu dah masuk dlm jumlah?	Ya, RM{basket:.2f} untuk satu long johns dan dua pasang stoking crew.
+delivery	en	so I wait for dispatch before I start counting?	That's right. The window starts after dispatch.
+delivery	ms	hari biasa je dalam kiraan tu kan?	Ya, tempoh penghantaran dikira dalam hari bekerja selepas dipos.
+missing	en	ah ok, I'll get those separately then	Yes, you'll need to get the {missing} elsewhere.
+missing	ms	kalau macam tu saya cari {missing_ms} tempat lain ya	Ya, barang tu tiada dalam katalog kami.
+ordinary	en	what's the code again so I pick the right one?	sku
+ordinary	ms	yg ni harga seunit ya? nak tulis dlm list	price
+close	en	ok, that answers my question. thanks for checking	You're welcome!
+close	ms	ok faham dah, terima kasih ya	Sama-sama.
+close	en	that clears it up for me, thanks!	Anytime.
+close	en	got it now, I'll have a think	Sure, just message us if you need a hand.
+close	ms	baik, nanti saya check balik cart	Baik ya.
+close	ms	ha ok itu je nak tau. tq!	Sama-sama!
+ordinary	en	and how much would {qty} of those be?	total
+ordinary	ms	satu {short} tu berapa ringgit tadi?	price
+colour	en	so I send the colour before packing right?	Yes, let us know before we pack your duo.
+warmth	ms	so yg kat luar sekali kena jaket ya?	Ya, tambah jaket luar bila cuaca sejuk.

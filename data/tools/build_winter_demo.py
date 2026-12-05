@@ -56,7 +56,7 @@ def build(seed, output_root):
     write_observations(rng, chain(baseline, follow_on, early), products, output_root, "winter_demo")
 
 
-def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""):
+def write_observations(rng, feed, products, output_root, pack_name, id_prefix="", *, browse_weights=None):
     """Write messages, asks, transcripts and labels from the same simulated visits."""
     by_sku = {p["facts"]["sku"]: p for p in products}
     messages, events, enquiries, labels = [], [], [], []
@@ -66,13 +66,13 @@ def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""
             product = None if sku == "-" else by_sku[sku]
             customer = id_prefix + (turns[0].get("customer") or f"buyer_{int(thread):03}")
         else:
-            product = rng.choice(products)
+            product = rng.choice(products) if browse_weights is None else rng.choices(products, weights=browse_weights)[0]
             customer = f"{id_prefix}visitor_{visit:03}"
         product_id = product["id"] if product else None
         session = f"{id_prefix}visit_{int(thread):03}" if turns and turns[0].get("customer") else customer
         event_index = 0
 
-        def emit(kind, text=None, reason=None):
+        def emit(kind, text=None, reason=None, delay=None):
             nonlocal event_index, now
             event_index += 1
             record = dict(id=f"event_{session}_{event_index:02}", sessionId=session,
@@ -83,7 +83,7 @@ def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""
             if reason:
                 record["reason"] = reason
             events.append(record)
-            now += timedelta(seconds=rng.randint(15, 100))
+            now += timedelta(seconds=rng.randint(15, 100) if delay is None else delay)
             return record
 
         emit("view")
@@ -97,14 +97,15 @@ def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""
                 linked = by_sku[row["sku"]]["id"] if row["sku"] != "-" else None
                 if linked != product_id:
                     raise ValueError(f"Product changed within {enquiry}")
-                question = emit("ask", text=row["buyer"])
+                question = emit("ask", text=row["buyer"], delay=row.get("reply_seconds"))
                 mid = f"{id_prefix}message_{int(thread):03}_{index:02}"
                 messages.append(dict(id=mid, enquiryId=enquiry, customerId=customer,
                                      productId=linked, text=row["buyer"], at=question["at"]))
                 transcript.append(dict(role="buyer", text=row["buyer"], at=question["at"],
                                        messageId=mid, eventId=question["id"]))
                 transcript.append(dict(role="seller", text=row["seller"], at=timestamp(now)))
-                now += timedelta(seconds=rng.randint(20, 120))
+                pause = row.get("next_seconds")
+                now += timedelta(seconds=rng.randint(20, 120) if pause is None else pause)
                 labels.append(dict(messageId=mid, case=row["case"], topic=TOPICS[row["case"]],
                                    productId=linked))
             enquiries.append(dict(id=enquiry, customerId=customer, sessionId=session,

@@ -1,0 +1,25 @@
+case	language	buyer	reply
+warmth	en	so the thicker piece would go on top of this one?	Exactly. This crew top is the base layer.
+warmth	ms	yang ni ringan, fleece baru lapisan tengah betul?	Betul. Kalau sejuk tambah jaket luar juga.
+contents	en	got it about the coat. there's a neck warmer in there though?	Yes, the fleece neck warmer comes in the set.
+contents	ms	kalau kot asing, beanie tu dapat sekali ke?	Ya, beanie termasuk dalam kotak.
+colour	en	navy for just the other person, no extra on the bill?	Correct. The second top can be navy for the same price.
+colour	ms	warna tu bagitau masa bila sebelum bungkus?	Beritahu sebelum kami bungkus supaya helai kedua boleh dipilih navy.
+offer	en	does that total include both sock pairs?	Yes. The RM{basket:.2f} includes two crew sock pairs and one pair of long johns.
+offer	ms	jadi kena beli asing dulu eh, total berapa tadi?	Ya, harga biasa semua sekali RM{basket:.2f}.
+delivery	en	and that estimate uses working days for {area}?	Yes, {days} working days after dispatch for {area}.
+delivery	ms	maknanya hari saya bayar belum mula kira lah?	Betul, kiraannya bermula selepas dipos.
+missing	en	right, I'll look elsewhere for the {missing}. cheers	You're welcome. We don't carry those at the moment.
+missing	ms	ok yang {missing_ms} tu saya cari kedai lain dulu	Baik, yang itu memang tiada dalam katalog.
+ordinary	en	and if I write it down, how much for just one?	price
+ordinary	ms	nanti senang cari semula. boleh bagi SKU dia?	sku
+close	en	great, I've got what I need now. cheers	Happy to help.
+close	ms	ok jelas, tq tolong semak tadi	Sama-sama ya.
+close	en	perfect, that's clear now. have a good one	You too!
+close	en	right, I'll sort it out with my sister. thank you	No problem.
+close	ms	haa baru faham, terima kasih banyak	Sama-sama!
+close	ms	baik kak nanti sy decide dulu	Baik, boleh.
+ordinary	en	what would {qty} together run me?	total
+ordinary	ms	boleh repeat harga untuk satu {short} je?	price
+contents	ms	sarung tangan pun ada skali ya dalam tu?	Ya, sarung tangan termasuk dalam set.
+offer	en	and that is at the normal item prices?	Yes, the separate items total RM{basket:.2f}.

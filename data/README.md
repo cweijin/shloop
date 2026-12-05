@@ -4,29 +4,44 @@ Use `winter_train` to develop the store improvement loop and `winter_test` to ev
 
 ## Three-month split
 
-| Period in Malaysia | Pack | Conversations / distinct buyers | Buyer messages | Shopping visits | Events |
-| --- | --- | ---: | ---: | ---: | ---: |
-| 1–30 September, train | `winter_train` | 333 | 399 | 2,976 | 8,945 |
-| 1–31 October, train | `winter_train` | 333 | 399 | 2,976 | 8,955 |
-| 1–30 November, test | `winter_test` | 333 | 399 | 2,976 | 9,094 |
-| **Total** | | **999** | **1,197** | **8,928** | **26,994** |
+| Period in Malaysia | Pack | Conversations | Distinct buyers | Buyer messages | Shopping visits | Events |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1–30 September | `winter_train` | 265 | 228 | 327 | 2,701 | 8,097 |
+| 1–31 October | `winter_train` | 320 | 303 | 411 | 3,047 | 9,224 |
+| 1–30 November | `winter_test` | 368 | 309 | 464 | 3,468 | 10,472 |
+| **Total** | | **953** | **806** | **1,202** | **9,216** | **27,793** |
 
-Each month has 267 single-question conversations and 66 with a follow-up. Each buyer opens one conversation, so a follow-up gives the agent additional evidence from the same person. Visits cover all 91 local dates. Timestamps on disk use UTC.
+The training split contains **585 conversations from 497 buyers**. Thirty-four buyers appear in both training months, so their monthly buyer counts overlap. The November holdout has **368 conversations from 309 different buyers**. Across the three months, 123 buyers open more than one conversation. A customer can open up to four in this seed.
+
+### How traffic and conversations vary
+
+Each local day gets a fresh traffic draw. The generator models a busier lead-up to winter travel, weekends, late-month shopping and a short campaign around 9 September, 10 October and 11 November. Arrivals cluster around lunch and in the evening. A visit can lead to a conversation, and campaign-day shoppers are more likely to ask for a bundle. These are assumptions for a fictional shop. The rates have not been calibrated against a merchant's logs.
+
+| Measured in seed 42 | September | October | November |
+| --- | ---: | ---: | ---: |
+| Fewest–most conversations on a day | 3–19 | 3–21 | 3–25 |
+| Threads with one buyer turn | 215 | 243 | 288 |
+| Threads with two buyer turns | 38 | 63 | 64 |
+| Threads with three buyer turns | 12 | 14 | 16 |
+
+Chats range from short English or Malay questions to mixed-language orders, clarifications and acknowledgements. For example, a training buyer asks “do you charge more to put navy in the duo?” The seller explains the free second-colour choice and the buyer closes with “got it now, I'll have a think”. The first buyer turn is a bundle swap and the closing turn is labelled `none`. Across training, the median seller reply takes 118 seconds and the 90th percentile takes about seven minutes.
 
 ### What the loop can learn
 
-The schema has **five issue topics plus `none`**. Counts below use conversations, with each conversation assigned to the case of its opening message. Percentages use the split total. The four recurring product requests account for **249 of 666 training conversations** and **143 of 333 test conversations**. Each of the four groups reaches five distinct buyers within every month.
+The schema has **five issue topics plus `none`**. This table counts each conversation once by its opening question. The training percentages use all 585 conversations. Test percentages use all 368. Labels record the topic of each individual turn, so a thank-you after a product question counts as `none` when scoring messages.
 
 | Expected topic | Buyer situation | Sep | Oct | Train share | Nov test (share) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `product_description_misleading` | The Thermal Crew Top description leaves warmth and layering unclear | 35 | 40 | 11.3% | 43 (12.9%) |
-| `product_name_misleading` | “Head-to-Toe” suggests a jacket might be included in the set | 27 | 32 | 8.9% | 33 (9.9%) |
-| `bundle_swap` | The buyer wants the Thermal Duo's second top in navy | 30 | 34 | 9.6% | 36 (10.8%) |
-| `bundle_offer` | The buyer wants one pair of long johns and two pairs of crew socks as a set | 23 | 28 | 7.7% | 31 (9.3%) |
-| `policy_misleading` | The buyer asks when the delivery clock starts or which regional window applies | 25 | 24 | 7.4% | 24 (7.2%) |
-| `none` · missing item | The buyer asks for an unlisted item, such as snow boots. The product link is null. | 21 | 25 | 6.9% | 26 (7.8%) |
-| `none` · routine | The buyer asks for a listed price, quantity total, budget check or SKU | 172 | 150 | 48.3% | 140 (42.0%) |
-| **Total** | | **333** | **333** | **100%** | **333 (100%)** |
+| `product_description_misleading` | The crew top description leaves warmth and layering unclear | 21 | 42 | 10.8% | 47 (12.8%) |
+| `product_name_misleading` | The Head-to-Toe name suggests a jacket might be included | 19 | 27 | 7.9% | 41 (11.1%) |
+| `bundle_swap` | The buyer wants the second Thermal Duo top in navy | 20 | 26 | 7.9% | 31 (8.4%) |
+| `bundle_offer` | The buyer wants long johns and two pairs of crew socks together | 16 | 20 | 6.2% | 27 (7.3%) |
+| `policy_misleading` | Dispatch timing or the delivery window needs explaining | 22 | 26 | 8.2% | 31 (8.4%) |
+| `none` · missing item | The buyer asks for an unlisted item, such as snow boots | 19 | 23 | 7.2% | 18 (4.9%) |
+| `none` · routine | Product fit, care, packaging, prices and other catalog questions | 148 | 156 | 52.0% | 173 (47.0%) |
+| **Total** | | **265** | **320** | **100%** | **368 (100%)** |
+
+The four recurring product requests account for 191 training conversations and 146 test conversations. Each crosses the five-distinct-buyer threshold in both splits. Delivery questions can also cluster on popular pages. In this seed, fleece leggings cross the policy threshold in training, and the crew top and turtleneck cross it in November.
 
 ### Files and joins
 
@@ -38,18 +53,18 @@ The two packs have the same schema. Run the agent on the buyer messages. The tra
 | Products | 18 catalog entries including 4 bundles. `id`, `name`, `category`, `description`, `price`, `facts`, `options`, `faq` and optional `bundle.items`. Each component links to a product and quantity. | [Products](packs/winter_train/products.json) | [Products](packs/winter_test/products.json) |
 | Policies | 5 merchant-approved policies. `id`, `title`, `text` | [Policies](packs/winter_train/policies.json) | [Policies](packs/winter_test/policies.json) |
 | Rules | One configuration. `priceFloor`, `maxBundleDiscountPct`, `bannedClaims`, `needsApproval`, `decision`, `merchantNotes` | [Rules](packs/winter_train/rules.json) | [Rules](packs/winter_test/rules.json) |
-| Messages | One row per buyer turn. `id`, `enquiryId`, `customerId`, `productId`, `text` and `at`, sorted by time. | [798 messages](packs/winter_train/messages.json) | [399 messages](packs/winter_test/messages.json) |
-| Enquiries | One conversation. `id`, `customerId`, `sessionId`, `productId`, `turns[]`. Each turn has `role`, `text`, `at`. Buyer turns also have `messageId` and `eventId`. | [666 enquiries](replay/winter_train/enquiries.json) | [333 enquiries](replay/winter_test/enquiries.json) |
-| Events | One JSON object per line. `id`, `sessionId`, `experimentId`, `arm`, `type`, `productId`, `value`, `at`, with `text` for asks or `reason` for departures. | [17,900 events](replay/winter_train/events.jsonl) | [9,094 events](replay/winter_test/events.jsonl) |
-| Labels | One expected tag per buyer turn. `messageId` joins to the public message, `topic` and `productId` give the expected prediction, and `case` distinguishes the two `none` cases. | [798 training labels](_truth/winter_train/labels.json) | [399 test labels for offline scoring](_truth/winter_test/labels.json) |
+| Messages | One row per buyer turn. `id`, `enquiryId`, `customerId`, `productId`, `text` and `at`, sorted by time. | [738 messages](packs/winter_train/messages.json) | [464 messages](packs/winter_test/messages.json) |
+| Enquiries | One conversation. `id`, `customerId`, `sessionId`, `productId`, `turns[]`. Each turn has `role`, `text`, `at`. Buyer turns also have `messageId` and `eventId`. | [585 enquiries](replay/winter_train/enquiries.json) | [368 enquiries](replay/winter_test/enquiries.json) |
+| Events | One JSON object per line. `id`, `sessionId`, `experimentId`, `arm`, `type`, `productId`, `value`, `at`, with `text` for asks or `reason` for departures. | [17,321 events](replay/winter_train/events.jsonl) | [10,472 events](replay/winter_test/events.jsonl) |
+| Labels | One expected tag per buyer turn. `messageId` joins to the public message, `topic` and `productId` give the expected prediction, and `case` distinguishes the two `none` cases. | [738 training labels](_truth/winter_train/labels.json) | [464 test labels for offline scoring](_truth/winter_test/labels.json) |
 
 A buyer turn, its message and its `ask` event all carry the same text and timestamp. Pick one ingestion path to count the interaction once. For a customer-level trigger, count distinct `customerId` values per product and topic.
 
 ### Assumptions and use of the holdout
 
-- The catalog, merchant facts and five policies stay fixed across all three months. Treat the policies as correct. Delivery questions are spread across catalog pages and stay below five distinct buyers per product and policy topic in each split.
+- The catalog, merchant facts and five policies stay fixed across all three months. Treat the policies as correct. Buyers can ask about delivery from different product pages. Multiple questions from the same buyer count once per product and topic.
 - Catalog membership defines availability. A historical purchase records one catalog item at its listed MYR price. The new-bundle case has a component total of RM83.00. The rules cap discounts at 20% and allow all validated patch types, including new bundles, to enter testing automatically.
-- Monthly case counts are designed for the proof of concept. Buyer wording comes from separate training and test question families with travel destinations, products and basket details filled in. Related questions can sound similar. The sample measures performance on this catalog and set of issues.
+- Topic weights describe likely demand. Each visit draws its own outcome. Training and test use separate banks of buyer wording. Short questions can repeat within a split. Seed 42 produces 416 distinct openings across the 585 training conversations and 286 across the 368 test conversations. Seller replies use the merchant catalog and policies.
 - The catalog IDs match across splits. Buyer, enquiry, message, session and event IDs are disjoint. The checker also compares every buyer turn after normalizing Unicode, case, punctuation and whitespace. November test questions are distinct from both training months and the published November demo.
 - Historical sessions have null experiment and arm IDs. Traffic outcomes are sampled before any edits. Use these records for baseline rates and replay. Measuring the effect of a change requires a new experiment.
 
@@ -82,7 +97,7 @@ for start in range(0, len(messages), 80):
 PY
 ```
 
-Use training labels for development. Freeze the agent and its thresholds before replaying November. Save the predictions from `GET /api/agent/tags` and then join to the November labels by `messageId` offline. For exact turn accuracy, count a turn as correct when its predicted set of `(topic, productId)` pairs equals the single expected pair. Count missing predictions as misses and use all 399 buyer turns as the denominator. Keep the contents of `_truth/` outside the app and model prompts.
+Use training labels for development. Freeze the agent and its thresholds before replaying November. Save the predictions from `GET /api/agent/tags` and then join to the November labels by `messageId` offline. For exact turn accuracy, count a turn as correct when its predicted set of `(topic, productId)` pairs equals the single expected pair. Count missing predictions as misses and use all 464 buyer turns as the denominator. Keep the contents of `_truth/` outside the app and model prompts.
 
 The checked-in build uses seed 42. From the repository root, regenerate the observations and verify joins, dates, issue mix, split isolation and byte-for-byte reproducibility.
 
