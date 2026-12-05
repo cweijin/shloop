@@ -1,6 +1,7 @@
 import type { Product, StoreView } from '../../src/contracts/index.js';
 import { visit } from '../../src/abtest/logic/shopper.js';
 import { drawShopper, findProduct, shopperRandom, type Shopper } from '../../src/abtest/logic/simulation/demand.js';
+import { answersContents, contentsNeed, contentsOf } from '../../src/abtest/logic/simulation/set-contents.js';
 import type { Mix } from '../../src/abtest/logic/simulation/profile.js';
 
 import { ShopClient, type Arrival, type Assignment } from './shop-client.js';
@@ -29,7 +30,7 @@ function visitors(catalog: Product[], options: TrafficOptions, offset: number, c
 async function simulateBatch(client: ShopClient, live: StoreView, batch: Visitor[],
   byBuyer: Map<string, Assignment>, answers: Map<string, Promise<{ answered: boolean }>>) {
   const views = new Map<string, Promise<StoreView>>();
-  return Promise.all(batch.map(async ({ shopper, arrival }) => {
+  return Promise.all(batch.map(async ({ shopper: demand, arrival }) => {
     const assignment = byBuyer.get(arrival.buyerId);
     if (!assignment) throw new Error('Missing server assignment for ' + arrival.buyerId);
     const { experimentId, arm } = assignment;
@@ -40,15 +41,19 @@ async function simulateBatch(client: ShopClient, live: StoreView, batch: Visitor
       views.set(path, cached);
       view = await cached;
     }
-    const product = view.products.find(p => p.id === shopper.productId);
-    if (!product) throw new Error('Landing product is missing from assigned page: ' + shopper.productId);
+    const product = view.products.find(p => p.id === demand.productId);
+    if (!product) throw new Error('Landing product is missing from assigned page: ' + demand.productId);
+    // Both twins ask about the same item. Each page must support its answer with the actual assigned components.
+    const shopper = typeof demand.need === 'object'
+      ? { ...demand, need: contentsNeed(product, demand.need.item, contentsOf(product, view.products)) } : demand;
     let answered = true;
     if (shopper.need && shopper.dice.browse < shopper.browse) {
       const page = { name: product.name, description: product.description, need: shopper.need };
       const key = JSON.stringify(page);
       const answer = answers.get(key) ?? client.request<{ answered: boolean }>('/experiments/page-answers', page);
       answers.set(key, answer);
-      answered = (await answer).answered;
+      answered = (await answer).answered &&
+        (typeof page.need === 'string' || answersContents(product.name, product.description, page.need));
     }
     return visit(arrival.buyerId, shopper, product, view.products, answered).map(event => ({
       ...event, experimentId, arm, ...(arrival.pairId && { pairId: arrival.pairId }),
