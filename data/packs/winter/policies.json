@@ -1,0 +1,17 @@
+[
+  {
+    "id": "pickup",
+    "title": "Collect in Puchong",
+    "text": "Choose pickup at checkout. Collect after the ready message, Monday to Saturday from 12 pm to 6 pm."
+  },
+  {
+    "id": "delivery",
+    "title": "Delivery windows",
+    "text": "Allow 2–4 working days within Peninsular Malaysia and 5–8 working days to Sabah or Sarawak after dispatch."
+  },
+  {
+    "id": "bundle_colours",
+    "title": "Thermal Duo packing",
+    "text": "Both tops default to charcoal. The second top can be navy at the same price. Record the choice before packing."
+  }
+]

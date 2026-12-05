@@ -1,0 +1,32 @@
+{
+  "id": "enquiry_01",
+  "sessionId": "buyer_01",
+  "customerId": "buyer_01",
+  "productId": "thermal_top",
+  "turns": [
+    {
+      "role": "buyer",
+      "at": "2026-12-01T02:02:00Z",
+      "text": "Is the crew neck warm enough on its own for a winter trip to Seoul?",
+      "messageId": "message_01",
+      "eventId": "event_03"
+    },
+    {
+      "role": "seller",
+      "at": "2026-12-01T02:03:00Z",
+      "text": "Wear it as a light base layer. Add a mid layer and an outer jacket in cold weather."
+    },
+    {
+      "role": "buyer",
+      "at": "2026-12-01T02:04:00Z",
+      "text": "I already have a fleece. Would this go underneath to keep warm?",
+      "messageId": "message_02",
+      "eventId": "event_04"
+    },
+    {
+      "role": "seller",
+      "at": "2026-12-01T02:05:00Z",
+      "text": "Yes. The crew goes next to your skin and the fleece goes over it."
+    }
+  ]
+}

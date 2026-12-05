@@ -1,0 +1,52 @@
+[
+  {
+    "messageId": "message_01",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "message_02",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "message_03",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "message_04",
+    "topic": "bundle_swap",
+    "productId": "thermal_duo"
+  },
+  {
+    "messageId": "message_05",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "message_06",
+    "topic": "policy_misleading",
+    "productId": null
+  },
+  {
+    "messageId": "message_07",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "message_08",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  },
+  {
+    "messageId": "message_09",
+    "topic": "none",
+    "productId": "ankle_socks"
+  },
+  {
+    "messageId": "message_10",
+    "topic": "product_description_misleading",
+    "productId": "thermal_top"
+  }
+]
