@@ -4,10 +4,12 @@ import { PackService } from '../common/pack.service.js';
 import { EVENTS, StoreApi, type Patch, type StoreVersion, type StoreView } from '../contracts/index.js';
 import { applyPatches } from './logic/apply-patches.js';
 import { newVersion, viewAt } from './logic/versions.js';
+import { VersionHistory } from './version-history.js';
 
 @Injectable()
 export class StoreService implements StoreApi {
-  private readonly history: StoreVersion[] = [];
+  private history: StoreVersion[];
+  private readonly saved: VersionHistory;
   private readonly base: StoreView;
   private readonly pack;
   private live: StoreView;
@@ -16,7 +18,10 @@ export class StoreService implements StoreApi {
     this.pack = packs.load();
     const { store, products, policies } = this.pack;
     this.base = { versionId: 'v0', store, products, policies };
-    this.live = this.base;
+    this.saved = new VersionHistory(store.id);
+    const restored = this.saved.load(this.base);
+    this.live = restored.live;
+    this.history = restored.versions;
   }
 
   snapshot() { return structuredClone(this.live); }
@@ -26,8 +31,11 @@ export class StoreService implements StoreApi {
 
   apply(patches: Patch[], reason: string) {
     const version = newVersion(this.live.versionId, patches, reason, new Date().toISOString());
-    this.live = applyPatches(this.live, patches, version.id);
-    this.history.push(version);
+    const live = applyPatches(this.live, patches, version.id);
+    const history = [...this.history, version];
+    this.saved.save(history, live.versionId);
+    this.live = live;
+    this.history = history;
     this.bus.emit(EVENTS.versionCreated, { version });
     return structuredClone(version);
   }
@@ -36,7 +44,9 @@ export class StoreService implements StoreApi {
     if (versionId !== this.base.versionId && !this.history.some(v => v.id === versionId)) {
       throw new NotFoundException('Unknown store version');
     }
-    this.live = viewAt(this.base, this.history, versionId);
+    const live = viewAt(this.base, this.history, versionId);
+    this.saved.save(this.history, live.versionId);
+    this.live = live;
     return this.snapshot();
   }
 }
