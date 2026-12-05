@@ -1,5 +1,5 @@
 import { invalidResponse, modeOf, modelError, type ModelMode } from '../engines.js';
-import { taggingPrompt } from '../prompts/tagging.js';
+import { hostedTaggingPrompt, taggingPrompt } from '../prompts/tagging.js';
 import type { LlmService } from '../../common/llm.service.js';
 import { TOPICS, type Message, type Product, type TagResult, type Topic } from '../../contracts/index.js';
 import { careTerms } from './grounding.js';
@@ -87,18 +87,20 @@ export async function tagMessage(message: Message, context: Message[], products:
     try {
       if (required && !model.agentRoutes) throw Object.assign(new Error('Decisions unavailable'), { errorClass: 'unavailable' });
       const turn = (m: Message) => ({ text: m.text, productId: m.productId });
-      type Answer = { topic: Topic; productId: string | null; confidence: number };
+      type Answer = { topic: Topic | 'option_add'; productId: string | null; confidence: number };
       const explicit = products.find(p => p.id === message.productId);
       const validate = (v: Answer) => {
-        if (!v || !TOPICS.includes(v.topic) ||
+        if (!v || (v.topic !== 'option_add' && !TOPICS.includes(v.topic)) ||
             !(v.productId === null || products.some(p => p.id === v.productId)) || (explicit && explicit.id !== v.productId) ||
             !Number.isFinite(v.confidence) || v.confidence < 0 || v.confidence > 1) invalidResponse();
       };
-      const answer = await model.json<Answer>(taggingPrompt, JSON.stringify({ earlier: context.map(turn), latest: turn(message),
+      const answer = await model.json<Answer>(model.agentRoutes ? hostedTaggingPrompt : taggingPrompt, JSON.stringify({ earlier: context.map(turn), latest: turn(message),
         catalog: products.map(p => ({ id: p.id, name: p.name, sku: p.facts.sku })) }),
       model.agentRoutes ? { route: 'decisions', ...(required && { validate }) } : undefined);
       validate(answer);
-      return [{ messageId: message.id, customerId: message.customerId, topic: answer.topic, productId: answer.productId,
+      // The existing planner groups requests for a selectable option under its historical bundle_swap key.
+      const topic = answer.topic === 'option_add' ? 'bundle_swap' : answer.topic;
+      return [{ messageId: message.id, customerId: message.customerId, topic, productId: answer.productId,
         confidence: answer.confidence, by: model.agentRoutes ? 'openai_decisions' : 'llm' }];
     } catch (error) {
       if (required) throw modelError('tagging', start, error);

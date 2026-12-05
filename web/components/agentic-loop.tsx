@@ -15,6 +15,7 @@ import { percent, productName, questionUrl, topicName } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { replayTopic } from '@/lib/simulation';
 import { liveUpdates, refreshData, useResource } from '@/lib/use-resource';
+import DatasetRun from './dataset-run';
 import { PatchChanges } from './patch-changes';
 import { Badge, BlockingRules, Heading, Loading, Notice } from './ui';
 import styles from './agentic-loop.module.css';
@@ -298,7 +299,9 @@ export default function AgenticLoop() {
   );
   const replayQuestions = source === 'demo' && run?.phase === 'running' && !demoLoops?.[0]?.proposal
     ? demoLoops?.[0]?.group : undefined;
-  const loop = chosen ?? decision ?? demoLoops?.[0] ?? data?.loops[0];
+  const liveTrial = source === 'api' ? data?.loops.find(item => item.test?.status === 'running')
+    ?? data?.loops.find(item => item.test?.status === 'promoted') ?? data?.loops.find(item => item.test) : undefined;
+  const loop = chosen ?? decision ?? demoLoops?.[0] ?? liveTrial ?? data?.loops[0];
   useEffect(() => {
     if (successor) setSelection({ id: successor.id, step: selection?.step });
   }, [successor, selection?.step]);
@@ -317,16 +320,17 @@ export default function AgenticLoop() {
         </Heading>
         <div className={styles.headerActions}>
           <Link className="secondary" href="/agentic-loop/history">View loop history</Link>
-          <button className={'primary ' + styles.startButton} type="button" disabled={running || !run}
+          {source === 'demo' && <button className={'primary ' + styles.startButton} type="button" disabled={running || !run}
             onClick={startSimulation}>
             <span aria-hidden="true">▶</span>
             {starting ? 'Starting…' : running ? 'Simulation running' : run?.phase === 'complete' ? 'Run again' : 'Start simulation'}
-          </button>
+          </button>}
         </div>
       </div>
+      {source === 'api' && <DatasetRun trials={data?.loops.flatMap(item => item.test ? [item.test] : [])} />}
       <Notice errors={[error, simulation.error]} />
       {startError && <p className="notice" role="alert">{startError}</p>}
-      {run && run.phase !== 'idle' && (
+      {source === 'demo' && run && run.phase !== 'idle' && (
         <div className={styles.runStatus} role="status">
           <span className={styles.runIndicator} data-phase={run.phase} aria-hidden="true" />
           <strong>{run.phase === 'failed' ? 'Simulation interrupted' : source === 'demo' ? 'Demo replay'
@@ -336,6 +340,20 @@ export default function AgenticLoop() {
             <Link href={questionUrl(replayQuestions.productId, replayQuestions.topic)}>View buyer questions</Link>
           ) : <Link href="/events">View shop events</Link>}
         </div>
+      )}
+      {source === 'api' && data?.loops.some(item => item.proposal?.patches.length) && (
+        <section className={'panel ' + styles.changes} aria-label="Agent changes">
+          <h2>Agent changes</h2>
+          {data.loops.filter(item => item.proposal?.patches.length).map(item => (
+            <details key={item.id}>
+              <summary>{productName(data.products, item.product)} · {item.proposal!.patches.map(p => p.type === 'update_content'
+                ? 'Update ' + p.payload.field : p.type.replaceAll('_', ' ')).join(', ')} · {loopProgress(item).label}</summary>
+              <PatchChanges patches={item.proposal!.patches} />
+              {item.test && <Link href={'/experiments/' + encodeURIComponent(item.test.id)}>Compare original and proposed versions</Link>}
+              {item.verdict?.status === 'fail' && <BlockingRules verdict={item.verdict} />}
+            </details>
+          ))}
+        </section>
       )}
       {!data && !error && <Loading />}
       {data && (

@@ -30,10 +30,11 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, method: 'GET' | 'POST' = 'GET', headers?: HeadersInit, timeoutMs = 12000): Promise<T> {
+async function request<T>(path: string, method: 'GET' | 'POST' = 'GET', headers?: HeadersInit, timeoutMs = 12000, body?: string): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
-    headers,
+    headers: path === 'dataset-runs' || path === 'simulation' ? headers : { ...headers, 'X-Shloop-View': 'dataset' },
+    body,
     // Revalidate reads so the API can return 304 for an unchanged snapshot.
     cache: method === 'GET' ? 'no-cache' : 'no-store',
     signal: AbortSignal.timeout(timeoutMs),
@@ -145,7 +146,18 @@ async function experiment(id: string): Promise<Experiment | null> {
   detail.result ??= runningComparison(events, row.kind);
   return detail;
 }
+type DatasetRuns = {
+  datasets: string[];
+  run: null | { id: string; dataset: string; phase: 'checking' | 'running' | 'complete' | 'failed';
+    processed: number; total: number; detail: string; shoppers?: {visits: number; trials: number; finished: number; promoted: number}; hasResults?: boolean };
+};
+
 export const api = {
+  datasetRuns: () => request<DatasetRuns>('dataset-runs'),
+  startDatasetRun: (dataset: string) => request<DatasetRuns>('dataset-runs', 'POST', {
+    'Content-Type': 'application/json', 'X-Shloop-Dataset-Run': 'start',
+  }, 12000, JSON.stringify({ dataset })),
+  datasetResultsUrl: (id: string) => '/api/dataset-runs/' + encodeURIComponent(id) + '/results',
   engineBadge,
   simulation: async () => isDemo() ? replayStatus() : request<SimulationStatus>('simulation'),
   startSimulation: async () => isDemo() ? startReplay() : request<SimulationStatus>(

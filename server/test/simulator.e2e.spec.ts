@@ -88,6 +88,15 @@ function startBundleExperiment() {
   return { landing, mix };
 }
 
+it('keeps a dataset cohort from recording visits against a replacement experiment', async () => {
+  const { landing } = startBundleExperiment();
+  const [current] = await client.request<Experiment[]>('/experiments');
+  const opts = readOptions(['--buyers', '2', '--twins', '--product', landing, '--experiment', 'old_trial']);
+  await expect(sendTraffic(client, opts)).rejects.toThrow('Shopper assignment changed for experiment old_trial');
+  expect(await client.request('/experiments/' + current.id + '/events')).toEqual([]);
+  expect((await sendTraffic(client, { ...opts, experimentId: current.id, seed: 2 })).visits).toBe(4);
+});
+
 it('reports the recorded component-page bundle-price question rate in each arm of the first look', async () => {
   const { landing, mix } = startBundleExperiment();
   await sendTraffic(client, { buyers: 100, batch: 25, seed: 1, twins: true, product: landing, mix });
