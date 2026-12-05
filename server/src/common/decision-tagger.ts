@@ -1,5 +1,5 @@
 import type OpenAI from 'openai';
-import { CURRENT_TOPICS, type CurrentTopic } from '../contracts/index.js';
+import { CURRENT_TOPICS as TOPICS, type CurrentTopic } from '../contracts/index.js';
 
 interface Turn { text: string; productId: string | null }
 interface CatalogEntry { id: string; name: string; sku?: string }
@@ -37,7 +37,7 @@ export async function classifyWithDecisions(client: OpenAI, instructions: string
   const explicit = catalog.find(p => p.id === latest.productId);
   const questions: OpenAI.DecisionCreateParams['questions'] = [{ type: 'choice', name: 'topic',
     instructions: 'Choose the single best topic for the latest buyer message.',
-    choices: CURRENT_TOPICS.map(value => ({ value, description: meanings[value] })) }];
+    choices: TOPICS.map(value => ({ value, description: meanings[value] })) }];
   if (!explicit && catalog.length) {
     // The API permits 2–255 distinct choices. Boolean false cannot collide with a string SKU.
     if (catalog.length > 254) throw new Error('Catalog exceeds the Decisions product choice limit');
@@ -61,7 +61,7 @@ export async function classifyWithDecisions(client: OpenAI, instructions: string
     return a;
   }
   const topicAnswer = answer('topic');
-  const topic = CURRENT_TOPICS.find(t => t === topicAnswer.choice);
+  const topic = TOPICS.find(t => t === topicAnswer.choice);
   if (!topic) throw new Error('Unknown Decisions topic');
   const productId = explicit?.id ?? (questions.length === 2 ? answer('product').choice : false);
   if (productId !== false && (typeof productId !== 'string' || !ids.has(productId))) throw new Error('Unknown Decisions product');
