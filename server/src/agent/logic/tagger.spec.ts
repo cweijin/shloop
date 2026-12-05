@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { PackService } from '../../common/pack.service.js';
 import type { Message, Topic } from '../../contracts/index.js';
@@ -62,6 +63,32 @@ it('keeps acknowledgements and missing merchandise out of actionable groups', ()
     'Do you sell snow boots in kids sizes?']) {
     expect(tagByKeywords(input(text), demo.products)[0].topic).toBe('none');
   }
+});
+
+it('distinguishes routine pack and care questions from an unresolved feature', () => {
+  const topic = (productId: string, text: string) => tagByKeywords({ ...input(text), productId }, demo.products)[0].topic;
+  expect(topic('hand_warmers', 'How many pairs of hand warmers are in one pack?')).toBe('none');
+  expect(topic('hand_warmers', 'Can I use a hand warmer a second day?')).toBe('none');
+  expect(topic('hand_warmers', 'How long do these keep my hands warm?')).toBe('product_description_misleading');
+  expect(topic('thermal_top', 'Can I wash it in cold water and air-dry it?')).toBe('none');
+  expect(topic('thermal_top', 'Can I machine wash it in hot water?')).toBe('product_description_misleading');
+  expect(topic('thermal_top', 'Can I air-dry or tumble-dry it?')).toBe('product_description_misleading');
+  expect(topic('thermal_top', 'After a cold wash, is this warm enough for winter?')).toBe('product_description_misleading');
+});
+
+it('matches the labelled product and topic on at least 105 of the 133 winter messages', () => {
+  const labels: { messageId: string; productId: string | null; topic: Topic }[] = JSON.parse(
+    readFileSync(new URL('../../../../data/_truth/winter_demo/labels.json', import.meta.url), 'utf8'));
+  const expected = new Map(labels.map(label => [label.messageId, label]));
+  expect(labels).toHaveLength(133);
+  expect(expected.size).toBe(133);
+  expect(demo.messages.map(m => m.id).sort()).toEqual([...expected.keys()].sort());
+  const correct = demo.messages.filter(message => {
+    const [tag] = tagByKeywords(message, demo.products);
+    const label = expected.get(message.id)!;
+    return tag.productId === label.productId && tag.topic === label.topic;
+  });
+  expect(correct.length).toBeGreaterThanOrEqual(105);
 });
 
 it('finds all four recurring winter demo requests at the fifth distinct buyer', () => {
