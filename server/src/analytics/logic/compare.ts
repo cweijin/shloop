@@ -1,10 +1,11 @@
 import type { Arm, Comparison, GuardrailEvidence, PrimaryEvidence, ShopEvent, TestKind } from '../../contracts/index.js';
 import { collectShoppers, shopperTotals, type Shopper } from './metrics.js';
+import { meanDifference } from './mean-difference.js';
 import { matchTwins } from './paired.js';
 import { exactMcNemar, normalUpperTail, pooledRateSE, twoProportionTest } from './stats.js';
 
 interface Difference {
-  a: number; b: number; se: number | null;
+  a: number; b: number; se: number | null; pValue: number | null;
 }
 
 function binaryDifference(a: Shopper[], b: Shopper[], pairs: [Shopper, Shopper][], field: 'asked' | 'bought') {
@@ -27,15 +28,12 @@ function binaryDifference(a: Shopper[], b: Shopper[], pairs: [Shopper, Shopper][
     method: 'two_proportion_z' as const, pValue: se ? twoProportionTest(x, a.length, y, b.length).pValue : null };
 }
 
-function revenueMean(shoppers: Shopper[]) {
-  const n = shoppers.length;
-  const mean = n ? shoppers.reduce((sum, s) => sum + s.revenueCents, 0) / (100 * n) : 0;
-  const squares = shoppers.reduce((sum, s) => sum + (s.revenueCents / 100 - mean) ** 2, 0);
-  return { mean, varianceOfMean: n > 1 ? squares / (n * (n - 1)) : null };
+function revenueDifference(left: Shopper[], right: Shopper[], pairs: [Shopper, Shopper][]): Difference {
+  const { a, b, se, pValue } = meanDifference(left, right, pairs, shopper => shopper.revenueCents);
+  return { a: a / 100, b: b / 100, se: se === null ? null : se / 100, pValue };
 }
 
-function guardrail(metric: GuardrailEvidence['metric'], diff: Difference, allowance: number,
-  differencePValue: number | null): GuardrailEvidence {
+function guardrail(metric: GuardrailEvidence['metric'], diff: Difference, allowance: number): GuardrailEvidence {
   const harm = metric === 'questionRate' ? diff.b - diff.a : diff.a - diff.b;
   const rounding = Number.EPSILON * Math.max(Math.abs(diff.a), Math.abs(diff.b));
   const excess = Math.abs(harm - allowance) <= rounding ? 0 : harm - allowance;
@@ -44,7 +42,7 @@ function guardrail(metric: GuardrailEvidence['metric'], diff: Difference, allowa
     if (diff.se > 0) pValue = normalUpperTail(excess / diff.se);
     else pValue = excess > 0 ? 0 : excess < 0 ? 1 : 0.5;
   }
-  return { metric, a: diff.a, b: diff.b, allowance, differencePValue, pValue };
+  return { metric, a: diff.a, b: diff.b, allowance, differencePValue: diff.pValue, pValue };
 }
 
 export function compare(events: ShopEvent[], kind: TestKind, targets?: readonly string[]): Comparison {
@@ -53,20 +51,16 @@ export function compare(events: ShopEvent[], kind: TestKind, targets?: readonly 
   const pairs = matchTwins(left, right);
   const clarity = kind === 'clarity';
   const metric = clarity ? 'questionRate' : 'cvr';
-  const questions = binaryDifference(left, right, pairs, 'asked');
-  const conversion = binaryDifference(left, right, pairs, 'bought');
-  const { a, b, method, pValue } = clarity ? questions : conversion;
+  const { a, b, method, pValue } = binaryDifference(left, right, pairs, clarity ? 'asked' : 'bought');
   const primary: PrimaryEvidence = { a, b, method, pValue, pairs: pairs.length, relativeChange: a ? (b - a) / a : null };
 
-  const revenueA = revenueMean(left), revenueB = revenueMean(right);
-  const se = revenueA.varianceOfMean === null || revenueB.varianceOfMean === null
-    ? null : Math.sqrt(revenueA.varianceOfMean + revenueB.varianceOfMean);
-  const gap = Math.abs(revenueB.mean - revenueA.mean);
-  const differencePValue = se === null ? null : se > 0 ? 2 * normalUpperTail(gap / se) : Number(gap === 0);
-  const revenue = guardrail('revenuePerSession', { a: revenueA.mean, b: revenueB.mean, se },
-    0.02 * revenueA.mean, differencePValue);
-  const binary = clarity ? guardrail('cvr', conversion, 0.02, conversion.pValue)
-    : guardrail('questionRate', questions, 0.02, questions.pValue);
+  const guardField = clarity ? 'bought' : 'asked';
+  const mixed = pairs.length > 0 && (pairs.length < left.length || pairs.length < right.length);
+  const rates = mixed ? meanDifference(left, right, pairs, s => Number(s[guardField]))
+    : binaryDifference(left, right, pairs, guardField);
+  const binary = guardrail(clarity ? 'cvr' : 'questionRate', rates, 0.02);
+  const spend = revenueDifference(left, right, pairs);
+  const revenue = guardrail('revenuePerSession', spend, 0.02 * spend.a);
 
   return { kind, metric, a: { arm: 'A', ...shopperTotals(left) }, b: { arm: 'B', ...shopperTotals(right) },
     lift: primary.relativeChange ?? 0, pValue: pValue ?? 1, primary, guardrails: [binary, revenue] };
