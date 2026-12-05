@@ -39,9 +39,10 @@ async function request<T>(path: string, method: 'GET' | 'POST' = 'GET'): Promise
 async function events() {
   return isDemo() ? (await demo()).readEvents() : request<ShopEvent[]>('tracking/events');
 }
+export const eventPageSize = 100;
 async function eventChanges(after?: string) {
   if (isDemo()) return [];
-  const query = new URLSearchParams({ limit: '100' });
+  const query = new URLSearchParams({ limit: String(eventPageSize) });
   if (after) query.set('after', after);
   try {
     return await request<ShopEvent[]>('tracking/events/changes?' + query);

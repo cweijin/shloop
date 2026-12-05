@@ -9,7 +9,7 @@ export function refreshData() {
 export const liveUpdates = { pollMs: 1000 };
 
 export function useResource<T>(
-  load: (id: string, previous?: T) => Promise<T>,
+  load: (id: string, previous: T | undefined, requestNextPage: () => void) => Promise<T>,
   { id = '', pollMs = 15000 }: { id?: string; pollMs?: number } = {},
 ) {
   const source = useDataSource();
@@ -33,8 +33,11 @@ export function useResource<T>(
       }
       loading = true;
       refreshPending = false;
+      let nextPage = false;
       try {
-        const data = await load(id, previous);
+        const data = await load(id, previous, () => {
+          nextPage = true;
+        });
         if (active) {
           previous = data;
           if (!refreshPending) {
@@ -56,7 +59,7 @@ export function useResource<T>(
       } finally {
         loading = false;
         if (active && !document.hidden) {
-          if (refreshPending) {
+          if (refreshPending || (source === 'api' && nextPage)) {
             void update();
           } else if (source === 'api') {
             timer = window.setTimeout(update, pollMs);

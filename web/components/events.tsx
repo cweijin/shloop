@@ -1,17 +1,20 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { api } from '@/lib/api';
+import { api, eventPageSize } from '@/lib/api';
 import { EventHistory, type EventFilter, type EventSnapshot } from '@/lib/event-history';
 import { liveUpdates, useResource } from '@/lib/use-resource';
 import { productUrl, rm } from '@/lib/format';
 import { Empty, Heading, Loading, Notice } from './ui';
 const types = ['view', 'click', 'add_to_cart', 'buy', 'ask', 'leave'] as const;
 const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', timeStyle: 'medium' });
-async function loadEvents(_id: string, previous?: EventSnapshot) {
+async function loadEvents(_id: string, previous: EventSnapshot | undefined, requestNextPage: () => void) {
   if (previous) {
     const arrivals = await api.eventChanges(previous.cursor);
-    if (arrivals) return arrivals.length ? previous.history.append(arrivals) : previous;
+    if (arrivals) {
+      if (arrivals.length === eventPageSize) requestNextPage();
+      return arrivals.length ? previous.history.append(arrivals) : previous;
+    }
   }
   return new EventHistory().append(await api.events());
 }

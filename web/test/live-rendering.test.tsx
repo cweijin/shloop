@@ -71,7 +71,6 @@ it('pages from an empty log and keeps expanded rows ordered when an older event 
   const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1);
   expect(rows()).toHaveLength(30);
   fireEvent.click(screen.getByRole('button', { name: 'Show more events' }));
-  await tick();
   expect(rows()).toHaveLength(60);
   expect(within(rows()[0]).getByText('shopper_99')).toBeDefined();
   expect(within(rows()[59]).getByText('shopper_40')).toBeDefined();
@@ -83,6 +82,38 @@ it('pages from an empty log and keeps expanded rows ordered when an older event 
     '/api/tracking/events', '/api/tracking/events/changes?limit=100',
     '/api/tracking/events/changes?limit=100&after=event_99',
   ]);
+});
+
+it('drains full pages on tab return, then waits one second after reaching the end', async () => {
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  const backlog = Array.from({ length: 1000 }, (_, i) => ({
+    ...fixtures.events[0], id: 'event_' + i, sessionId: 'shopper_' + i,
+  }));
+  const read = vi.fn(async (path: string) => {
+    if (path === '/api/tracking/events') return Response.json([]);
+    const query = new URL(path, 'http://localhost').searchParams;
+    const after = query.get('after');
+    const start = after ? backlog.findIndex((event) => event.id === after) + 1 : 0;
+    return Response.json(backlog.slice(start, start + Number(query.get('limit'))));
+  });
+  vi.stubGlobal('fetch', read);
+  render(<Events />);
+  await tick(0);
+  hidden.mockReturnValue(true);
+  fireEvent(document, new Event('visibilitychange'));
+  await tick(3000);
+  expect(read).toHaveBeenCalledTimes(1);
+
+  hidden.mockReturnValue(false);
+  fireEvent(document, new Event('visibilitychange'));
+  await tick(0);
+  expect(metric('Events')).toBe('1,000');
+  expect(screen.getByText('shopper_999')).toBeDefined();
+  expect(read).toHaveBeenCalledTimes(12); // snapshot, ten full pages, then an empty page
+  await tick(999);
+  expect(read).toHaveBeenCalledTimes(12);
+  await tick(1);
+  expect(read).toHaveBeenCalledTimes(13);
 });
 
 it('replaces counts and rows when tracking reports that the saved cursor has expired', async () => {
@@ -104,6 +135,36 @@ it('replaces counts and rows when tracking reports that the saved cursor has exp
   expect(read.mock.calls.map(([path]) => path)).toEqual([
     '/api/tracking/events', '/api/tracking/events/changes?limit=100&after=' + old.id,
     '/api/tracking/events', '/api/tracking/events/changes?limit=100&after=new_log',
+  ]);
+});
+
+it('pauses after an in-flight full page while hidden and retries from its cursor on failure', async () => {
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  const page = Array.from({ length: 100 }, (_, i) => ({ ...fixtures.events[0], id: 'event_' + i }));
+  let finish!: (response: Response) => void;
+  const read = vi.fn()
+    .mockResolvedValueOnce(Response.json([]))
+    .mockImplementationOnce(() => new Promise<Response>((resolve) => { finish = resolve; }))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(Response.json([{ ...fixtures.events[0], id: 'next' }]));
+  vi.stubGlobal('fetch', read);
+  render(<Events />);
+  await tick();
+  hidden.mockReturnValue(true);
+  fireEvent(document, new Event('visibilitychange'));
+  await act(async () => finish(Response.json(page)));
+  await tick(3000);
+  expect(read).toHaveBeenCalledTimes(2);
+  hidden.mockReturnValue(false);
+  fireEvent(document, new Event('visibilitychange'));
+  await tick(0);
+  expect(screen.getByRole('alert').textContent).toContain('503');
+  expect(metric('Events')).toBe('100');
+  await tick();
+  expect(metric('Events')).toBe('101');
+  expect(read.mock.calls.slice(2).map(([path]) => path)).toEqual([
+    '/api/tracking/events/changes?limit=100&after=event_99',
+    '/api/tracking/events/changes?limit=100&after=event_99',
   ]);
 });
 
