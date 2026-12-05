@@ -7,7 +7,7 @@ import { StoreApi, ShopEventStore, EVENTS, type DecisionRule, type EventPayloads
 import { Assignments, type Arrival } from './assignments.js';
 import { EvaluationService } from './evaluation.service.js';
 import { testKind } from './logic/kind.js';
-import { audience, overlap, testTargets } from './logic/targets.js';
+import { audience, overlap, testedPagesChanged, testTargets } from './logic/targets.js';
 
 interface LiveTest {
   experiment: Experiment;
@@ -15,6 +15,8 @@ interface LiveTest {
   rule: DecisionRule;
   views?: Record<Arm, StoreView>;
 }
+
+interface TestScope { control: StoreView; products: Set<string> }
 
 @Injectable()
 export class AbtestService {
@@ -60,26 +62,61 @@ export class AbtestService {
     return experiment;
   }
 
-  private refresh(test: LiveTest) {
-    const A = this.store.snapshot();
+  private scopeFor(test: LiveTest, control = this.store.snapshot()): TestScope {
+    return { control, products: audience(test.targets, control, test.experiment.proposal.patches) };
+  }
+
+  private refresh(test: LiveTest, { control, products }: TestScope) {
     const B = this.store.preview(test.experiment.proposal.patches);
-    test.views = { A, B };
-    test.experiment.controlVersionId = A.versionId;
-    this.audiences.set(test.experiment.id, audience(test.targets, A, B));
+    test.views = { A: control, B };
+    test.experiment.controlVersionId = control.versionId;
+    this.audiences.set(test.experiment.id, products);
   }
 
   @OnEvent(EVENTS.versionCreated)
-  onVersion() {
-    for (const id of this.audiences.keys()) {
+  private reconcileActiveTests() {
+    if (!this.audiences.size) return;
+    // Restore selects an existing version without emitting versionCreated.
+    const control = this.store.snapshot();
+    let released = false;
+    for (const [id, products] of this.audiences) {
       const test = this.tests.get(id)!;
-      if (test.experiment.status === 'running') this.refresh(test);
+      const { experiment } = test;
+      if (experiment.status !== 'running' || experiment.controlVersionId === control.versionId) continue;
+      let reason = 'Tested product pages changed';
+      try {
+        const scope = this.scopeFor(test, control);
+        if (!testedPagesChanged(test.views!.A, control, products, scope.products)) {
+          this.refresh(test, scope);
+          continue;
+        }
+      } catch (error) {
+        Logger.error(error, AbtestService.name);
+        reason = 'Could not rebuild the experiment preview';
+      }
+      this.invalidate(experiment, reason + ' at store version ' + control.versionId);
+      released = true;
     }
+    if (released) this.startReady();
+  }
+
+  private invalidate(experiment: Experiment, reason: string) {
+    experiment.status = 'held';
+    experiment.finishedAt = new Date().toISOString();
+    experiment.decision = { outcome: 'hold', reasons: [reason] };
+    this.release(experiment.id);
+    this.bus.emit(EVENTS.experimentDecided, { experiment, decision: experiment.decision });
+  }
+
+  private release(id: string) {
+    this.assignments.release(id);
+    this.audiences.delete(id);
   }
 
   private startIfFree(test: LiveTest) {
-    const busy = [...this.audiences.keys()].some(id => overlap(test.targets, this.tests.get(id)!.targets));
-    if (busy) return;
-    this.refresh(test);
+    const scope = this.scopeFor(test);
+    if ([...this.audiences.values()].some(active => overlap(scope.products, active))) return;
+    this.refresh(test, scope);
     test.experiment.status = 'running';
     test.experiment.startedAt = new Date().toISOString();
     this.bus.emit(EVENTS.experimentStarted, { experiment: test.experiment });
@@ -94,6 +131,7 @@ export class AbtestService {
 
   @OnEvent(EVENTS.eventsAppended)
   onEvents({ experimentIds }: EventPayloads[typeof EVENTS.eventsAppended]) {
+    this.reconcileActiveTests();
     for (const id of experimentIds) {
       const test = this.tests.get(id);
       if (test?.experiment.status !== 'running') continue;
@@ -101,20 +139,28 @@ export class AbtestService {
         const events = this.events.list({ experimentId: id });
         this.evaluation.check(test.experiment, events, test.targets, test.rule, this.audiences.get(id)!);
         if (test.experiment.finishedAt) {
-          this.assignments.release(id);
-          this.audiences.delete(id);
+          this.release(id);
           this.startReady();
         }
       } catch (error) { Logger.error(error, AbtestService.name); }
     }
   }
 
-  assign(arrival: string | Arrival) {
-    return this.assignments.assign(typeof arrival === 'string' ? { buyerId: arrival } : arrival, this.audiences);
+  assign(arrival: Arrival) {
+    return this.assignMany([arrival])[0];
   }
 
-  list() { return [...this.tests.values()].map(test => test.experiment); }
+  assignMany(arrivals: Arrival[]) {
+    this.reconcileActiveTests();
+    return arrivals.map(arrival => this.assignments.assign(arrival, this.audiences));
+  }
+
+  list() {
+    this.reconcileActiveTests();
+    return [...this.tests.values()].map(test => test.experiment);
+  }
   private find(id: string) {
+    this.reconcileActiveTests();
     const test = this.tests.get(id);
     if (!test) throw new NotFoundException('Unknown experiment');
     return test;
