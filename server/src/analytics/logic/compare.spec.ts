@@ -30,14 +30,14 @@ it('compares only finished shoppers and asks relevant to the patch', () => {
   expect(compare([...b, ...extras], 'clarity', ['*']).b.askers).toBe(6);
 });
 
-it('uses complete unambiguous pairs at ten pairs and uses the same pairs for the direction', () => {
+it('uses unambiguous pairs at ten pairs and holds when the paired and full-cohort directions conflict', () => {
   const a = traffic('A', 11, 11, 0, 10, true), b = traffic('B', 11, 0, 0, 10, true);
   const extras = [...traffic('A', 100, 0, 0), ...traffic('B', 100, 100, 0)]
     .map(e => ({ ...e, sessionId: 'unmatched_' + e.sessionId }));
   const result = compare([...a, ...b, ...extras], 'clarity');
   expect(result.a.questionRate).toBeLessThan(result.b.questionRate);
   expect(result.primary).toMatchObject({ method: 'exact_mcnemar', pairs: 11, a: 1, b: 0, pValue: 2 ** -10 });
-  expect(decide(result, rule).outcome).toBe('promote');
+  expect(decide(result, rule).outcome).toBe('hold');
   const duplicates = b.slice(0, 2).map(e => ({ ...e, sessionId: 'extra_' + e.sessionId }));
   const ten = compare([...a, ...b, duplicates[0]], 'clarity');
   expect(ten.primary).toMatchObject({ method: 'exact_mcnemar', pairs: 10 });
@@ -56,6 +56,10 @@ it('demotes a significant regression and holds a test with no primary observatio
 it('tests guardrail harm beyond the allowed margin with one-sided probabilities', () => {
   const small = compare([...traffic('A', 100, 40, 20), ...traffic('B', 100, 0, 15)], 'clarity');
   expect(small.guardrails?.[0].pValue).toBeCloseTo(0.2883230065395949, 12);
+  expect(small.guardrails?.[0].differencePValue).toBeCloseTo(0.3521204356347228, 12);
+  const revenueTest = small.guardrails?.find(g => g.metric === 'revenuePerSession');
+  expect(revenueTest?.differencePValue).toBeCloseTo(0.35349546432760115, 12);
+  expect(revenueTest?.pValue).toBeCloseTo(0.19666218645461211, 12);
   expect(decide(small, rule).outcome).toBe('promote');
   const harm = compare([...traffic('A', 300, 40, 60), ...traffic('B', 300, 0, 30)], 'clarity');
   expect(harm.guardrails?.[0].pValue).toBeCloseTo(0.003034986181011646, 12);

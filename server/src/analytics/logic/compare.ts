@@ -34,7 +34,8 @@ function revenueMean(shoppers: Shopper[]) {
   return { mean, varianceOfMean: n > 1 ? squares / (n * (n - 1)) : null };
 }
 
-function guardrail(metric: GuardrailEvidence['metric'], diff: Difference, allowance: number): GuardrailEvidence {
+function guardrail(metric: GuardrailEvidence['metric'], diff: Difference, allowance: number,
+  differencePValue: number | null): GuardrailEvidence {
   const harm = metric === 'questionRate' ? diff.b - diff.a : diff.a - diff.b;
   const rounding = Number.EPSILON * Math.max(Math.abs(diff.a), Math.abs(diff.b));
   const excess = Math.abs(harm - allowance) <= rounding ? 0 : harm - allowance;
@@ -43,7 +44,7 @@ function guardrail(metric: GuardrailEvidence['metric'], diff: Difference, allowa
     if (diff.se > 0) pValue = normalUpperTail(excess / diff.se);
     else pValue = excess > 0 ? 0 : excess < 0 ? 1 : 0.5;
   }
-  return { metric, a: diff.a, b: diff.b, allowance, pValue };
+  return { metric, a: diff.a, b: diff.b, allowance, differencePValue, pValue };
 }
 
 export function compare(events: ShopEvent[], kind: TestKind, targets?: readonly string[]): Comparison {
@@ -60,8 +61,12 @@ export function compare(events: ShopEvent[], kind: TestKind, targets?: readonly 
   const revenueA = revenueMean(left), revenueB = revenueMean(right);
   const se = revenueA.varianceOfMean === null || revenueB.varianceOfMean === null
     ? null : Math.sqrt(revenueA.varianceOfMean + revenueB.varianceOfMean);
-  const revenue = guardrail('revenuePerSession', { a: revenueA.mean, b: revenueB.mean, se }, 0.02 * revenueA.mean);
-  const binary = clarity ? guardrail('cvr', conversion, 0.02) : guardrail('questionRate', questions, 0.02);
+  const gap = Math.abs(revenueB.mean - revenueA.mean);
+  const differencePValue = se === null ? null : se > 0 ? 2 * normalUpperTail(gap / se) : Number(gap === 0);
+  const revenue = guardrail('revenuePerSession', { a: revenueA.mean, b: revenueB.mean, se },
+    0.02 * revenueA.mean, differencePValue);
+  const binary = clarity ? guardrail('cvr', conversion, 0.02, conversion.pValue)
+    : guardrail('questionRate', questions, 0.02, questions.pValue);
 
   return { kind, metric, a: { arm: 'A', ...shopperTotals(left) }, b: { arm: 'B', ...shopperTotals(right) },
     lift: primary.relativeChange ?? 0, pValue: pValue ?? 1, primary, guardrails: [binary, revenue] };

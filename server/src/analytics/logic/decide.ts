@@ -22,6 +22,9 @@ export function decide(c: Comparison, rule: DecisionRule): Decision {
   const { a, b, pValue } = c.primary;
   const evidence = `${c.metric} moved from ${(100 * a).toFixed(2)}% to ${(100 * b).toFixed(2)}% (two-sided p = ${probability(pValue)}, per-look alpha = ${alpha}).`;
   if (pValue === null || pValue >= alpha || a === b) return { outcome: 'hold', reasons: [evidence] };
+  if (c.primary.method === 'exact_mcnemar' && Math.sign(b - a) !== Math.sign(c.b[c.metric] - c.a[c.metric])) {
+    return { outcome: 'hold', reasons: [evidence, 'The matched pairs and the full cohort disagree on the direction of change.'] };
+  }
   const improved = c.kind === 'clarity' ? b < a : b > a;
   return { outcome: improved ? 'promote' : 'demote', reasons: [evidence] };
 }

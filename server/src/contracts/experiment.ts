@@ -29,6 +29,7 @@ export interface PrimaryEvidence extends MetricEvidence {
 export interface GuardrailEvidence extends MetricEvidence {
   metric: 'cvr' | 'questionRate' | 'revenuePerSession';
   allowance: number;
+  differencePValue?: number | null; // two-sided difference from zero; pValue tests one-sided harm beyond the allowance
 }
 export interface Comparison {
   kind: TestKind; metric: 'cvr' | 'questionRate'; a: ArmMetrics; b: ArmMetrics; lift: number; pValue: number;
