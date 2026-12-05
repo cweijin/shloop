@@ -80,3 +80,30 @@ it('holds precisely at the constant revenue allowance and detects deterministic 
     expect(result.guardrails?.find(g => g.metric === 'revenuePerSession')?.pValue).toBe(p);
   }
 });
+
+it('uses all finished shoppers for conversion harm even when the primary test has ten matched pairs', () => {
+  const matched = [...traffic('A', 10, 10, 10, 10, true), ...traffic('B', 10, 0, 10, 30, true)];
+  const unmatched = [...traffic('A', 90, 0, 80, 10), ...traffic('B', 90, 0, 20, 30)]
+    .map(event => ({ ...event, sessionId: 'single_' + event.sessionId }));
+  const result = compare([...matched, ...unmatched], 'clarity');
+  expect(result.primary).toMatchObject({ method: 'exact_mcnemar', pairs: 10, a: 1, b: 0 });
+  expect(result.guardrails?.[0]).toMatchObject({ metric: 'cvr', a: 0.9, b: 0.3 });
+  // Ten twin clusters and 180 singletons give variance 28.6 / (100 * 99).
+  expect(result.guardrails![0].pValue! / 1.897727114616273e-27).toBeCloseTo(1, 10);
+  expect(result.guardrails?.[1]).toMatchObject({ a: 9, b: 9 });
+  expect(decide(result, rule)).toMatchObject({ outcome: 'demote', reasons: [expect.stringContaining('cvr')] });
+});
+
+it('uses within-pair revenue differences for twins and Welch uncertainty for independent shoppers', () => {
+  const events = [...traffic('A', 100, 20, 50, 100, true), ...traffic('B', 100, 0, 50, 90, true)];
+  const paired = compare(events, 'clarity');
+  const independent = compare(events.map(event => ({ ...event, pairId: undefined })), 'clarity');
+  const revenue = paired.guardrails?.[1];
+  expect(revenue).toMatchObject({ metric: 'revenuePerSession', a: 50, b: 45, allowance: 1 });
+  // Fifty differences of RM10 and fifty of RM0 give SE = 5 / sqrt(99).
+  expect(revenue!.pValue! / 8.608953819262711e-16).toBeCloseTo(1, 10);
+  expect(revenue!.differencePValue! / 2.525017662402763e-23).toBeCloseTo(1, 10);
+  expect(decide(paired, rule)).toMatchObject({ outcome: 'demote', reasons: [expect.stringContaining('revenuePerSession')] });
+  expect(independent.guardrails?.[1].pValue).toBeCloseTo(0.2770409284175833, 12);
+  expect(decide(independent, rule).outcome).toBe('promote');
+});
