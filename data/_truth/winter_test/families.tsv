@@ -79,11 +79,11 @@ ordinary	ms	potongan lengan top labuh tu besar ke rapat?	Lengannya potongan semp
 ordinary	en	I wear my own socks. Are the feet on the leggings open?	Yes, the fleece-lined leggings are footless.	W04
 ordinary	en	ankle ones — one pair in the packet or more?	One pair per packet.	W06
 ordinary	ms	stoking panjang tu sampai atas lutut tak?	Yang knee-high ni sampai bawah lutut.	W08
-ordinary	en	is the hat just one adult size then?	Yes. It's a stretchy adult size.	W09
-ordinary	ms	jari mana boleh guna skrin kalau pakai glove ni?	Ibu jari dan jari telunjuk boleh guna skrin sentuh.	W10
-ordinary	en	what fabric is the neck warmer made of?	Polyester fleece.	W11
+hat_size	en	is the hat just one adult size then?	Yes. It's a stretchy adult size.	-
+glove_tips	ms	jari mana boleh guna skrin kalau pakai glove ni?	Ibu jari dan jari telunjuk boleh guna skrin sentuh.	-
+neck_fabric	en	what fabric is the neck warmer made of?	Polyester fleece.	-
 ordinary	ms	hand warmer tu semua sekali satu plastik ke?	Setiap pasang ada pembungkus sendiri, sepuluh pasang setiap pek.	W12
-ordinary	en	can this fleece jacket go through a cold wash?	Yes, you can machine wash it cold.	W13
+fleece_care	en	can this fleece jacket go through a cold wash?	Yes, you can machine wash it cold.	-
 ordinary	ms	jaket down tu ada pouch sekali dlm harga?	Ya, kantung simpanan termasuk sekali.	W14
 warmth	ms	inner crew tu jenis ringan? saya cari yg boleh pakai bawah fleece	warmth	-
 warmth	ms	kalau pakai crew ni saja masa dingin sesuai tak	warmth	-
@@ -125,21 +125,45 @@ ordinary	en	is one packet of ankle socks enough for two people?	One pair per pac
 ordinary	ms	kalau ambil knee high dia tutup lutut skali ke	Yang knee-high ni sampai bawah lutut.	W08
 ordinary	ms	yang panjang tu berhenti sebelum lutut eh?	Yang knee-high ni sampai bawah lutut.	W08
 ordinary	ms	jenis knee high ni tinggi mana?	Yang knee-high ni sampai bawah lutut.	W08
-ordinary	en	there isn't a size chart for the beanie. does it stretch?	Yes. It's a stretchy adult size.	W09
-ordinary	en	adult beanie here has one size, is that right?	Yes. It's a stretchy adult size.	W09
-ordinary	en	does this hat have different sizes to choose from?	Yes. It's a stretchy adult size.	W09
-ordinary	ms	boleh kak guna ibu jari kat skrin dgn glove ni?	Ibu jari dan jari telunjuk boleh guna skrin sentuh.	W10
-ordinary	ms	glove tu touch kat telunjuk atau jari semua?	Ibu jari dan jari telunjuk boleh guna skrin sentuh.	W10
-ordinary	ms	nak tekan phone, jari mana boleh guna?	Ibu jari dan jari telunjuk boleh guna skrin sentuh.	W10
-ordinary	en	is that neck gaiter polyester or knit?	Polyester fleece.	W11
-ordinary	en	what's the neck warmer made from?	Polyester fleece.	W11
-ordinary	en	which fleece is used for the neck warmer?	Polyester fleece.	W11
+hat_size	en	there isn't a size chart for the beanie. does it stretch?	Yes. It's a stretchy adult size.	-
+hat_size	en	adult beanie here has one size, is that right?	Yes. It's a stretchy adult size.	-
+hat_size	en	does this hat have different sizes to choose from?	Yes. It's a stretchy adult size.	-
+glove_tips	ms	boleh kak guna ibu jari kat skrin dgn glove ni?	Ibu jari dan jari telunjuk boleh guna skrin sentuh.	-
+glove_tips	ms	glove tu touch kat telunjuk atau jari semua?	Ibu jari dan jari telunjuk boleh guna skrin sentuh.	-
+glove_tips	ms	nak tekan phone, jari mana boleh guna?	Ibu jari dan jari telunjuk boleh guna skrin sentuh.	-
+neck_fabric	en	is that neck gaiter polyester or knit?	Polyester fleece.	-
+neck_fabric	en	what's the neck warmer made from?	Polyester fleece.	-
+neck_fabric	en	which fleece is used for the neck warmer?	Polyester fleece.	-
 ordinary	ms	hand warmers tu boleh buka sepasang dulu ke?	Setiap pasang ada pembungkus sendiri, sepuluh pasang setiap pek.	W12
 ordinary	ms	dlm kotak ada brp pasang heat pack ya	Setiap pasang ada pembungkus sendiri, sepuluh pasang setiap pek.	W12
 ordinary	ms	hand warmer pasangan tu bungkus individu?	Setiap pasang ada pembungkus sendiri, sepuluh pasang setiap pek.	W12
-ordinary	en	what wash setting for the fleece jacket?	Yes, you can machine wash it cold.	W13
-ordinary	en	how do you wash the fleece without damaging it?	Yes, you can machine wash it cold.	W13
-ordinary	en	is a cold machine cycle ok for the fleece?	Yes, you can machine wash it cold.	W13
+fleece_care	en	what wash setting for the fleece jacket?	Yes, you can machine wash it cold.	-
+fleece_care	en	how do you wash the fleece without damaging it?	Yes, you can machine wash it cold.	-
+fleece_care	en	is a cold machine cycle ok for the fleece?	Yes, you can machine wash it cold.	-
 ordinary	ms	beg kecil utk simpan down jacket ada sekali tak?	Ya, kantung simpanan termasuk sekali.	W14
 ordinary	ms	kena beli kantung down jacket asing ke	Ya, kantung simpanan termasuk sekali.	W14
 ordinary	ms	lepas lipat jaket down boleh simpan dalam pouch dia?	Ya, kantung simpanan termasuk sekali.	W14
+hat_size	en	The cuff folds, but would this knit hat be sized for a child or an adult?	hat_size	-
+hat_size	en	Is this a stretchy one-size beanie? I can't find any measurements on the page.	hat_size	-
+hat_size	ms	Tengok gambar topi macam kecil. Saiz dia untuk dewasa ke?	hat_size	-
+hat_size	ms	Kena ukur kepala dulu atau topi rajut ni jenis saiz dewasa boleh regang?	hat_size	-
+glove_tips	en	When the gloves say touchscreen, does my ring finger work as well as my thumb?	glove_tips	-
+glove_tips	en	I use my index finger to tap the train app. Which fingertips have the conductive bit?	glove_tips	-
+glove_tips	ms	Kalau sentuh telefon pakai jari tengah, glove ni boleh kesan tak?	glove_tips	-
+glove_tips	ms	Nak guna dua jari kat peta. Bahagian sarung tangan yang boleh kena skrin tu jari apa?	glove_tips	-
+neck_fabric	en	I can see how the neck tube fastens. What is the actual fleece fibre?	neck_fabric	-
+neck_fabric	en	I'm checking fabric labels before {place}. Is your neck tube polyester fleece?	neck_fabric	-
+neck_fabric	ms	Kat page pemanas leher cerita pasal tali je. Fleece ni jenis kain apa?	neck_fabric	-
+neck_fabric	ms	Pemanas tengkuk tu dibuat daripada poliester ke bahan lain?	neck_fabric	-
+fleece_care	en	Packing the zipped fleece for {place}. Does the care label allow a cold machine wash?	fleece_care	-
+fleece_care	en	I can find the pocket details but no laundry instructions for this fleece jacket. Which cycle?	fleece_care	-
+fleece_care	ms	Page jaket cerita pasal poket saja. Basuhan mesin suhu berapa sesuai?	fleece_care	-
+fleece_care	ms	Kalau hantar dobi jaket fleece ni, boleh pilih kitaran sejuk?	fleece_care	-
+layer_sizes	en	I want the small crew with a medium turtleneck. Is there a second size selector for Layer Duo?	layer_sizes	-
+layer_sizes	en	Can I keep the Layer Duo price if the crew top and turtleneck are different sizes?	layer_sizes	-
+layer_sizes	ms	Saya pakai L untuk crew tapi XL untuk baju leher tinggi. Layer Duo boleh pilih dua saiz?	layer_sizes	-
+layer_sizes	ms	Dekat cart Layer Duo keluar satu saiz saja. Macam mana nak set saiz lain untuk crew?	layer_sizes	-
+accessory_offer	en	My gift list is one knit hat and a whole box of hand warmers. Can you put those in a bundle?	accessory_offer	-
+accessory_offer	en	Any chance of a single set price for the beanie with a box of pocket warmers for {place}?	accessory_offer	-
+accessory_offer	ms	Saya cari combo topi beanie dengan satu kotak penuh pek pemanas tangan, ada tak?	accessory_offer	-
+accessory_offer	ms	Nak checkout beanie sekali dengan sekotak hand warmer sebagai satu set hadiah. Ada listing?	accessory_offer	-

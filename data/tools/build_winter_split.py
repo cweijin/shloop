@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from build_winter_demo import PACK, ROOT, write_json, write_observations
+from build_winter_demo import PACK, ROOT, TOPICS, write_json, write_observations
 
 CASES = ("warmth", "contents", "colour", "offer", "delivery", "missing", "ordinary")
 # Expected visits on an ordinary weekday, and weights for the opening question.
@@ -21,7 +21,18 @@ DEMAND = {
     11: (106, (.135, .090, .095, .085, .075, .060, .460)),
 }
 SPLITS = {"winter_train": (9, 10), "winter_test": (11,)}
-TARGET_SKU = {"warmth": "W01", "contents": "B04", "colour": "B01", "offer": "W05"}
+# Sample overall topic demand first, then rotate through a shuffled, weighted pool
+# of listing issues. Small-volume products get enough independent buyer evidence.
+ISSUE_POOLS = {
+    "warmth": ("warmth",) * 4 + ("hat_size",) * 3 + ("glove_tips",) * 3 + ("neck_fabric",) * 2 + ("fleece_care",) * 2,
+    "colour": ("colour",) * 3 + ("layer_sizes",) * 2,
+    "offer": ("offer",) * 3 + ("accessory_offer",) * 2,
+}
+TARGET_SKU = {"warmth": "W01", "hat_size": "W09", "glove_tips": "W10", "neck_fabric": "W11",
+              "fleece_care": "W13", "contents": "B04", "colour": "B01", "layer_sizes": "B03",
+              "offer": "W05", "accessory_offer": "W12"}
+SPLIT_TOPICS = {**TOPICS, **{case: TOPICS[group] for group, cases in ISSUE_POOLS.items() for case in cases}}
+
 PLACES = ("Sapporo", "Seoul", "Busan", "Harbin", "Nagano", "Asahikawa", "Aomori",
           "Niseko", "Morioka", "Sendai", "Hakodate", "Otaru", "Helsinki", "Oslo",
           "Tromsø", "Stockholm", "Innsbruck", "Zurich", "Salzburg", "Quebec City",
@@ -43,6 +54,15 @@ REPLIES = {
                "Helai kedua boleh navy dengan harga sama. Helai pertama kekal charcoal. Beritahu sebelum kami bungkus."),
     "offer": ("We sell those separately. One long johns item and two pairs of crew socks come to RM{basket:.2f} at listed prices.",
               "Barang itu dijual berasingan. Satu long johns dan dua pasang stoking crew berjumlah RM{basket:.2f} ikut harga senarai."),
+    "hat_size": ("It comes in one adult stretch size.", "Beanie ini satu saiz dewasa dan boleh regang."),
+    "glove_tips": ("Only the thumb and index fingertips work on a touchscreen.",
+                  "Bahagian ibu jari dan jari telunjuk sahaja boleh digunakan pada skrin sentuh."),
+    "neck_fabric": ("The neck warmer is polyester fleece.", "Pemanas leher ini diperbuat daripada fleece poliester."),
+    "fleece_care": ("Machine wash the fleece jacket in cold water.", "Basuh jaket fleece dalam mesin dengan air sejuk."),
+    "layer_sizes": ("We can pack each Layer Duo top in its own size from S to XL at the listed set price.",
+                    "Untuk Layer Duo, setiap baju boleh pilih saiz S hingga XL dengan harga set yang sama."),
+    "accessory_offer": ("The beanie and the box of hand warmers are separate listings. Together they cost RM{basket:.2f}.",
+                        "Beanie dan sekotak pemanas tangan dijual asing. Jumlah harga senarai RM{basket:.2f}."),
     "delivery": ("For {area}, allow {days} working days after dispatch.",
                  "Untuk {area}, anggar {days} hari bekerja selepas dipos."),
     "missing": ("We don't list {missing} in the store catalog.", "{missing_ms} tiada dalam katalog kami."),
@@ -159,7 +179,8 @@ def make_thread(rng, case, forms, followups, product, by_sku, basket, used_openi
     budget = rng.choice([30, 40, 50, 60, 75, 80, 100, 120, 150, 180, 200])
     place = rng.choice(PLACES)
     add_context = rng.random() < .23
-    context_index = rng.randrange(len(CONTEXT[case][0]))
+    context = CONTEXT.get(case, CONTEXT["ordinary"])
+    context_index = rng.randrange(len(context[0]))
 
     def opening(family):
         item = by_sku.get(family["sku"], product)
@@ -173,7 +194,7 @@ def make_thread(rng, case, forms, followups, product, by_sku, basket, used_openi
         text = family["buyer"].format(**values)
         if add_context and "{place}" not in family["buyer"]:
             lang = {"en": 0, "ms": 1}[family["language"]]
-            text = CONTEXT[case][lang][context_index] + " " + text
+            text = context[lang][context_index] + " " + text
         return family, values, sku, text
 
     family, values, sku, text = min(map(opening, choices), key=lambda row: used_openings[row[3]])
@@ -197,10 +218,20 @@ def make_thread(rng, case, forms, followups, product, by_sku, basket, used_openi
     return turns, language
 
 
-def build(seed, output_root):
+def split_products():
     products = json.loads((PACK / "products.json").read_text())
+    layer_duo = next(product for product in products if product["facts"]["sku"] == "B03")
+    layer_duo["facts"]["sizing"] = (
+        "The seller can pack the crew top and turtleneck in separate sizes, S to XL, at the listed set price."
+    )
+    return products
+
+
+def build(seed, output_root):
+    products = split_products()
     by_sku = {p["facts"]["sku"]: p for p in products}
-    basket = by_sku["W05"]["price"] + 2 * by_sku["W07"]["price"]
+    baskets = {"offer": by_sku["W05"]["price"] + 2 * by_sku["W07"]["price"],
+               "accessory_offer": by_sku["W12"]["price"] + by_sku["W09"]["price"]}
     popular = {"W01": 3.1, "W02": 1.5, "W04": 2.0, "W07": 1.7, "B01": 2.2, "B04": 1.5}
     product_weights = [popular.get(p["facts"]["sku"], 1) for p in products]
     manifest = {"timezone": "Asia/Kuala_Lumpur", "seed": seed, "splits": {}}
@@ -209,6 +240,8 @@ def build(seed, output_root):
         demand = random.Random(f"{seed}-{pack}-demand")
         dialogue = random.Random(f"{seed}-{pack}-dialogue")
         traffic = random.Random(f"{seed}-{pack}-events")
+        selection = random.Random(f"{seed}-{pack}-issues")
+        remaining = defaultdict(list)
         buyers = defaultdict(list)
         used_openings = Counter()
         thread_count = 0
@@ -224,11 +257,18 @@ def build(seed, output_root):
                     weights = list(case_weights)
                     weights[CASES.index("offer")] *= campaign
                     case = demand.choices(CASES, weights=weights)[0]
+                    if case in ISSUE_POOLS:
+                        pool = remaining[case]
+                        if not pool:
+                            pool.extend(ISSUE_POOLS[case])
+                            selection.shuffle(pool)
+                        case = pool.pop()
                     if case in TARGET_SKU:
                         product = by_sku[TARGET_SKU[case]]
                     else:
                         product = dialogue.choices(products, weights=product_weights)[0]
-                    turns, lang = make_thread(dialogue, case, forms, followups, product, by_sku, basket, used_openings)
+                    turns, lang = make_thread(dialogue, case, forms, followups, product, by_sku,
+                                              baskets.get(case), used_openings)
                     thread_count += 1
                     if buyers[lang] and dialogue.random() < .15:
                         customer = dialogue.choice(buyers[lang])
@@ -238,8 +278,10 @@ def build(seed, output_root):
                     turns[0]["customer"] = customer
                     yield thread_count, turns, at
 
-        write_observations(traffic, feed(), products, output_root, pack, f"{pack}_", browse_weights=product_weights)
-        for filename in ("products.json", "policies.json", "store.json", "rules.json"):
+        write_observations(traffic, feed(), products, output_root, pack, f"{pack}_",
+                           browse_weights=product_weights, topics=SPLIT_TOPICS)
+        write_json(output_root / "packs" / pack / "products.json", products)
+        for filename in ("policies.json", "store.json", "rules.json"):
             shutil.copyfile(PACK / filename, output_root / "packs" / pack / filename)
 
         last_day = calendar.monthrange(2026, months[-1])[1]

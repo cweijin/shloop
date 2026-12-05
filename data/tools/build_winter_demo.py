@@ -87,7 +87,7 @@ def build(seed, output_root, pack_name="winter_demo"):
     write_observations(rng, feed, products, output_root, pack_name)
 
 
-def write_observations(rng, feed, products, output_root, pack_name, id_prefix="", *, browse_weights=None):
+def write_observations(rng, feed, products, output_root, pack_name, id_prefix="", *, browse_weights=None, topics=TOPICS):
     """Write messages, asks, transcripts and labels from the same simulated visits."""
     by_sku = {p["facts"]["sku"]: p for p in products}
     messages, events, enquiries, labels = [], [], [], []
@@ -137,7 +137,7 @@ def write_observations(rng, feed, products, output_root, pack_name, id_prefix=""
                 transcript.append(dict(role="seller", text=row["seller"], at=timestamp(now)))
                 pause = row.get("next_seconds")
                 now += timedelta(seconds=rng.randint(20, 120) if pause is None else pause)
-                labels.append(dict(messageId=mid, case=row["case"], topic=TOPICS[row["case"]],
+                labels.append(dict(messageId=mid, case=row["case"], topic=topics[row["case"]],
                                    productId=linked))
             enquiries.append(dict(id=enquiry, customerId=customer, sessionId=session,
                                   productId=product_id, turns=transcript))

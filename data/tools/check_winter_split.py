@@ -7,8 +7,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from build_winter_demo import PACK, ROOT, TOPICS
-from build_winter_split import CASES, SPLITS, TARGET_SKU, build, families, normalize
+from build_winter_demo import PACK, ROOT
+from build_winter_split import SPLITS, SPLIT_TOPICS, TARGET_SKU, build, families, normalize, split_products
 from check_winter_demo import check, chronological, index
 
 MYT = timezone(timedelta(hours=8))
@@ -27,7 +27,8 @@ def validate_pack(root, entry, months):
     directory = root / "packs" / pack
     base_files = {"products.json", "store.json", "rules.json", "policies.json"}
     check({p.name for p in directory.glob("*.json")} == base_files | {"messages.json"}, f"{pack} runtime files")
-    for name in base_files:
+    check(read(directory / "products.json") == split_products(), f"{pack} split catalog")
+    for name in base_files - {"products.json"}:
         check(read(directory / name) == read(PACK / name), f"{pack} differs from merchant catalog in {name}")
     products = index(read(directory / "products.json"), "id")
     messages = index(read(root / entry["messages"]), "id")
@@ -97,7 +98,7 @@ def validate_pack(root, entry, months):
             check(event["sessionId"] == sid and event["type"] == "ask", f"Ask join {mid}")
             check(all(msg[k] == event[k] == turn[k] for k in ("text", "at")), f"Ask content {mid}")
             turn_case = label["case"]
-            check(turn_case in {case, "ordinary"} and label["topic"] == TOPICS[turn_case], f"Label {mid}")
+            check(turn_case in {case, "ordinary"} and label["topic"] == SPLIT_TOPICS[turn_case], f"Label {mid}")
             check((pid is None) == (case == "missing"), f"Missing item {mid}")
             if case in TARGET_SKU:
                 check(products[pid]["facts"]["sku"] == TARGET_SKU[case], f"Target {mid}")
@@ -110,7 +111,7 @@ def validate_pack(root, entry, months):
     check(len(enquiries) == entry["conversations"] and len(customers) < len(enquiries), "Manifest and return visits")
     check(len(set(openings)) > len(openings) / 2, "Excessively repetitive buyer openings")
     for m in months:
-        check(set(cases[m]) == set(CASES), f"{pack} scenario coverage in month {m}")
+        check(set(cases[m]) == set(TARGET_SKU) | {"delivery", "ordinary", "missing"}, f"{pack} scenario coverage in month {m}")
         check({1, 2, 3} <= length_mix[m].keys(), f"{pack} conversation lengths in month {m}")
         monthly = month_stats[m]
         monthly["distinctBuyers"] = len(monthly_customers[m])
@@ -121,7 +122,12 @@ def validate_pack(root, entry, months):
         check(max(volume) > min(volume), f"{pack} daily demand variation in month {m}")
     by_sku = {p["facts"]["sku"]: p["id"] for p in products.values()}
     triggered = {pair for pair, buyers in trigger_buyers.items() if pair[1] != "none" and len(buyers) >= 5}
-    intended = {(by_sku[sku], TOPICS[case]) for case, sku in TARGET_SKU.items()}
+    intended = {(by_sku[sku], SPLIT_TOPICS[case]) for case, sku in TARGET_SKU.items()}
+    expected_counts = {"product_description_misleading": 5, "option_add": 2, "bundle_offer": 2, "product_name_misleading": 1}
+    actionable = {pair for pair in trigger_buyers if pair[1] != "none"}
+    check(Counter(topic for _, topic in actionable) == expected_counts, f"{pack} issue mix")
+    check(len({pid for pid, _ in actionable}) == 10, f"{pack} ten distinct listings")
+    check(actionable == intended, f"{pack} all actionable labels match the intended listings")
     check(intended == triggered, f"{pack} recurring product requests")
     keys = {"message": set(messages), "enquiry": set(enquiries), "customer": customers, "session": set(sessions),
             "event": set(events), "buyer text": {normalize(m["text"]) for m in messages.values()},
