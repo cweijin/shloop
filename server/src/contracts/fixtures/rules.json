@@ -10,9 +10,7 @@
     "waterproof",
     "-30°C"
   ],
-  "needsApproval": [
-    "add_bundle"
-  ],
+  "needsApproval": [],
   "decision": {
     "alpha": 0.05,
     "buyersPerArm": 100

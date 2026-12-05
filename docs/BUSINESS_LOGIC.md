@@ -27,7 +27,7 @@ The model can draft wording. Product claims must be supported by catalog facts o
 | --- | --- |
 | Hard seller rules | Block any change that violates a rule. Examples include changing a protected price, exceeding a discount limit, breaking a naming rule or bundling an excluded item. |
 | Plain-language house rules | The seller can set or edit instructions such as “never promise a delivery date.” This check can block an otherwise eligible draft. It cannot override a hard rule. |
-| Seller approval | Minor wording fixes that pass both checks can enter a test directly. New bundles, changes to bundle contents or choices, and policy changes wait for seller approval before testing. |
+| Automatic testing | Every supported proposal that passes both checks enters an A/B test automatically. This includes creating a new bundle SKU, changing bundle choices and clarifying page or policy text. For a new SKU, the loop verifies the component products, calculates the price from the catalog and checks the seller’s price floor and discount cap. |
 
 If buyers repeatedly ask for a swap the seller forbids, the proposed option is blocked. Shloop can instead propose wording that explains the existing restriction. That wording goes through the same checks and a test of its own.
 
@@ -55,7 +55,7 @@ Record the evidence, proposal, rule checks, experiment result and decision. If t
 
 ## How the seller follows a decision
 
-The **Business overview** shows visits, sales and questions. From **Buyer questions**, the seller can inspect the conversations behind a recurring doubt. **AI suggestions** explains the proposed edit and shows which changes await approval. **A/B tests** shows outcomes for each group and the verdict. **Products** shows saved page versions and lets the seller roll back. **Shop events** shows shopper activity as it happens.
+The **Business overview** shows visits, sales and questions. From **Buyer questions**, the seller can inspect the conversations behind a recurring doubt. **AI suggestions** shows the proposed edit, its validation result and its experiment status. **A/B tests** shows outcomes for each group and the verdict. **Products** shows saved page versions and lets the seller roll back. **Shop events** shows shopper activity as it happens.
 
 ## What the demo establishes
 

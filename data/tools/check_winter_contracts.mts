@@ -9,6 +9,11 @@ process.env.SHLOOP_PACK = 'winter_demo';
 const pack = new PackService().load();
 const data = resolve(import.meta.dirname, '..');
 const contractsDir = resolve(data, '../server/src/contracts');
+// Exercise each shipped rule source, including the loader's fixture fallback.
+for (const name of ['winter', 'winter_demo', 'missing_pack_for_fixture_check']) {
+  process.env.SHLOOP_PACK = name;
+  assert.deepEqual(new PackService().load().rules.needsApproval, [], name + ' must allow automatic testing');
+}
 const source = [
   "import type { Store, Product, Policy, Rules } from './domain.js';",
   "import type { Message, Topic } from './enquiry.js';",

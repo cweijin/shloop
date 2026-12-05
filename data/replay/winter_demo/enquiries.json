@@ -318,7 +318,7 @@
       },
       {
         "role": "seller",
-        "text": "That combination is sold at the two listed prices. A new set price needs approval.",
+        "text": "There is no set price on the page today. The beanie is RM29 and the neck warmer is RM25.",
         "at": "2026-11-22T03:13:54Z"
       }
     ]
@@ -878,7 +878,7 @@
       },
       {
         "role": "seller",
-        "text": "That combination uses the listed prices. A new bundle price needs approval.",
+        "text": "Right now those three pieces come to RM79 at the listed prices.",
         "at": "2026-11-29T01:24:01Z"
       }
     ]

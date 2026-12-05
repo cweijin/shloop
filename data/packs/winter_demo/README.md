@@ -8,7 +8,7 @@ Kabus Travel Wear is a synthetic winter-wear shop in Puchong, Malaysia. This pac
 | --- | --- | --- | ---: | --- |
 | W01 Thermal Crew Top, RM39 | The page mentions seams and packing. Buyers ask whether the top works alone in the cold. | `thermal_top.facts.warmth` identifies a Light base layer and describes when to add a mid layer and jacket. | 11 | `message_057_01` |
 | B04 Head-to-Toe Winter Set, RM199 | The name suggests a whole outfit. Buyers ask if the bag includes a jacket. | The six components and `head_to_toe.facts.contents` identify what's included and say the jacket is sold separately. | 11 | `message_020_01` |
-| B01 Thermal Duo, RM89 | The page shows two charcoal turtlenecks and a size selector. Buyers want one top in navy. | The `bundle_colours` policy permits navy for the second top at the same price. A new choice requires merchant approval. | 12 | `message_026_01` |
+| B01 Thermal Duo, RM89 | The page shows two charcoal turtlenecks and a size selector. Buyers want one top in navy. | The `bundle_colours` policy permits navy for the second top at the same price. The loop can test that selector automatically once it passes the seller-rule checks. | 12 | `message_026_01` |
 
 Replay messages in timestamp order. The trigger counts distinct customers per product and topic. The five pickup messages in `enquiry_021` come from one customer and contribute one vote.
 
@@ -21,7 +21,7 @@ The runtime loader reads the five JSON files in this directory together. Other f
 | [store.json](store.json) | 1 shop | `id`, `name`, `city`, `currency`. Products and policies belong to this shop through the pack. |
 | [products.json](products.json) | 14 individual products and 4 priced bundles | `id` is the join key. `facts.sku` carries W01–W14 or B01–B04. `name`, `category`, `description`, numeric RM `price`, and merchant `facts` describe the item. Each `options[]` group has `id`, `label`, `required` and `values[]` with `id`, `label` and RM `surcharge`. Each `faq[]` entry has `id`, `q`, `a`. Each `bundle.items[]` entry has a component `productId` and integer `quantity`. |
 | [policies.json](policies.json) | 5 policies | `id`, `title`, `text` cover pickup, delivery windows, same-day delivery, bundle colours and set pricing. |
-| [rules.json](rules.json) | 1 store ruleset | `priceFloor` maps product IDs to RM. `maxBundleDiscountPct`, `bannedClaims`, `needsApproval` and `merchantNotes` constrain proposals. `decision` contains `alpha` and `buyersPerArm`. |
+| [rules.json](rules.json) | 1 store ruleset | `priceFloor` maps product IDs to RM. `maxBundleDiscountPct`, `bannedClaims` and `merchantNotes` constrain proposals. `needsApproval` is an empty array. `decision` contains `alpha` and `buyersPerArm`. |
 | [messages.json](messages.json) | 77 buyer turns from 60 customers | `id`, `enquiryId`, `customerId`, nullable `productId`, `text`, UTC timestamp `at`. Messages arrive in chronological order and carry no expected labels. |
 | [enquiries.json](../../replay/winter_demo/enquiries.json) | 60 full conversations, 154 buyer and seller turns | `id`, `customerId`, `sessionId`, nullable `productId`, `turns[]`. Each turn has `role`, `text`, `at`. Buyer turns also have `messageId` and `eventId` for exact joins. |
 | [events.jsonl](../../replay/winter_demo/events.jsonl) | 1,468 shopper actions in 480 sessions | One JSON record per line. `id`, `sessionId`, `type`, nullable `productId`, RM `value`, `at`, `experimentId`, `arm`. Asks have `text` and departures have `reason`. The experiment fields are null throughout the historical baseline. |
@@ -48,7 +48,7 @@ The denominators are **77 buyer messages** and **60 distinct customers**. One cu
 ## Baseline and assumptions
 
 - The historical storefront stays fixed from 16 to 29 November 2026. Prices are in MYR. Treat the supplied merchant policies and catalog facts as authoritative. A shopper can still misunderstand a policy or miss a fact.
-- Listed items have unlimited inventory. A purchase is a single-unit `buy` event at its catalog price. The dataset excludes orders and refunds. Rule settings cap bundle discounts at 20% and require approval for new bundles and option groups.
+- Listed items have unlimited inventory. A purchase is a single-unit `buy` event at its catalog price. The dataset excludes orders and refunds. Rule settings cap bundle discounts at 20%. Every valid proposal proceeds directly to an A/B test, including a new bundle SKU, a new option or a page edit. A rule violation blocks the proposal.
 - All 60 authored conversations are included. The other 420 sessions have no enquiry. Quiet sessions select among the 18 catalog entries. The generator samples clicks, carts and purchases for historical traffic independently of any proposed edit.
 - Of 480 sessions, **60 asked (12.5%)** and **56 bought (11.7%)**, for **RM4,152**. The 1,468 events comprise 480 views, 315 clicks, 77 asks, 116 cart additions, 56 buys and 424 departures. Each session ends once. These are deliberately seeded demo rates.
 - The pack is compatible with the app loader. The scaffold uses a fixture-backed store provider until the store owner enables the pack-backed provider. No agent or experiment decision is precomputed in the runtime data.

@@ -25,10 +25,7 @@
     "guaranteed warmth",
     "-30°C"
   ],
-  "needsApproval": [
-    "add_bundle",
-    "add_option_group"
-  ],
+  "needsApproval": [],
   "decision": {
     "alpha": 0.05,
     "buyersPerArm": 100
