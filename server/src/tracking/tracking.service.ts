@@ -12,22 +12,33 @@ export class TrackingService implements ShopEventStore {
   private readonly file = resolve(process.env.SHLOOP_STATE_DIR ?? resolve(import.meta.dirname, '../../../state'), 'shop-events.jsonl');
   private readonly events: ShopEvent[] = existsSync(this.file)
     ? readFileSync(this.file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)) : [];
+  private readonly finished = new Set(this.events.filter(e => e.type === 'buy' || e.type === 'leave').map(e => e.sessionId));
 
   constructor(@Inject(EventBusService) private readonly bus: EventBusService) {}
 
-  append(inputs: ShopEventInput[]) {
+  append(inputs: ShopEventInput[], oncePerSession = false) {
     const accepted: ShopEvent[] = [];
+    const finishedInBatch = new Set<string>();
+    let skipped = 0;
     const rejected: { index: number; error: string }[] = [];
     inputs.forEach((input, index) => {
       const parsed = parseEvent(input);
       if ('error' in parsed) rejected.push({ index, error: parsed.error });
-      else accepted.push({ ...parsed.ok, id: 'event_' + randomUUID().replaceAll('-', '_'),
-        at: parsed.ok.at ?? new Date().toISOString() });
+      else {
+        const event = parsed.ok;
+        if (oncePerSession && (this.finished.has(event.sessionId) || finishedInBatch.has(event.sessionId))) {
+          skipped++;
+          return;
+        }
+        if (event.type === 'buy' || event.type === 'leave') finishedInBatch.add(event.sessionId);
+        accepted.push({ ...event, id: 'event_' + randomUUID().replaceAll('-', '_'), at: event.at ?? new Date().toISOString() });
+      }
     });
     if (accepted.length) {
       mkdirSync(dirname(this.file), { recursive: true });
       appendFileSync(this.file, accepted.map(event => JSON.stringify(event) + '\n').join(''));
       this.events.push(...accepted);
+      for (const session of finishedInBatch) this.finished.add(session);
       for (const event of accepted) {
         if (event.type !== 'ask') continue;
         const message = askToMessage(event);
@@ -36,7 +47,7 @@ export class TrackingService implements ShopEventStore {
       const ids = accepted.map(event => event.experimentId).filter(id => id !== null);
       this.bus.emit(EVENTS.eventsAppended, { count: accepted.length, experimentIds: [...new Set(ids)] });
     }
-    return { accepted, rejected };
+    return { accepted, rejected, ...(oncePerSession ? { skipped } : {}) };
   }
 
   list(filter: { experimentId?: string; type?: ShopEventType; limit?: number } = {}) {

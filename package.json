@@ -17,6 +17,10 @@
     "test": "npm run test -w server && npm run test -w web",
     "verify": "npm run typecheck && npm run test",
     "simulate": "npm run simulate -w server --",
-    "ideas": "node .agents/ideas/ideas.mjs"
+    "ideas": "node .agents/ideas/ideas.mjs",
+    "ab:name": "npm run ab:name -w server --",
+    "ab:description": "npm run ab:description -w server --",
+    "ab:bundle": "npm run ab:bundle -w server --",
+    "ab:swap": "npm run ab:swap -w server --"
   }
 }
