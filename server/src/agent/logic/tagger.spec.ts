@@ -1,9 +1,85 @@
-import { describe, it } from 'vitest';
-import { tagByKeywords } from './tagger.js';
+import { expect, it, vi } from 'vitest';
+import { PackService } from '../../common/pack.service.js';
+import type { Message, Topic } from '../../contracts/index.js';
+import { tagByKeywords, tagMessage, type AgentModel } from './tagger.js';
 
-describe(tagByKeywords.name, () => {
-  it.todo('tags a warmth enquiry as product_description_misleading');
-  it.todo('tags a request to swap bundle colours as bundle_swap');
-  it.todo('tags small talk as none');
-  it.todo('finds a named product when productId is null');
+function loadPack(name: string) {
+  vi.stubEnv('SHLOOP_PACK', name);
+  try { return new PackService().load(); }
+  finally { vi.unstubAllEnvs(); }
+}
+const pack = loadPack('winter');
+const demo = loadPack('winter_demo');
+const input = (text: string): Message => ({ ...pack.messages[0], text, productId: null });
+
+it('tags the winter messages including the ordinary thank-you and delivery question', () => {
+  const expected: Topic[] = ['product_description_misleading', 'product_description_misleading',
+    'product_description_misleading', 'bundle_swap', 'product_description_misleading', 'policy_misleading',
+    'product_description_misleading', 'product_description_misleading', 'none', 'product_description_misleading'];
+  expect(pack.messages.map(m => tagByKeywords(m, pack.products)[0].topic)).toEqual(expected);
+  expect(tagByKeywords(input('Is Thermal Crew Top the name for the whole set?'), pack.products)[0]).toMatchObject({
+    productId: 'thermal_top', topic: 'product_name_misleading' });
+  expect(tagByKeywords(input('Can I get the Thermal Crew Top and socks together?'), pack.products)[0].topic).toBe('bundle_offer');
+});
+
+it('uses the shared JSON client with conversation and catalog context and owns the returned message identity', async () => {
+  const m = input('Is it warm?');
+  const json = vi.fn().mockResolvedValue({ messageId: 'wrong', customerId: 'wrong', topic: 'product_description_misleading', productId: 'thermal_top', confidence: 0.95 });
+  const prior = input('I was looking at the Thermal Crew Top.');
+  expect(await tagMessage(m, [prior], pack.products, { enabled: true, json })).toEqual([{
+    messageId: m.id, customerId: m.customerId, topic: 'product_description_misleading', productId: 'thermal_top', confidence: 0.95, by: 'llm' }]);
+  const [system, payload] = json.mock.calls[0];
+  expect(system).toContain('bundle_offer');
+  expect(JSON.parse(payload)).toMatchObject({ latest: { text: m.text }, earlier: [{ text: prior.text }],
+    catalog: expect.arrayContaining([expect.objectContaining({ id: 'thermal_top', name: 'Thermal Crew Top' })]) });
+});
+
+it('falls back on an outage or an invalid topic, product, confidence, or product override', async () => {
+  const m = { ...input('Is it warm?'), productId: 'thermal_top' };
+  const valid = { topic: 'bundle_swap', productId: 'thermal_top', confidence: 0.9 };
+  for (const answer of [null, {}, { ...valid, topic: 'other' }, { ...valid, productId: 'non_catalog' },
+    { ...valid, productId: 'thermal_duo' }, { ...valid, confidence: 2 }, { ...valid, confidence: '0.9' }]) {
+    const model = { enabled: true, json: vi.fn().mockResolvedValue(answer) };
+    expect((await tagMessage(m, [], pack.products, model))[0]).toMatchObject({
+      productId: 'thermal_top', topic: 'product_description_misleading', by: 'keywords_after_error' });
+  }
+  const unavailable = { enabled: true, json: vi.fn().mockRejectedValue(new Error('unavailable')) };
+  expect((await tagMessage(input('Is it warm?'), [m], pack.products, unavailable))[0]).toMatchObject({
+    productId: 'thermal_top', by: 'keywords_after_error' });
+});
+
+it('resolves a drying question using the most recent product named in the conversation', async () => {
+  const offline: AgentModel = { enabled: false, json: vi.fn() };
+  const earlier = [input('I was looking at Thermal Ankle Socks.'), input('Now I am considering the Thermal Crew Top.')];
+  const tags = await tagMessage(input('Can I tumble-dry it?'), earlier, pack.products, offline);
+  expect(tags[0]).toMatchObject({ topic: 'product_description_misleading', productId: 'thermal_top', by: 'keywords' });
+  expect(tagByKeywords(input('Will this keep me dry in the rain?'), pack.products)[0].topic).toBe('none');
+  expect(offline.json).not.toHaveBeenCalled();
+});
+
+it('keeps acknowledgements and missing merchandise out of actionable groups', () => {
+  for (const text of ['Thanks! The fleece is lovely.', 'I like the colour of my Thermal Duo.',
+    'Do you sell snow boots in kids sizes?']) {
+    expect(tagByKeywords(input(text), demo.products)[0].topic).toBe('none');
+  }
+});
+
+it('finds all four recurring winter demo requests at the fifth distinct buyer', () => {
+  const groups = new Map<string, { buyers: Set<string>; fifth?: string }>();
+  for (const message of demo.messages) {
+    const [tag] = tagByKeywords(message, demo.products);
+    if (tag.topic === 'none') continue;
+    const key = tag.productId + '/' + tag.topic;
+    const group = groups.get(key) ?? { buyers: new Set<string>() };
+    group.buyers.add(tag.customerId);
+    if (!group.fifth && group.buyers.size === 5) group.fifth = message.id;
+    groups.set(key, group);
+  }
+  const fired = Object.fromEntries([...groups].filter(([, g]) => g.fifth).map(([key, g]) => [key, [g.buyers.size, g.fifth]]));
+  expect(fired).toEqual({
+    'thermal_top/product_description_misleading': [11, 'message_057_01'],
+    'head_to_toe/product_name_misleading': [11, 'message_020_01'],
+    'thermal_duo/bundle_swap': [13, 'message_026_01'],
+    'thermal_long_johns/bundle_offer': [7, 'message_066_01'],
+  });
 });
