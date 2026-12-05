@@ -207,7 +207,7 @@ export function Enquiries() {
   return (
     <>
       <div className="question-heading">
-        <Heading title="Buyer questions">Browse questions by category.</Heading>
+        <Heading title="Buyer questions" accented>Browse questions by category.</Heading>
         <Link className="primary" href="/enquiries/all">
           View all questions →
         </Link>

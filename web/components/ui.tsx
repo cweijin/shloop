@@ -4,10 +4,18 @@ import { refreshData } from '@/lib/use-resource';
 import { experimentStatus } from '@/lib/experiment-status';
 import type { Experiment, Verdict } from '@/lib/types';
 
-export function Heading({ title, children }: { title: string; children?: ReactNode }) {
+export function Heading({
+  title,
+  children,
+  accented = false,
+}: {
+  title: string;
+  children?: ReactNode;
+  accented?: boolean;
+}) {
   return (
     <header className="page-heading">
-      <h1>{title}</h1>
+      <h1 className={accented ? 'accented-title' : undefined}>{title}</h1>
       {children && <p>{children}</p>}
     </header>
   );

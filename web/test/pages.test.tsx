@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Overview from '../components/overview';
+import { RevenueChart } from '../components/revenue-chart';
 import { Products, Versions } from '../components/products';
 import { ExperimentDetail } from '../components/experiments';
 import { Enquiries, EnquiryDetail } from '../components/enquiries';
@@ -49,6 +50,20 @@ describe('merchant dashboard with demo data', () => {
     expect((await screen.findAllByText(expected, { exact: false })).length).toBeGreaterThan(0);
     expect(fetch).not.toHaveBeenCalled();
   });
+  it('marks each daily revenue change and reads it out during keyboard navigation', () => {
+    const values = [100.1, 100.2, 75.2, 75.2];
+    render(<RevenueChart series={values.map((value, i) => ({ date: '2026-12-0' + (i + 1), value }))} />);
+    const chart = screen.getByRole('img', { name: /Daily revenue/ });
+    const strokes = Array.from(chart.querySelectorAll('path[stroke]'), (p) => p.getAttribute('stroke'));
+    expect(strokes).toEqual(['#21754a', '#b13f41', '#657280']);
+    fireEvent.focus(chart);
+    expect(screen.getByText('1 Dec · RM100.10')).toBeDefined();
+    for (const label of ['Up RM0.10', 'Down RM25.00', 'No change']) {
+      fireEvent.keyDown(chart, { key: 'ArrowRight' });
+      expect(screen.getByText(label, { exact: false })).toBeDefined();
+    }
+  });
+
   it('links the category index to every individual question and filters by question text', async () => {
     const { unmount } = render(<Enquiries />);
     await screen.findByText('Ski pants');

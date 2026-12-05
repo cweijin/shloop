@@ -51,7 +51,7 @@ export default function Suggestions() {
     );
   return (
     <>
-      <Heading title="AI suggestions">Store changes suggested from buyer questions.</Heading>
+      <Heading title="AI suggestions" accented>Store changes suggested from buyer questions.</Heading>
       <Notice errors={[all.error, store.error, evidence.error, tests.error]} />
       {!all.data && !all.error && <Loading />}
       {all.data?.length === 0 && <Empty>No suggestions yet.</Empty>}

@@ -68,7 +68,7 @@ export default function OverviewPage() {
     : [];
   return (
     <>
-      <Heading title="Business overview" />
+      <Heading title="Business overview" accented />
       <Notice errors={[error, suggestions.error, catalog.error, experiments.error]} />
       {!o && !error && <Loading />}
       {o && (
