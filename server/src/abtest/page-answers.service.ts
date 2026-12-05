@@ -1,7 +1,7 @@
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { LlmService } from '../common/llm.service.js';
 import type { Experiment } from '../contracts/index.js';
-import { keywordQuote, question, type NeedId } from './logic/simulation/needs.js';
+import { keywordAnswer, keywordQuote, question, type NeedId } from './logic/simulation/needs.js';
 
 type Mode = 'off' | 'auto' | 'required';
 type Model = Pick<LlmService, 'enabled' | 'agentRoutes' | 'json'> & { readonly mode?: Mode };
@@ -73,6 +73,7 @@ export class PageAnswersService {
     if (mode === 'required' || (mode !== 'off' && this.llm.agentRoutes)) {
       const validate = (r: Evidence) => typeof r?.answered === 'boolean' && (r.answered
         ? typeof r.quote === 'string' && !!r.quote.trim() && (name.includes(r.quote) || description.includes(r.quote))
+          && (typeof need === 'string' || (keywordAnswer(name, description, need) && keywordAnswer(r.quote, '', need)))
         : r.quote === null);
       try {
         if (!this.llm.agentRoutes) throw Object.assign(new Error('Astra unavailable'), { errorClass: 'unavailable' });

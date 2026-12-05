@@ -37,6 +37,9 @@ it('requires visible evidence consistent with the component list for both inclus
     expect(answersContents('Winter Set — 3 × Gloves + 1 × Hat (L)', '', need(queried.name))).toBe(false);
     expect(answersContents(complete + ' + 1 × Fleece Jacket', '', need(queried.name))).toBe(false);
   }
+  expect(answersContents('1 × Hat (L)', '', need(hat.name))).toBe(true);
+  expect(answersContents('1 × Hat (L)', '', need(jacket.name))).toBe(false);
+  expect(answersContents('1 × Gloves', '', need(gloves.name))).toBe(false);
   expect(answersContents('Winter Set includes Hat (L)', '', need(hat.name))).toBe(true);
   expect(answersContents(complete, 'Hat (L) sold separately.', need(hat.name))).toBe(false);
   expect(answersContents(set.name, 'Fleece Jacket sold separately.', need(jacket.name))).toBe(true);

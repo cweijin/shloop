@@ -44,17 +44,19 @@ export function drawContentsNeed(set: Product, products: Product[], ticket: numb
 const normalize = (text: string) => text.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// A quantity list names all contents, and therefore also answers questions about absent items.
-function matchesManifest(clause: string, contents: Component[]): boolean {
+// A listed component proves inclusion. Only a complete, accurate list also proves absence.
+function manifestEvidence(clause: string, need: ContentsNeed): 'answers' | 'incomplete' | 'invalid' {
   const list = clause.replace(/^(?:(?:this (?:set|bundle) )?(?:includes|contains)|contents)[: ]+/, '');
   const lines = list.split(/\s*\+\s*/);
-  const expected = new Map(contents.map(c => [normalize(c.name), c.quantity]));
+  const expected = new Map(need.contents.map(c => [normalize(c.name), c.quantity]));
+  let mentionsItem = false;
   for (const line of lines) {
     const part = /^(?:(\d+)\s*[×x]\s+)?(.+)$/i.exec(line);
-    if (!part || !expected.has(part[2]) || (part[1] && expected.get(part[2]) !== Number(part[1]))) return false;
+    if (!part || !expected.has(part[2]) || (part[1] && expected.get(part[2]) !== Number(part[1]))) return 'invalid';
+    mentionsItem ||= part[2] === normalize(need.item);
     expected.delete(part[2]);
   }
-  return !expected.size;
+  return !expected.size || mentionsItem ? 'answers' : 'incomplete';
 }
 
 export function answersContents(name: string, description: string, need: ContentsNeed): boolean {
@@ -71,8 +73,9 @@ export function answersContents(name: string, description: string, need: Content
     const clause = part.trim();
     if (clause.includes('?')) continue;
     if (clause.includes(' + ') || /\b\d+\s*[×x]\s+/i.test(clause)) {
-      if (!matchesManifest(clause, need.contents)) return false;
-      answered = true;
+      const evidence = manifestEvidence(clause, need);
+      if (evidence === 'invalid') return false;
+      answered ||= evidence === 'answers';
     }
     const no = negative.test(clause);
     const yes = positive.test(clause.replace(/never (?:includes|contains)/g, 'excludes'));

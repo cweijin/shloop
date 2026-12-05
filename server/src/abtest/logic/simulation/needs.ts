@@ -60,6 +60,11 @@ export function keywordAnswer(name: string, description: string, need: NeedId): 
   return needs[need].answer.test(name + '\n' + description);
 }
 export function keywordQuote(name: string, description: string, need: NeedId): string | null {
-  const pattern = needs[need].answer;
-  return name.match(pattern)?.[0] ?? description.match(pattern)?.[0] ?? null;
+  if (typeof need === 'string') {
+    const pattern = needs[need].answer;
+    return name.match(pattern)?.[0] ?? description.match(pattern)?.[0] ?? null;
+  }
+  // A catalog-dependent inquiry may require a whole list, and conflicting fields invalidate the evidence.
+  if (!keywordAnswer(name, description, need)) return null;
+  return [name, description].find(field => field.trim() && keywordAnswer(field, '', need)) ?? null;
 }

@@ -1,7 +1,7 @@
 import type { Product, StoreView } from '../../src/contracts/index.js';
 import { visit } from '../../src/abtest/logic/shopper.js';
 import { drawShopper, findProduct, shopperRandom, type Shopper } from '../../src/abtest/logic/simulation/demand.js';
-import { answersContents, contentsNeed, contentsOf } from '../../src/abtest/logic/simulation/set-contents.js';
+import { contentsNeed, contentsOf } from '../../src/abtest/logic/simulation/set-contents.js';
 import type { Mix } from '../../src/abtest/logic/simulation/profile.js';
 
 import { ShopClient, type Arrival, type Assignment } from './shop-client.js';
@@ -56,8 +56,7 @@ async function simulateBatch(client: ShopClient, live: StoreView, batch: Visitor
       answers.set(key, answer);
       answered = (await answer).answered;
     }
-    const supported = answered && (typeof shopper.need !== 'object' || answersContents(product.name, product.description, shopper.need));
-    return visit(arrival.buyerId, shopper, product, view.products, supported).map(event => ({
+    return visit(arrival.buyerId, shopper, product, view.products, answered).map(event => ({
       ...event, experimentId, arm, ...(arrival.pairId && { pairId: arrival.pairId }),
     }));
   }));
