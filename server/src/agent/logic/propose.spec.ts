@@ -8,8 +8,10 @@ import demoMessages from '../../../../data/packs/winter_demo/messages.json' with
 import demoPolicies from '../../../../data/packs/winter_demo/policies.json' with { type: 'json' };
 import demoRules from '../../../../data/packs/winter_demo/rules.json' with { type: 'json' };
 import { fixtures } from '../../contracts/fixture-data.js';
+import { diagnoseFromTemplate } from './diagnose.js';
 import { requestedSecondTopColours } from './swap-intent.js';
 import { groundedCandidates, proposeFromTemplate } from './propose.js';
+import { validateProposal } from './validate.js';
 
 const store: StoreView = { ...fixtures.view, products: products.map(p => ({ ...p,
   facts: Object.fromEntries(Object.entries(p.facts).filter((entry): entry is [string, string] => typeof entry[1] === 'string')),
@@ -41,6 +43,53 @@ describe(proposeFromTemplate.name, () => {
     const args = issue('product_description_misleading', 'thermal_top', 'Can I tumble-dry this top?');
     expect(proposeFromTemplate(...args, 1, rules).patches[0]).toMatchObject({
       type: 'update_content', payload: { value: expect.stringContaining(store.products[0].facts.care) } });
+  });
+  it('combines missing buyer-requested facts by distinct-customer count, then offers single facts before FAQs', () => {
+    const page = store.products[0];
+    const messages = ['Which fibres?', 'Is this warm?', 'Can I wash it?', 'What material?', 'How warm is it?',
+      'How warm is it outdoors?', 'How do I wash it?', 'What size?'].map((text, i) => ({
+      ...fixtures.messages[0], id: 'b' + i, customerId: i === 6 ? 'buyer2' : 'buyer' + i, text }));
+    const trigger = { ...fixtures.proposal.proposal.trigger, messageIds: messages.slice(0, 5).map(m => m.id) };
+    const diagnosis = diagnoseFromTemplate(trigger, messages, page, [], messages.slice(5));
+    const candidates = groundedCandidates(diagnosis, trigger, store, rules);
+    const edits = candidates.flat().filter(p => p.type === 'update_content').map(p => p.payload.value);
+    const facts = [page.facts.warmth, page.facts.material, page.facts.care];
+    expect(edits).toEqual([[page.description, ...facts].join(' '), ...facts.map(f => page.description + ' ' + f)]);
+    expect(candidates.flat().map(p => p.type)).toEqual([...edits.map(() => 'update_content'), ...facts.map(() => 'add_faq')]);
+    const first = proposeFromTemplate(diagnosis, trigger, store, 1, rules);
+    expect(validateProposal(first, store, rules).status).toBe('pass');
+    const invented = structuredClone(first);
+    if (invented.patches[0].type !== 'update_content') throw new Error('Expected a combined description');
+    invented.patches[0].payload.value += ' Size up for a looser fit.';
+    expect(validateProposal(invented, store, rules).status).toBe('fail');
+    const retry = proposeFromTemplate(diagnosis, trigger, store, 2, rules, [first.patches]);
+    expect(retry.patches).toEqual(candidates[1]);
+  });
+  it('skips facts present in another page field and never invents sizing advice from selectable options', () => {
+    const [diagnosis, trigger] = issue('product_description_misleading', 'thermal_top',
+      'Which fibres, how warm, how do I wash this and what size should I buy?');
+    const first = store.products[0];
+    const page = { ...first, name: first.name + ' — ' + first.facts.material.toUpperCase(),
+      faq: [{ id: 'existing', q: 'Does it need another layer?', a: first.facts.warmth.toLowerCase() }] };
+    const view = { ...store, products: [page] };
+    const edits = groundedCandidates(diagnosis, trigger, view, rules).flat();
+    expect(edits).toHaveLength(2);
+    expect(edits[0]).toMatchObject({ type: 'update_content', payload: { value: first.description + ' ' + first.facts.care } });
+    expect(edits[1]).toMatchObject({ type: 'add_faq', payload: { a: first.facts.care } });
+    page.description += ' ' + first.facts.care;
+    expect(groundedCandidates(diagnosis, trigger, view, rules)).toEqual([]);
+  });
+  it('excludes test-only facts from eligible and validated changes', () => {
+    const page = store.products[0];
+    const buyer = { ...fixtures.messages[0], text: 'How warm is this?' };
+    const test = { ...buyer, id: 'test', text: 'Which fibres are in this?', experimentId: 'test_trial', arm: 'B' as const };
+    const trigger = { ...fixtures.proposal.proposal.trigger, messageIds: [buyer.id] };
+    const diagnosis = diagnoseFromTemplate(trigger, [buyer], page, [test]);
+    const retry = proposeFromTemplate(diagnosis, trigger, store, 2, rules);
+    expect(retry.patches[0]).toMatchObject({ type: 'update_content', payload: { value: page.description + ' ' + page.facts.warmth } });
+    if (retry.patches[0].type !== 'update_content') throw new Error('Expected a description');
+    retry.patches[0].payload.value += ' ' + page.facts.material;
+    expect(validateProposal(retry, store, rules).status).toBe('fail');
   });
   it('offers the documented packing choice for the second top only, at zero surcharge', () => {
     const args = issue('bundle_swap', 'thermal_duo', 'Can the second turtleneck be navy?');
@@ -111,8 +160,18 @@ describe(proposeFromTemplate.name, () => {
     const page = { ...store.products[0], faq: [{ id: 'shipping', q: 'When?', a: delivery.text }] };
     const patches = proposeFromTemplate(args[0], args[1], { ...store, products: [page, ...store.products.slice(1)] }, 1, rules).patches;
     expect(patches).toHaveLength(store.products.length - 1);
-    expect(patches.every(p => p.type === 'add_faq' && p.productId !== page.id && p.payload.a === delivery.text)).toBe(true);
+    expect(patches.every(p => p.type === 'update_content' && p.productId !== page.id && p.payload.value.includes(delivery.text))).toBe(true);
+    const fallback = groundedCandidates(args[0], args[1], { ...store, products: [page, ...store.products.slice(1)] }, rules, [patches]);
+    expect(fallback[0].every(p => p.type === 'add_faq' && p.productId !== page.id && p.payload.a === delivery.text)).toBe(true);
     expect(groundedCandidates(...issue('policy_misleading', null, 'Can I have a refund?'), rules)).toEqual([]);
+  });
+  it('selects the explicit pickup policy when the product name also occurs in another policy title', () => {
+    const [diagnosis, trigger] = issue('policy_misleading', 'thermal_top', 'Can I collect the Thermal Crew Top in Puchong?');
+    const policy = demo.policies.find(p => p.id === 'pickup')!;
+    expect(groundedCandidates(diagnosis, trigger, demo, demoRules as Rules)[0]).toMatchObject([
+      { type: 'update_content', productId: 'thermal_top', payload: { value: expect.stringContaining(policy.text) } }]);
+    const [refund, unknownRule] = issue('policy_misleading', 'thermal_top', 'Can I get a refund for the Thermal Crew Top?');
+    expect(groundedCandidates(refund, unknownRule, demo, demoRules as Rules)).toEqual([]);
   });
   it('leaves ordinary messages and unsupported facts without a proposed intervention', () => {
     expect(groundedCandidates(...issue('none', 'thermal_top', 'Thanks'), rules)).toEqual([]);
