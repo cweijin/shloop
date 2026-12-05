@@ -51,7 +51,7 @@ export function question(need: NeedId, name: string, phrasing: number): string {
       `Does ${name} include ${need.item}?`, `Is ${need.item} sold separately from ${name}?`,
       `Does ${need.item} come with ${name}?`, `Is ${need.item} included in ${name}?`,
     ];
-    return questions[Math.floor(phrasing * questions.length)];
+    return questions[need.phrasing ?? Math.floor(phrasing * questions.length)];
   }
   return needs[need].questions[Math.floor(phrasing * 4)].replace('{name}', () => name);
 }

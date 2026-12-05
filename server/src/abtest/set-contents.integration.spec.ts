@@ -23,7 +23,7 @@ it.each([
   // An overconfident model quotes the ambiguous title in arm A. The catalog check must still preserve those questions.
   const json = vi.fn(async (_prompt: string, input: string) => ({ answered: true, quote: JSON.parse(input).name }));
   const module = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(LlmService).useValue({ enabled: positiveModel, json }).compile();
+    .overrideProvider(LlmService).useValue({ enabled: positiveModel, agentRoutes: positiveModel, json }).compile();
   const app = module.createNestApplication({ logger: false });
   try {
     app.setGlobalPrefix('api');
@@ -51,6 +51,8 @@ it.each([
       const judgments = json.mock.calls.map(([, input]) => JSON.parse(input));
       expect(judgments.some(j => j.name === set.name && /included|sold separately/i.test(j.question))).toBe(true);
       expect(judgments.every(j => !('contents' in j))).toBe(true);
+      const questions = new Set(judgments.filter(j => j.name === set.name).map(j => j.question));
+      expect(contents.every(e => questions.has(e.text))).toBe(true);
     }
   } finally {
     await app.close();

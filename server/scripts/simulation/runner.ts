@@ -30,7 +30,7 @@ function visitors(catalog: Product[], options: TrafficOptions, offset: number, c
 async function simulateBatch(client: ShopClient, live: StoreView, batch: Visitor[],
   byBuyer: Map<string, Assignment>, answers: Map<string, Promise<{ answered: boolean }>>) {
   const views = new Map<string, Promise<StoreView>>();
-  return Promise.all(batch.map(async ({ shopper: demand, arrival }) => {
+  return Promise.all(batch.map(async ({ shopper, arrival }) => {
     const assignment = byBuyer.get(arrival.buyerId);
     if (!assignment) throw new Error('Missing server assignment for ' + arrival.buyerId);
     const { experimentId, arm } = assignment;
@@ -41,21 +41,23 @@ async function simulateBatch(client: ShopClient, live: StoreView, batch: Visitor
       views.set(path, cached);
       view = await cached;
     }
-    const product = view.products.find(p => p.id === demand.productId);
-    if (!product) throw new Error('Landing product is missing from assigned page: ' + demand.productId);
+    const product = view.products.find(p => p.id === shopper.productId);
+    if (!product) throw new Error('Landing product is missing from assigned page: ' + shopper.productId);
     // Both twins ask about the same item. Each page must support its answer with the actual assigned components.
-    const shopper = typeof demand.need === 'object'
-      ? { ...demand, need: contentsNeed(product, demand.need.item, contentsOf(product, view.products)) } : demand;
+    if (typeof shopper.need === 'object') {
+      const need = contentsNeed(product, shopper.need.item, contentsOf(product, view.products));
+      shopper = { ...shopper, need: { ...need, phrasing: Math.floor(shopper.dice.phrasing * 4) } };
+    }
     let answered = true;
     if (shopper.need && shopper.dice.browse < shopper.browse) {
       const page = { name: product.name, description: product.description, need: shopper.need };
       const key = JSON.stringify(page);
       const answer = answers.get(key) ?? client.request<{ answered: boolean }>('/experiments/page-answers', page);
       answers.set(key, answer);
-      answered = (await answer).answered &&
-        (typeof page.need === 'string' || answersContents(product.name, product.description, page.need));
+      answered = (await answer).answered;
     }
-    return visit(arrival.buyerId, shopper, product, view.products, answered).map(event => ({
+    const supported = answered && (typeof shopper.need !== 'object' || answersContents(product.name, product.description, shopper.need));
+    return visit(arrival.buyerId, shopper, product, view.products, supported).map(event => ({
       ...event, experimentId, arm, ...(arrival.pairId && { pairId: arrival.pairId }),
     }));
   }));

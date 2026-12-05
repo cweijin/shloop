@@ -1,12 +1,13 @@
 import type { Product } from '../../../contracts/index.js';
 
 interface Component { name: string; quantity: number }
-export interface ContentsNeed { kind: 'set_contents'; item: string; contents: Component[]; excludedAs?: string }
+export interface ContentsNeed { kind: 'set_contents'; item: string; contents: Component[]; excludedAs?: string; phrasing?: number }
 
 export function isContentsNeed(value: unknown): value is ContentsNeed {
   if (!value || typeof value !== 'object') return false;
   const need = value as Partial<ContentsNeed>;
   return need.kind === 'set_contents' && typeof need.item === 'string' && !!need.item.trim() &&
+    (need.phrasing === undefined || (Number.isInteger(need.phrasing) && need.phrasing >= 0 && need.phrasing < 4)) &&
     (need.excludedAs === undefined || (typeof need.excludedAs === 'string' && !!need.excludedAs.trim())) &&
     Array.isArray(need.contents) && need.contents.length > 0 && need.contents.every(part =>
       part && typeof part.name === 'string' && !!part.name.trim() && Number.isSafeInteger(part.quantity) && part.quantity > 0);
