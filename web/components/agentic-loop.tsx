@@ -277,9 +277,12 @@ export default function AgenticLoop() {
 
   return (
     <>
-      <Heading title="Agentic Loop">
-        {source === 'api' && (error ? 'Retrying the connection…' : 'Checking for updates every second')}
-      </Heading>
+      <div className={styles.pageHeader}>
+        <Heading title="Agentic Loop">
+          {source === 'api' && (error ? 'Retrying the connection…' : 'Checking for updates every second')}
+        </Heading>
+        <Link className="secondary" href="/agentic-loop/history">View loop history</Link>
+      </div>
       <Notice errors={[error]} />
       {!data && !error && <Loading />}
       {data && (

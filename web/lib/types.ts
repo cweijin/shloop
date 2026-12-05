@@ -84,12 +84,14 @@ export type Experiment = {
   id: string;
   proposal: Proposal;
   controlVersionId: string;
-  status: ExperimentStatus;
+  status: ExperimentStatus | 'awaiting_outcome';
   buyersPerArm: { A: number; B: number } | null;
   finished?: { A: number; B: number };
   result: Comparison | null;
   decision: { outcome: 'promote' | 'demote' | 'hold'; reasons: string[] } | null;
   startedAt?: string;
+  recordedAt?: string;
+  savedLook?: number;
   targetPerArm?: number;
   variants?: { A: string[]; B: string[] };
 };

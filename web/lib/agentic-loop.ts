@@ -15,6 +15,8 @@ export type Loop = {
   test?: Experiment;
 };
 
+export type LoopAttempt = Loop & { proposal: Proposal };
+
 export function loopProgress(loop?: Loop) {
   if (loop?.verdict?.status === 'fail') return { completed: 3, label: 'Blocked by rules', rank: 0 };
   if (loop?.test) {
@@ -30,16 +32,11 @@ export function loopProgress(loop?: Loop) {
   return { completed: 0, label: 'Gathering questions', rank: 5 };
 }
 
-export function merchantLoops(groups: TopicGroup[], suggestions: Suggestion[], tests: Experiment[]): Loop[] {
+export function recordedAttempts(suggestions: Suggestion[], tests: Experiment[], groups: TopicGroup[] = []) {
   const topics = new Map(groups.map((group) => [group.id, group]));
-  const byProposal = new Map<string, Loop>();
+  const byProposal = new Map<string, LoopAttempt>();
   function add(proposal: Proposal, details: Pick<Loop, 'verdict' | 'test'>) {
     const group = topics.get(proposal.triggerId);
-    // Stock requests have their own follow-up in Suggestions. They do not test a page change.
-    if (proposal.topic === 'demand_gap' || group?.topic === 'demand_gap' || group?.topic === 'none') return;
-    // Untested suggestions below the threshold stay visible on the Suggestions page.
-    const buyers = proposal.buyerCount ?? group?.count;
-    if (!details.test && buyers !== undefined && buyers < triggerThreshold) return;
     byProposal.set(proposal.id, {
       id: 'proposal:' + proposal.id,
       product: productId(proposal),
@@ -49,10 +46,21 @@ export function merchantLoops(groups: TopicGroup[], suggestions: Suggestion[], t
       ...details,
     });
   }
-  for (const { proposal, verdict } of suggestions) add(proposal, { verdict });
+  for (const { proposal, verdict } of suggestions) {
+    // A stock enquiry with no proposed change or verdict is only a buyer request.
+    if (proposal.topic === 'demand_gap' && !proposal.patches.length && !verdict) continue;
+    add(proposal, { verdict });
+  }
   for (const test of tests) add(test.proposal, { test });
+  return [...byProposal.values()];
+}
 
-  const loops = [...byProposal.values()];
+export function merchantLoops(groups: TopicGroup[], suggestions: Suggestion[], tests: Experiment[]): Loop[] {
+  const loops: Loop[] = recordedAttempts(suggestions, tests, groups).filter(({ proposal, group, test }) => {
+    if (proposal.topic === 'demand_gap' || group?.topic === 'demand_gap' || group?.topic === 'none') return false;
+    const buyers = proposal.buyerCount ?? group?.count;
+    return test || buyers === undefined || buyers >= triggerThreshold;
+  });
   const represented = new Set(
     loops.filter((loop) => loop.test?.status !== 'demoted').map((loop) => loop.group?.id),
   );

@@ -1,5 +1,7 @@
 import type * as Contract from '@contracts/index';
 import { experimentStatus } from './experiment-status';
+import { recordedAttempts } from './agentic-loop';
+import { journalHistory, savedExperiment, type HistoryAttempt, type JournalAttempt } from './saved-loop-history';
 import {
   variantLines,
   runningComparison,
@@ -51,6 +53,26 @@ async function eventChanges(after?: string) {
     throw error;
   }
 }
+
+async function journal() {
+  try {
+    return await request<JournalAttempt[]>('agent/history');
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+async function loopHistory(): Promise<{ attempts: HistoryAttempt[]; sessionOnly: boolean }> {
+  if (isDemo()) {
+    const fixtures = await demo();
+    return { attempts: recordedAttempts(fixtures.readSuggestions(), fixtures.readExperiments()), sessionOnly: false };
+  }
+  const [rows, tests] = await Promise.all([journal(), api.experiments()]);
+  if (rows) return { attempts: journalHistory(rows, tests), sessionOnly: false };
+  return { attempts: recordedAttempts(await api.suggestions(), tests), sessionOnly: true };
+}
+
 async function experiment(id: string): Promise<Experiment | null> {
   if (isDemo()) return (await demo()).readExperiments().find((e) => e.id === id) ?? null;
   const path = 'experiments/' + encodeURIComponent(id);
@@ -58,7 +80,12 @@ async function experiment(id: string): Promise<Experiment | null> {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   });
-  if (!row) return null;
+  if (!row) {
+    const saved = (await journal())?.find(attempt =>
+      attempt.lesson?.experimentId === id || attempt.evaluations?.some(entry => entry.experimentId === id),
+    );
+    return saved ? savedExperiment(saved, proposalView(saved.proposal), id) : null;
+  }
   const detail = experimentView(row);
   // Queued experiments have no arm snapshots until they start.
   if (experimentStatus(row.status).phase === 'queued') return detail;
@@ -72,6 +99,7 @@ async function experiment(id: string): Promise<Experiment | null> {
   return detail;
 }
 export const api = {
+  loopHistory,
   overview: async () => (isDemo() ? (await demo()).readOverview() : overviewFromEvents(await events())),
   store: async () =>
     isDemo() ? (await demo()).readStore() : storeView(await request<Contract.StoreView>('store')),

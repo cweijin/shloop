@@ -24,11 +24,11 @@ export function Status({ status }: { status: Experiment['status'] }) {
     </Badge>
   );
 }
-export function BlockingRules({ verdict }: { verdict: Verdict }) {
+export function BlockingRules({ verdict, title }: { verdict: Verdict; title?: string }) {
   const rules = [...new Set(verdict.violations.filter((rule) => rule.trim()))];
   return (
     <div className="violation">
-      <strong>{rules.length > 1 ? 'Blocking rules' : 'Blocking rule'}</strong>
+      <strong>{title ?? (rules.length > 1 ? 'Blocking rules' : 'Blocking rule')}</strong>
       {rules.length ? (
         <ul>
           {rules.map((rule) => (

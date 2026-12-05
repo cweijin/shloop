@@ -1,7 +1,7 @@
 import type { Patch, Product } from '@/lib/types';
 import { rm } from '@/lib/format';
 
-export function PatchChanges({ patches, products }: { patches: Patch[]; products: Product[] }) {
+export function PatchChanges({ patches, products = [] }: { patches: Patch[]; products?: Product[] }) {
   return patches.map((patch) => {
     const item = products.find((p) => p.id === patch.target.replace(/^product:/, ''));
     const value = patch.payload;
@@ -35,6 +35,7 @@ export function PatchChanges({ patches, products }: { patches: Patch[]; products
       return (
         <div className="change-lines" key={patch.id}>
           <strong>{String(value.label ?? value.name ?? 'New option')}</strong>
+          {typeof value.required === 'boolean' && <div>{value.required ? 'Required choice' : 'Optional choice'}</div>}
           <div className="chips">
             {Array.isArray(options) &&
               options.map((choice) => <span key={String(choice)}>{String(choice)}</span>)}
@@ -53,6 +54,7 @@ export function PatchChanges({ patches, products }: { patches: Patch[]; products
     return (
       <div key={patch.id} className="change-lines">
         <strong>New bundle · {String(value.name)}</strong>
+        {typeof value.description === 'string' && <div>{value.description}</div>}
         {typeof value.price === 'number' && <div>{rm(value.price)}</div>}
         {Array.isArray(value.items) &&
           value.items.map((item) => (
